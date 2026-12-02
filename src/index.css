@@ -259,3 +259,40 @@ textarea:focus {
     @apply mt-1 max-w-sm text-sm text-slate-500;
   }
 }
+
+/* ---------- Checkout scanner feedback ---------- */
+
+/* The barcode box flashes green or red so a cashier can tell at a
+   glance whether the last scan landed, even on mute. */
+@keyframes rf-scan-ok {
+  0% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55);
+  }
+  40% {
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgb(16 185 129 / 0);
+  }
+}
+
+@keyframes rf-scan-error {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(239 68 68 / 0);
+  }
+  25% {
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.5);
+  }
+  60% {
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.3);
+  }
+}
+
+.rf-scan-ok {
+  animation: rf-scan-ok 650ms ease-out;
+}
+
+.rf-scan-error {
+  animation: rf-scan-error 500ms ease-out;
+}
