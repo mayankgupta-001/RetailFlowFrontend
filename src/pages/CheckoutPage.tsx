@@ -9,11 +9,11 @@ import {
   ScanBarcode,
   ShoppingCart,
   Trash2,
-  Minus,
-  Plus,
   Printer,
   RotateCcw,
   Tag,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 import type {
@@ -36,10 +36,17 @@ import CameraScanner from "../components/CameraScanner";
 import ProductSearchBar from "../components/ProductSearchBar";
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
+import QuantityStepper from "../components/QuantityStepper";
 
 import {
   openReceiptWindow,
 } from "../utils/receipt";
+
+import {
+  isScanSoundEnabled,
+  playScanFeedback,
+  setScanSoundEnabled,
+} from "../utils/scanFeedback";
 
 import {
   formatTaxRate,
@@ -71,6 +78,19 @@ export default function CheckoutPage({
 
   const [scanError, setScanError] =
     useState<string | null>(null);
+
+  const [scanNotice, setScanNotice] =
+    useState<string | null>(null);
+
+  // A keyed flash so the same animation can replay on consecutive scans.
+  const [scanFlash, setScanFlash] = useState<{
+    kind: "ok" | "error";
+    key: number;
+  } | null>(null);
+
+  const [soundOn, setSoundOn] = useState(() =>
+    isScanSoundEnabled()
+  );
 
   const [discount, setDiscount] =
     useState(0);
@@ -105,6 +125,15 @@ export default function CheckoutPage({
 
   const inputRef =
     useRef<HTMLInputElement>(null);
+
+  const flashKey = useRef(0);
+
+  // Synchronous guard: React state updates are async, so two fast
+  // clicks (or F4 plus a click) can both pass the `submitting` check.
+  const inFlight = useRef(false);
+
+  // F4 means "pay" on the cart and "start the next sale" on a receipt.
+  const f4Action = useRef<() => void>(() => {});
 
   const [cameraEnabled, setCameraEnabled] =
     useState(false);
@@ -158,7 +187,104 @@ export default function CheckoutPage({
     };
   }, []);
 
-  function addToCart(product: Product) {
+  // Point F4 at the current action without re-binding the listener:
+  // pay on the cart, start a fresh sale on a receipt.
+  useEffect(() => {
+    f4Action.current = receipt
+      ? () => setReceipt(null)
+      : () => {
+          void handleCheckout();
+        };
+  });
+
+  // Barcode scanners are keyboards. When focus has drifted (a cart
+  // button, the page body), route printable keys into the barcode box
+  // so a scan still works, and keep the F-key shortcuts alive there.
+  useEffect(() => {
+    function focusBarcode() {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+
+    function handleGlobalKey(event: KeyboardEvent) {
+      if (event.key === "F2") {
+        event.preventDefault();
+        focusBarcode();
+        return;
+      }
+
+      if (event.key === "F4") {
+        event.preventDefault();
+        f4Action.current();
+        return;
+      }
+
+      if (event.key === "Escape") {
+        setBarcodeInput("");
+        setSearchQuery("");
+        setScanError(null);
+        setScanNotice(null);
+
+        if (inputRef.current) {
+          event.preventDefault();
+          focusBarcode();
+        }
+
+        return;
+      }
+
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const target = event.target;
+
+      if (
+        target instanceof Element &&
+        target.closest(
+          "input, textarea, select, [contenteditable='true']"
+        )
+      ) {
+        return;
+      }
+
+      // The receipt view has no scanner box; don't buffer keystrokes
+      // meant for the next screen. Space is left alone so it still
+      // activates whichever button has focus.
+      if (
+        event.isComposing ||
+        event.key.length !== 1 ||
+        event.key === " " ||
+        !inputRef.current
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      // Start a fresh code. Focus lands in the box on this first key,
+      // so the rest of a scanner burst is typed natively into it and a
+      // stale failed code can't be prepended to the new one.
+      setBarcodeInput(event.key);
+      setScanError(null);
+      setScanNotice(null);
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+
+    document.addEventListener("keydown", handleGlobalKey);
+
+    return () => {
+      document.removeEventListener("keydown", handleGlobalKey);
+    };
+  }, []);
+
+  function addToCart(
+    product: Product,
+    options?: { quiet?: boolean }
+  ) {
+    // The cart is the checkout payload; freeze it while a sale is in
+    // flight so the request and the screen can't disagree.
+    if (inFlight.current) return;
+
     setCart((prev) => {
       const existing = prev.find(
         (item) =>
@@ -186,19 +312,38 @@ export default function CheckoutPage({
       ];
     });
 
-    showToast(
-      `${product.name} added to cart`,
-      "info"
+    // Scanning already gets a beep, a flash and a live line; a toast on
+    // top of that is just noise when the next item is already moving.
+    if (!options?.quiet) {
+      showToast(
+        `${product.name} added to cart`,
+        "info"
+      );
+    }
+  }
+
+  function signalScan(kind: "ok" | "error") {
+    flashKey.current += 1;
+
+    setScanFlash({
+      kind,
+      key: flashKey.current,
+    });
+
+    playScanFeedback(
+      kind === "ok" ? "success" : "error"
     );
   }
 
   async function lookupAndAddByBarcode(
     barcode: string
-  ) {
+  ): Promise<boolean> {
     const trimmed =
       barcode.trim();
 
-    if (!trimmed) return;
+    if (!trimmed || inFlight.current) {
+      return false;
+    }
 
     try {
       const product =
@@ -210,16 +355,25 @@ export default function CheckoutPage({
         setScanError(
           `${product.name} is out of stock`
         );
-      } else {
-        addToCart(product);
-        setScanError(null);
+        setScanNotice(null);
+        signalScan("error");
+        return false;
       }
+
+      addToCart(product, { quiet: true });
+      setScanError(null);
+      setScanNotice(`Added ${product.name}`);
+      signalScan("ok");
+      return true;
     } catch (err) {
       setScanError(
         err instanceof Error
           ? err.message
           : "No product found for that barcode"
       );
+      setScanNotice(null);
+      signalScan("error");
+      return false;
     }
   }
 
@@ -232,13 +386,18 @@ export default function CheckoutPage({
 
     e.preventDefault();
 
-    await lookupAndAddByBarcode(
+    const added = await lookupAndAddByBarcode(
       barcodeInput
     );
 
-    setBarcodeInput("");
+    // Keep an unrecognised code in the box so it can be checked or
+    // rescanned; on success clear it for the next item.
+    if (added) {
+      setBarcodeInput("");
+    }
 
     inputRef.current?.focus();
+    inputRef.current?.select();
   }
 
   function handleCameraScan(
@@ -262,6 +421,8 @@ export default function CheckoutPage({
     productId: number,
     quantity: number
   ) {
+    if (inFlight.current) return;
+
     if (quantity <= 0) {
       setCart((prev) =>
         prev.filter(
@@ -289,6 +450,8 @@ export default function CheckoutPage({
   function removeItem(
     productId: number
   ) {
+    if (inFlight.current) return;
+
     setCart((prev) =>
       prev.filter(
         (item) =>
@@ -339,10 +502,11 @@ export default function CheckoutPage({
   );
 
   async function handleCheckout() {
-    if (cart.length === 0) {
+    if (inFlight.current || cart.length === 0) {
       return;
     }
 
+    inFlight.current = true;
     setSubmitting(true);
     setCheckoutError(null);
 
@@ -366,6 +530,9 @@ export default function CheckoutPage({
       setCart([]);
       setDiscount(0);
       setSelectedDiscountId(null);
+      setScanError(null);
+      setScanNotice(null);
+      setScanFlash(null);
 
       // The backend already decremented stock; pull the fresh product
       // list in the background so no screen keeps showing old counts.
@@ -377,6 +544,7 @@ export default function CheckoutPage({
           : "Checkout failed"
       );
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
@@ -559,10 +727,14 @@ export default function CheckoutPage({
               onClick={() =>
                 setReceipt(null)
               }
+              title="Start a new sale (F4)"
               className="rf-button-primary flex-1"
             >
               <RotateCcw size={17} />
               New sale
+              <kbd className="ml-1 rounded bg-white/20 px-1 py-0.5 text-[10px] font-bold">
+                F4
+              </kbd>
             </button>
           </div>
         </div>
@@ -605,25 +777,55 @@ export default function CheckoutPage({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setCameraEnabled(
-                    (value) => !value
-                  )
-                }
-                className={
-                  cameraEnabled
-                    ? "rf-button-danger"
-                    : "rf-button-secondary"
-                }
-              >
-                <Camera size={17} />
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !soundOn;
 
-                {cameraEnabled
-                  ? "Disable camera"
-                  : "Camera"}
-              </button>
+                    setSoundOn(next);
+                    setScanSoundEnabled(next);
+                  }}
+                  className="rf-icon-button"
+                  title={
+                    soundOn
+                      ? "Mute scan beeps"
+                      : "Enable scan beeps"
+                  }
+                  aria-label={
+                    soundOn
+                      ? "Mute scan beeps"
+                      : "Enable scan beeps"
+                  }
+                  aria-pressed={soundOn}
+                >
+                  {soundOn ? (
+                    <Volume2 size={17} />
+                  ) : (
+                    <VolumeX size={17} />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCameraEnabled(
+                      (value) => !value
+                    )
+                  }
+                  className={
+                    cameraEnabled
+                      ? "rf-button-danger"
+                      : "rf-button-secondary"
+                  }
+                >
+                  <Camera size={17} />
+
+                  {cameraEnabled
+                    ? "Disable camera"
+                    : "Camera"}
+                </button>
+              </div>
             </div>
 
             {cameraEnabled && (
@@ -645,6 +847,18 @@ export default function CheckoutPage({
               </label>
 
               <div className="relative">
+                {scanFlash && (
+                  <div
+                    key={scanFlash.key}
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 z-10 rounded-xl ${
+                      scanFlash.kind === "ok"
+                        ? "rf-scan-ok"
+                        : "rf-scan-error"
+                    }`}
+                  />
+                )}
+
                 <ScanBarcode
                   size={19}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -653,25 +867,56 @@ export default function CheckoutPage({
                 <input
                   ref={inputRef}
                   value={barcodeInput}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setBarcodeInput(
                       e.target.value
-                    )
-                  }
+                    );
+                    setScanError(null);
+                    setScanNotice(null);
+                  }}
                   onKeyDown={
                     handleScan
                   }
                   placeholder="Scan or type barcode and press Enter"
+                  aria-label="Barcode"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
                   className="rf-input pl-10"
                   autoFocus
                 />
               </div>
 
-              {scanError && (
-                <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-600">
-                  {scanError}
-                </p>
-              )}
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-2 min-h-9"
+              >
+                {scanError ? (
+                  <p className="rounded-lg bg-red-50 p-2 text-sm text-red-600">
+                    {scanError}
+                  </p>
+                ) : scanNotice ? (
+                  <p className="rounded-lg bg-emerald-50 p-2 text-sm font-medium text-emerald-700">
+                    {scanNotice}
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                      F2
+                    </kbd>{" "}
+                    scan ·{" "}
+                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                      F4
+                    </kbd>{" "}
+                    pay ·{" "}
+                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                      Esc
+                    </kbd>{" "}
+                    clear
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="my-5 flex items-center gap-3">
@@ -850,47 +1095,17 @@ export default function CheckoutPage({
                     </div>
 
                     <div className="mt-4 flex items-center justify-between">
-                      <div className="flex items-center rounded-xl border border-slate-200">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(
-                              item.product
-                                .id,
-                              item.quantity -
-                                1
-                            )
-                          }
-                          className="p-2 text-slate-500 hover:bg-slate-50"
-                        >
-                          <Minus
-                            size={15}
-                          />
-                        </button>
-
-                        <span className="min-w-10 text-center text-sm font-semibold text-slate-700">
-                          {
-                            item.quantity
-                          }
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(
-                              item.product
-                                .id,
-                              item.quantity +
-                                1
-                            )
-                          }
-                          className="p-2 text-slate-500 hover:bg-slate-50"
-                        >
-                          <Plus
-                            size={15}
-                          />
-                        </button>
-                      </div>
+                      <QuantityStepper
+                        value={item.quantity}
+                        label={item.product.name}
+                        disabled={submitting}
+                        onChange={(quantity) =>
+                          updateQuantity(
+                            item.product.id,
+                            quantity
+                          )
+                        }
+                      />
 
                       <button
                         type="button"
@@ -900,7 +1115,8 @@ export default function CheckoutPage({
                               .id
                           )
                         }
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600"
+                        disabled={submitting}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 disabled:opacity-40"
                       >
                         <Trash2
                           size={14}
@@ -908,6 +1124,15 @@ export default function CheckoutPage({
                         Remove
                       </button>
                     </div>
+
+                    {item.quantity >
+                      item.product.stock && (
+                      <p className="mt-3 text-xs font-semibold text-amber-600">
+                        Only{" "}
+                        {item.product.stock}{" "}
+                        in stock
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -984,7 +1209,8 @@ export default function CheckoutPage({
                             selectedDiscountId === d.id ? null : d.id
                           )
                         }
-                        className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                        disabled={submitting}
+                        className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition disabled:opacity-50 ${
                           selectedDiscountId === d.id
                             ? "border-indigo-600 bg-indigo-50 text-indigo-700"
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -1020,6 +1246,7 @@ export default function CheckoutPage({
                     value={
                       discount || ""
                     }
+                    disabled={submitting}
                     onChange={(e) =>
                       setDiscount(
                         parseFloat(
@@ -1066,7 +1293,8 @@ export default function CheckoutPage({
                           value
                         )
                       }
-                      className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                      disabled={submitting}
+                      className={`rounded-xl border px-3 py-3 text-sm font-semibold transition disabled:opacity-50 ${
                         paymentMethod ===
                         value
                           ? "border-indigo-600 bg-indigo-50 text-indigo-700"
@@ -1142,11 +1370,23 @@ export default function CheckoutPage({
                 cart.length === 0 ||
                 submitting
               }
+              title="Complete sale (F4)"
               className="flex w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:bg-slate-300 disabled:shadow-none"
             >
-              {submitting
-                ? "Processing..."
-                : "Complete sale"}
+              {submitting ? (
+                "Processing…"
+              ) : (
+                <>
+                  <span>
+                    Complete sale · ₹
+                    {total.toFixed(2)}
+                  </span>
+
+                  <kbd className="ml-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">
+                    F4
+                  </kbd>
+                </>
+              )}
             </button>
           </div>
         </aside>
