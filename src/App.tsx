@@ -30,6 +30,7 @@ import SalesReportPage from "./pages/SalesReportPage";
 import LoginPage from "./pages/LoginPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
+import GstReportPage from "./pages/GstReportPage";
 import SettingsPage from "./pages/SettingsPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -362,6 +363,16 @@ function AppContent() {
               element={
                 <ProtectedRoute adminOnly>
                   <SalesReportPage onStockChanged={refreshStock} />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* GST report */}
+            <Route
+              path="/gst"
+              element={
+                <ProtectedRoute adminOnly>
+                  <GstReportPage />
                 </ProtectedRoute>
               }
             />

@@ -3,6 +3,7 @@ import {
   Boxes,
   ShoppingCart,
   Receipt,
+  ReceiptText,
   BarChart3,
   ChartColumn,
   Users,
@@ -60,6 +61,11 @@ const adminNavigation = [
     name: "Sales Report",
     path: "/reports",
     icon: BarChart3,
+  },
+  {
+    name: "GST Report",
+    path: "/gst",
+    icon: ReceiptText,
   },
   {
     name: "Users",
