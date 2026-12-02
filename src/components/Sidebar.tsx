@@ -4,6 +4,7 @@ import {
   ShoppingCart,
   Receipt,
   BarChart3,
+  ChartColumn,
   Users,
   Settings,
   LogOut,
@@ -40,6 +41,11 @@ const navigation = [
 ];
 
 const adminNavigation = [
+  {
+    name: "Analytics",
+    path: "/analytics",
+    icon: ChartColumn,
+  },
   {
     name: "Inventory",
     path: "/inventory",

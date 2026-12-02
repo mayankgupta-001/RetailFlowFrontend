@@ -29,6 +29,7 @@ import DiscountsPage from "./pages/DiscountsPage";
 import SalesReportPage from "./pages/SalesReportPage";
 import LoginPage from "./pages/LoginPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -273,6 +274,16 @@ function AppContent() {
               element={
                 <ProtectedRoute adminOnly>
                   <DashboardPage products={products} />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Analytics — ADMIN only */}
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AnalyticsPage />
                 </ProtectedRoute>
               }
             />
