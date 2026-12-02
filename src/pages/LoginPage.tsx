@@ -60,14 +60,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-12">
+      {/* Soft glow so the dark backdrop is not a flat black rectangle. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-3xl"
+      />
+
+      <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-950/40">
             <Store size={27} />
           </div>
 
-          <h1 className="mt-5 text-2xl font-bold text-white">
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-white">
             RetailFlow
           </h1>
 
@@ -78,7 +84,7 @@ export default function LoginPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+          className="rounded-2xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8"
         >
           <div className="mb-6">
             <h2 className="text-xl font-bold text-slate-900">
@@ -99,9 +105,7 @@ export default function LoginPage() {
 
           <div className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Username
-              </label>
+              <label className="rf-label">Username</label>
 
               <input
                 required
@@ -118,7 +122,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 Password
               </label>
 

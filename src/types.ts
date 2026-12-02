@@ -158,6 +158,14 @@ export interface RegisterRequest {
   role: Role;
 }
 
+// Admin-only team listing. Mirrors the backend UserResponse, which never
+// includes password material.
+export interface UserSummary {
+  id: number;
+  username: string;
+  role: Role;
+}
+
 // Store identity printed on receipts. gstRegistered is derived by the
 // backend from GSTIN presence, so the UI never re-implements that rule.
 export interface StoreSettings {

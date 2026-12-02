@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import type { Product, UpdateProductRequest } from "../types";
 
 interface EditProductModalProps {
@@ -49,151 +50,180 @@ export default function EditProductModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit product"
+      onClick={onClose}
+    >
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4 space-y-3"
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl"
       >
-        <h3 className="font-semibold text-lg mb-2">Edit product</h3>
-
-        {error && (
-          <p className="text-sm text-red-600 bg-red-50 rounded p-2">{error}</p>
-        )}
-
-        <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">
-            Name
-          </label>
-          <input
-            required
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border rounded px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
-              Selling price
-            </label>
-            <input
-              required
-              type="number"
-              step="0.01"
-              min="0.01"
-              value={form.sellingPrice}
-              onChange={(e) =>
-                setForm({ ...form, sellingPrice: parseFloat(e.target.value) })
-              }
-              className="w-full border rounded px-3 py-2 text-sm"
-            />
+            <h3 className="text-base font-semibold text-slate-900">
+              Edit product
+            </h3>
+
+            <p className="mt-0.5 truncate text-xs text-slate-400">
+              {product.name}
+            </p>
           </div>
-          <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
-              Cost price
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={form.costPrice ?? ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  costPrice: e.target.value
-                    ? parseFloat(e.target.value)
-                    : undefined,
-                })
-              }
-              className="w-full border rounded px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">
-            Minimum stock (low-stock threshold)
-          </label>
-          <input
-            required
-            type="number"
-            min="0"
-            value={form.minStock}
-            onChange={(e) =>
-              setForm({ ...form, minStock: parseInt(e.target.value) })
-            }
-            className="w-full border rounded px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">
-            Category
-          </label>
-          <input
-            value={form.category ?? ""}
-            onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="w-full border rounded px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
-              GST rate (%)
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              max="100"
-              value={form.taxRate ?? 0}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  taxRate: parseFloat(e.target.value) || 0,
-                })
-              }
-              className="w-full border rounded px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
-              HSN code
-            </label>
-            <input
-              maxLength={8}
-              value={form.hsnCode ?? ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  hsnCode: e.target.value.replace(/\s/g, ""),
-                })
-              }
-              className="w-full border rounded px-3 py-2 text-sm font-mono"
-            />
-          </div>
-        </div>
-
-        <p className="text-xs text-gray-400">
-          Barcode and current stock can't be changed here — barcode is fixed
-          at creation, and stock only changes through sales or inventory
-          adjustments.
-        </p>
-
-        <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded text-sm border text-gray-700 hover:bg-gray-50"
+            className="rf-icon-button -mr-2"
+            aria-label="Close"
           >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="space-y-4 px-6 py-5">
+          {error && (
+            <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+
+          <div>
+            <label className="rf-label">Name</label>
+
+            <input
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className="rf-input"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="rf-label">Selling price</label>
+
+              <input
+                required
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={form.sellingPrice}
+                onChange={(e) =>
+                  setForm({ ...form, sellingPrice: parseFloat(e.target.value) })
+                }
+                className="rf-input tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label className="rf-label">Cost price</label>
+
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Optional"
+                value={form.costPrice ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    costPrice: e.target.value
+                      ? parseFloat(e.target.value)
+                      : undefined,
+                  })
+                }
+                className="rf-input tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="rf-label">Minimum stock</label>
+
+              <input
+                required
+                type="number"
+                min="0"
+                value={form.minStock}
+                onChange={(e) =>
+                  setForm({ ...form, minStock: parseInt(e.target.value) || 0 })
+                }
+                className="rf-input tabular-nums"
+              />
+
+              <p className="rf-hint">Low-stock alert threshold.</p>
+            </div>
+
+            <div>
+              <label className="rf-label">Category</label>
+
+              <input
+                value={form.category ?? ""}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                placeholder="Uncategorized"
+                className="rf-input"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="rf-label">GST rate (%)</label>
+
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={form.taxRate ?? 0}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    taxRate: parseFloat(e.target.value) || 0,
+                  })
+                }
+                className="rf-input tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label className="rf-label">HSN code</label>
+
+              <input
+                maxLength={8}
+                placeholder="Optional"
+                value={form.hsnCode ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    hsnCode: e.target.value.replace(/\s/g, ""),
+                  })
+                }
+                className="rf-input font-mono"
+              />
+            </div>
+          </div>
+
+          <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+            Barcode and current stock can't be changed here — the barcode is
+            fixed at creation, and stock only moves through sales or inventory
+            adjustments.
+          </p>
+        </div>
+
+        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+          <button type="button" onClick={onClose} className="rf-button-secondary">
             Cancel
           </button>
+
           <button
             type="submit"
             disabled={submitting}
-            className="px-4 py-2 rounded text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-300"
+            className="rf-button-primary"
           >
             {submitting ? "Saving..." : "Save changes"}
           </button>

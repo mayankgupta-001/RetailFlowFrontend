@@ -14,6 +14,7 @@ import type {
   StoreSettings,
   UpdateProductRequest,
   UpdateStoreSettingsRequest,
+  UserSummary,
 } from "./types";
 import { clearSession, getToken } from "./auth/tokenStorage";
 
@@ -73,6 +74,14 @@ export async function register(request: RegisterRequest): Promise<void> {
   return handleResponse<void>(res);
 }
 
+// ---- Users ----
+
+// ADMIN only. Returns every account so the users page can list the team.
+export async function getUsers(): Promise<UserSummary[]> {
+  const res = await apiFetch("/api/users");
+  return handleResponse<UserSummary[]>(res);
+}
+
 // ---- Store settings ----
 
 // Readable by any logged-in user because the cashier's receipt needs the
@@ -96,7 +105,8 @@ export async function updateStoreSettings(
 // ---- Products ----
 
 export async function getProducts(): Promise<Product[]> {
-  const res = await apiFetch("/api/products");
+  // Stock counts move on every sale; never serve this from the HTTP cache.
+  const res = await apiFetch("/api/products", { cache: "no-store" });
   return handleResponse<Product[]>(res);
 }
 
