@@ -63,6 +63,9 @@ export interface SaleResponse {
   cgstAmount: number | null;
   sgstAmount: number | null;
   paymentMethod: PaymentMethod;
+  // Username of the cashier who completed the sale. Null on sales
+  // recorded before cashier attribution existed.
+  soldBy: string | null;
   createdAt: string;
   items: SaleItemResponse[];
   voided: boolean;
