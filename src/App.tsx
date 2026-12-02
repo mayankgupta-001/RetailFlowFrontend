@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -21,6 +21,7 @@ import {
 } from "./api";
 
 import ProductsPage from "./pages/ProductsPage";
+import DashboardPage from "./pages/DashboardPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import InvoicesPage from "./pages/InvoicesPage";
 import InventoryPage from "./pages/InventoryPage";
@@ -59,29 +60,63 @@ function AppContent() {
   const [deletingProductId, setDeletingProductId] =
     useState<number | null>(null);
 
+  // Mobile navigation drawer. The sidebar is always visible on lg+.
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   const { showToast } = useToast();
 
   const {
     isAuthenticated,
+    isAdmin,
   } = useAuth();
 
-  async function loadProducts() {
-    try {
-      setLoading(true);
+  const productRequestId = useRef(0);
 
+  async function loadProducts(options?: {
+    silent?: boolean;
+  }) {
+    const requestId = ++productRequestId.current;
+
+    // Only the first paint shows skeletons. Refreshes triggered by a
+    // sale or a stock adjustment keep the current screen intact.
+    if (!options?.silent) {
+      setLoading(true);
+    }
+
+    try {
       const data = await getProducts();
+
+      // A slower response must not overwrite a newer product list.
+      if (requestId !== productRequestId.current) return;
 
       setProducts(data);
       setError(null);
     } catch (err) {
+      if (
+        options?.silent ||
+        requestId !== productRequestId.current
+      ) {
+        return;
+      }
+
       setError(
         err instanceof Error
           ? err.message
           : "Failed to load products"
       );
     } finally {
-      setLoading(false);
+      if (!options?.silent) {
+        setLoading(false);
+      }
     }
+  }
+
+  // Stock moves on the server during checkout, void and inventory
+  // adjustments. Refreshing here keeps every screen that reads the
+  // product list (catalogue, low-stock banner, dashboard) in sync
+  // without a page reload.
+  function refreshStock() {
+    void loadProducts({ silent: true });
   }
 
   useEffect(() => {
@@ -195,13 +230,20 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
-      <Sidebar cartCount={cart.length} />
+    <div className="min-h-screen bg-[#f6f7fb]">
+      {/* Navigation (drawer on mobile, fixed rail on desktop) */}
+      <Sidebar
+        cartCount={cart.length}
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+      />
 
       {/* Main Content */}
       <div className="lg:pl-64">
-        <Topbar />
+        <Topbar
+          onMenuClick={() => setMobileNavOpen(true)}
+          cartCount={cart.length}
+        />
 
         <main className="rf-page">
           <Routes>
@@ -209,7 +251,7 @@ function AppContent() {
               path="/"
               element={
                 <Navigate
-                  to="/products"
+                  to={isAdmin ? "/dashboard" : "/products"}
                   replace
                 />
               }
@@ -219,9 +261,19 @@ function AppContent() {
               path="/login"
               element={
                 <Navigate
-                  to="/products"
+                  to={isAdmin ? "/dashboard" : "/products"}
                   replace
                 />
+              }
+            />
+
+            {/* Dashboard — ADMIN only */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute adminOnly>
+                  <DashboardPage products={products} />
+                </ProtectedRoute>
               }
             />
 
@@ -254,6 +306,7 @@ function AppContent() {
                     cart={cart}
                     setCart={setCart}
                     products={products}
+                    onStockChanged={refreshStock}
                   />
                 </ProtectedRoute>
               }
@@ -276,7 +329,7 @@ function AppContent() {
                 <ProtectedRoute adminOnly>
                   <InventoryPage
                     products={products}
-                    onStockChanged={loadProducts}
+                    onStockChanged={refreshStock}
                   />
                 </ProtectedRoute>
               }
@@ -297,7 +350,7 @@ function AppContent() {
               path="/reports"
               element={
                 <ProtectedRoute adminOnly>
-                  <SalesReportPage />
+                  <SalesReportPage onStockChanged={refreshStock} />
                 </ProtectedRoute>
               }
             />

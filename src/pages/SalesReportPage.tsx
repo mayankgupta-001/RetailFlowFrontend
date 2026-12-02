@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
+import { BarChart3, Download, Receipt, Search } from "lucide-react";
 import type { SaleResponse } from "../types";
 import { getSalesBetween, voidSale } from "../api";
 import { useToast } from "../contexts/ToastContext";
 import ConfirmDialog from "../components/ConfirmDialog";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 
 type RangePreset = "today" | "month" | "custom";
+
+const presets: { value: RangePreset; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "month", label: "This month" },
+  { value: "custom", label: "Custom" },
+];
 
 function getPresetRange(preset: "today" | "month"): { from: Date; to: Date } {
   const now = new Date();
@@ -26,7 +35,14 @@ function toDateInputValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export default function SalesReportPage() {
+interface SalesReportPageProps {
+  /** Voiding a sale restores stock, so the shared product list must refresh. */
+  onStockChanged?: () => void;
+}
+
+export default function SalesReportPage({
+  onStockChanged,
+}: SalesReportPageProps) {
   const [preset, setPreset] = useState<RangePreset>("today");
   const [customFrom, setCustomFrom] = useState(toDateInputValue(new Date()));
   const [customTo, setCustomTo] = useState(toDateInputValue(new Date()));
@@ -91,6 +107,8 @@ export default function SalesReportPage() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
+  const topQuantity = topProducts[0]?.[1] ?? 0;
+
   function handleExportCsv() {
     const rows = [
       [
@@ -140,6 +158,7 @@ export default function SalesReportPage() {
     try {
       await voidSale(voidTargetId);
       showToast("Sale voided and stock restored", "success");
+      onStockChanged?.();
       await loadSales();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to void sale", "error");
@@ -153,188 +172,329 @@ export default function SalesReportPage() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <h2 className="text-xl font-bold">Sales report</h2>
-        <div className="flex gap-2 items-center flex-wrap">
-          <button
-            onClick={() => setPreset("today")}
-            className={`px-3 py-1.5 rounded text-sm font-medium ${
-              preset === "today" ? "bg-blue-600 text-white" : "bg-white border text-gray-700"
-            }`}
-          >
-            Today
-          </button>
-          <button
-            onClick={() => setPreset("month")}
-            className={`px-3 py-1.5 rounded text-sm font-medium ${
-              preset === "month" ? "bg-blue-600 text-white" : "bg-white border text-gray-700"
-            }`}
-          >
-            This month
-          </button>
-          <button
-            onClick={() => setPreset("custom")}
-            className={`px-3 py-1.5 rounded text-sm font-medium ${
-              preset === "custom" ? "bg-blue-600 text-white" : "bg-white border text-gray-700"
-            }`}
-          >
-            Custom
-          </button>
-          <button
-            onClick={handleExportCsv}
-            disabled={sales.length === 0}
-            className="px-3 py-1.5 rounded text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-300"
-          >
-            Export CSV
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        icon={BarChart3}
+        eyebrow="Reports"
+        title="Sales report"
+        subtitle="Revenue, tax collected and individual invoices for the selected period."
+        actions={
+          <>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+              {presets.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setPreset(option.value)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    preset === option.value
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-500 hover:bg-slate-50"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={sales.length === 0}
+              className="rf-button-secondary"
+            >
+              <Download size={16} />
+              Export CSV
+            </button>
+          </>
+        }
+      />
 
       {preset === "custom" && (
-        <div className="flex gap-3 items-center mb-4 bg-white border rounded-lg p-3">
-          <label className="text-sm font-medium">From</label>
-          <input
-            type="date"
-            value={customFrom}
-            onChange={(e) => setCustomFrom(e.target.value)}
-            className="border rounded px-2 py-1 text-sm"
-          />
-          <label className="text-sm font-medium">To</label>
-          <input
-            type="date"
-            value={customTo}
-            onChange={(e) => setCustomTo(e.target.value)}
-            className="border rounded px-2 py-1 text-sm"
-          />
+        <div className="rf-card flex flex-wrap items-end gap-4 p-4">
+          <div>
+            <label className="rf-label">From</label>
+
+            <input
+              type="date"
+              value={customFrom}
+              onChange={(e) => setCustomFrom(e.target.value)}
+              className="rf-input w-auto"
+            />
+          </div>
+
+          <div>
+            <label className="rf-label">To</label>
+
+            <input
+              type="date"
+              value={customTo}
+              onChange={(e) => setCustomTo(e.target.value)}
+              className="rf-input w-auto"
+            />
+          </div>
         </div>
       )}
 
-      <div className="border rounded-lg bg-white p-4 mb-6">
-        <label className="block text-sm font-medium mb-1">Search invoice number</label>
-        <input
-          value={invoiceQuery}
-          onChange={(e) => setInvoiceQuery(e.target.value)}
-          placeholder="INV-E5..."
-          className="w-full border rounded px-3 py-2 text-sm font-mono"
-        />
-        {invoiceQuery && (
-          <div className="border rounded-lg mt-2 divide-y max-h-56 overflow-y-auto">
-            {filteredForSearch.length === 0 ? (
-              <p className="p-3 text-sm text-gray-500">No matching invoices</p>
-            ) : (
-              filteredForSearch.map((sale) => (
-                <div key={sale.id} className="p-3 text-sm">
-                  <p className="font-mono text-xs text-gray-500">{sale.invoiceNumber}</p>
-                  <p className="font-medium mt-1">
-                    {sale.items.map((item) => `${item.productName} × ${item.quantity}`).join(", ")}
-                  </p>
-                  <div className="flex justify-between text-gray-500 mt-1">
-                    <span>
-                      {new Date(sale.createdAt).toLocaleString()} · {sale.paymentMethod}
-                      {sale.voided && <span className="text-red-500 font-medium"> · VOIDED</span>}
-                    </span>
-                    <span className="font-semibold text-gray-800">₹{sale.total.toFixed(2)}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </div>
+      {error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
-      {loading && <p className="text-gray-500">Loading...</p>}
-      {error && <p className="text-red-600 bg-red-50 rounded p-3 mb-4">{error}</p>}
+      {loading && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="rf-stat animate-pulse space-y-3">
+              <div className="h-3 w-20 rounded bg-slate-200" />
+              <div className="h-7 w-28 rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      )}
 
       {!loading && !error && (
         <>
-          <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3">
-            <div className="border rounded-lg bg-white p-4">
-              <p className="text-sm text-gray-500">Total revenue</p>
-              <p className="text-2xl font-bold">₹{totalRevenue.toFixed(2)}</p>
-              <p className="text-xs text-gray-400 mt-1">GST inclusive</p>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rf-stat">
+              <p className="rf-stat-label">Total revenue</p>
+
+              <p className="rf-stat-value">₹{totalRevenue.toFixed(2)}</p>
+
+              <p className="rf-stat-note">GST inclusive</p>
             </div>
-            <div className="border rounded-lg bg-white p-4">
-              <p className="text-sm text-gray-500">GST collected</p>
-              <p className="text-2xl font-bold">₹{totalTax.toFixed(2)}</p>
-              <p className="text-xs text-gray-400 mt-1">
+
+            <div className="rf-stat">
+              <p className="rf-stat-label">GST collected</p>
+
+              <p className="rf-stat-value">₹{totalTax.toFixed(2)}</p>
+
+              <p className="rf-stat-note">
                 on ₹{totalTaxable.toFixed(2)} taxable
               </p>
             </div>
-            <div className="border rounded-lg bg-white p-4">
-              <p className="text-sm text-gray-500">Sales</p>
-              <p className="text-2xl font-bold">{saleCount}</p>
+
+            <div className="rf-stat">
+              <p className="rf-stat-label">Taxable value</p>
+
+              <p className="rf-stat-value">₹{totalTaxable.toFixed(2)}</p>
+
+              <p className="rf-stat-note">Revenue excluding GST</p>
+            </div>
+
+            <div className="rf-stat">
+              <p className="rf-stat-label">Sales</p>
+
+              <p className="rf-stat-value">{saleCount}</p>
+
+              <p className="rf-stat-note">
+                {sales.length - saleCount > 0
+                  ? `${sales.length - saleCount} voided, excluded`
+                  : "No voids in this period"}
+              </p>
             </div>
           </div>
 
-          <div className="border rounded-lg bg-white p-4 mb-6">
-            <h3 className="font-semibold mb-3">Top products</h3>
-            {topProducts.length === 0 ? (
-              <p className="text-sm text-gray-500">No sales in this period.</p>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Top products */}
+            <section className="rf-card">
+              <div className="rf-card-header">
+                <div>
+                  <h2 className="rf-section-title">Top products</h2>
+
+                  <p className="rf-section-subtitle">By units sold</p>
+                </div>
+              </div>
+
+              <div className="p-5">
+                {topProducts.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-slate-500">
+                    No sales in this period.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {topProducts.map(([name, qty]) => (
+                      <div key={name}>
+                        <div className="flex items-baseline justify-between gap-4 text-sm">
+                          <span className="truncate font-medium text-slate-700">
+                            {name}
+                          </span>
+
+                          <span className="shrink-0 tabular-nums text-slate-500">
+                            {qty} sold
+                          </span>
+                        </div>
+
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-indigo-500"
+                            style={{
+                              width: `${Math.round((qty / topQuantity) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Invoice search */}
+            <section className="rf-card">
+              <div className="rf-card-header">
+                <div>
+                  <h2 className="rf-section-title">Find an invoice</h2>
+
+                  <p className="rf-section-subtitle">
+                    Search this period by invoice number
+                  </p>
+                </div>
+
+                <Receipt size={18} className="text-slate-400" />
+              </div>
+
+              <div className="p-5">
+                <div className="relative">
+                  <Search
+                    size={18}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    value={invoiceQuery}
+                    onChange={(e) => setInvoiceQuery(e.target.value)}
+                    placeholder="e.g. INV-26-27-0001"
+                    className="rf-input pl-10 font-mono"
+                  />
+                </div>
+
+                {invoiceQuery && (
+                  <div className="mt-3 max-h-60 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
+                    {filteredForSearch.length === 0 ? (
+                      <p className="p-4 text-sm text-slate-500">
+                        No matching invoices
+                      </p>
+                    ) : (
+                      filteredForSearch.map((sale) => (
+                        <div key={sale.id} className="p-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="font-mono text-xs text-slate-500">
+                              {sale.invoiceNumber}
+                            </p>
+
+                            <p className="text-sm font-semibold tabular-nums text-slate-800">
+                              ₹{sale.total.toFixed(2)}
+                            </p>
+                          </div>
+
+                          <p className="mt-1 truncate text-sm text-slate-700">
+                            {sale.items
+                              .map(
+                                (item) => `${item.productName} × ${item.quantity}`
+                              )
+                              .join(", ")}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-400">
+                            {new Date(sale.createdAt).toLocaleString()} ·{" "}
+                            {sale.paymentMethod}
+                            {sale.voided && (
+                              <span className="ml-1 font-semibold text-red-500">
+                                · VOIDED
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+
+          {/* Individual sales */}
+          <section className="rf-card overflow-hidden">
+            <div className="rf-card-header">
+              <div>
+                <h2 className="rf-section-title">Individual sales</h2>
+
+                <p className="rf-section-subtitle">
+                  {sales.length} invoice{sales.length === 1 ? "" : "s"} in this
+                  period
+                </p>
+              </div>
+            </div>
+
+            {sales.length === 0 ? (
+              <EmptyState
+                icon={Receipt}
+                title="No sales in this period"
+                message="Pick a wider date range to see earlier invoices."
+              />
             ) : (
-              <div className="space-y-2">
-                {topProducts.map(([name, qty]) => (
-                  <div key={name} className="flex justify-between text-sm">
-                    <span>{name}</span>
-                    <span className="text-gray-500">{qty} sold</span>
+              <div className="divide-y divide-slate-100">
+                {sales.map((sale) => (
+                  <div
+                    key={sale.id}
+                    className={`flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition hover:bg-slate-50/70 ${
+                      sale.voided ? "opacity-50" : ""
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-800">
+                        {sale.items
+                          .map(
+                            (item) => `${item.productName} × ${item.quantity}`
+                          )
+                          .join(", ")}
+                      </p>
+
+                      <p className="mt-1 truncate font-mono text-[11px] text-slate-400">
+                        {sale.invoiceNumber}
+                      </p>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {new Date(sale.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}{" "}
+                        · {sale.paymentMethod}
+                        {sale.voided && (
+                          <span className="ml-1 font-semibold text-red-500">
+                            · VOIDED
+                          </span>
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="font-semibold tabular-nums text-slate-900">
+                        ₹{sale.total.toFixed(2)}
+                      </span>
+
+                      {sale.taxAmount != null && (
+                        <span className="whitespace-nowrap text-xs text-slate-400">
+                          incl. ₹{sale.taxAmount.toFixed(2)} GST
+                        </span>
+                      )}
+
+                      {!sale.voided && (
+                        <button
+                          type="button"
+                          onClick={() => setVoidTargetId(sale.id)}
+                          className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline"
+                        >
+                          Void
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-
-          <div className="border rounded-lg bg-white divide-y">
-            <h3 className="font-semibold p-4 pb-2">Individual sales</h3>
-            {sales.length === 0 ? (
-              <p className="text-sm text-gray-500 p-4 pt-0">No sales in this period.</p>
-            ) : (
-              sales.map((sale) => (
-                <div
-                  key={sale.id}
-                  className={`p-4 flex justify-between items-start gap-4 ${
-                    sale.voided ? "opacity-50" : ""
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">
-                      {sale.items.map((item) => `${item.productName} × ${item.quantity}`).join(", ")}
-                      {sale.voided && (
-                        <span className="text-red-500 font-semibold text-xs ml-2">VOIDED</span>
-                      )}
-                    </p>
-                    <p className="text-xs text-gray-400 font-mono mt-1 truncate">
-                      {sale.invoiceNumber}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {new Date(sale.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}{" "}
-                      · {sale.paymentMethod}
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <span className="font-semibold whitespace-nowrap">
-                      ₹{sale.total.toFixed(2)}
-                    </span>
-                    {sale.taxAmount != null && (
-                      <span className="text-xs text-gray-400 whitespace-nowrap">
-                        incl. ₹{sale.taxAmount.toFixed(2)} GST
-                      </span>
-                    )}
-                    {!sale.voided && (
-                      <button
-                        onClick={() => setVoidTargetId(sale.id)}
-                        className="text-xs text-red-600 hover:underline"
-                      >
-                        Void
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          </section>
         </>
       )}
 

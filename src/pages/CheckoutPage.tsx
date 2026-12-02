@@ -7,7 +7,6 @@ import {
 import {
   Camera,
   ScanBarcode,
-  Search,
   ShoppingCart,
   Trash2,
   Minus,
@@ -35,6 +34,8 @@ import {
 
 import CameraScanner from "../components/CameraScanner";
 import ProductSearchBar from "../components/ProductSearchBar";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 
 import {
   openReceiptWindow,
@@ -55,12 +56,15 @@ interface CheckoutPageProps {
     React.SetStateAction<CartItem[]>
   >;
   products: Product[];
+  /** Called after a sale so the shared product list picks up new stock. */
+  onStockChanged?: () => void;
 }
 
 export default function CheckoutPage({
   cart,
   setCart,
   products,
+  onStockChanged,
 }: CheckoutPageProps) {
   const [barcodeInput, setBarcodeInput] =
     useState("");
@@ -362,6 +366,10 @@ export default function CheckoutPage({
       setCart([]);
       setDiscount(0);
       setSelectedDiscountId(null);
+
+      // The backend already decremented stock; pull the fresh product
+      // list in the background so no screen keeps showing old counts.
+      onStockChanged?.();
     } catch (err) {
       setCheckoutError(
         err instanceof Error
@@ -396,10 +404,8 @@ export default function CheckoutPage({
         </div>
 
         <div className="rf-card overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50 p-5">
-            <h2 className="font-bold text-slate-900">
-              Receipt
-            </h2>
+          <div className="rf-card-header bg-slate-50/70">
+            <h2 className="rf-section-title">Receipt</h2>
           </div>
 
           <div className="divide-y divide-slate-100">
@@ -568,16 +574,19 @@ export default function CheckoutPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="rf-page-title">
-          Checkout
-        </h1>
-
-        <p className="rf-page-subtitle">
-          Scan products, review the order
-          and complete payment.
-        </p>
-      </div>
+      <PageHeader
+        icon={ShoppingCart}
+        eyebrow="Point of sale"
+        title="Checkout"
+        subtitle="Scan products, review the order and complete payment."
+        actions={
+          cart.length > 0 && (
+            <span className="rf-badge-info">
+              {cart.length} item{cart.length === 1 ? "" : "s"} in order
+            </span>
+          )
+        }
+      />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         {/* Left */}
@@ -680,21 +689,11 @@ export default function CheckoutPage({
                 Search products
               </label>
 
-              <div className="relative">
-                <Search
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <div className="[&_input]:pl-10">
-                  <ProductSearchBar
-                    value={searchQuery}
-                    onChange={
-                      setSearchQuery
-                    }
-                  />
-                </div>
-              </div>
+              <ProductSearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search by name, category or barcode..."
+              />
 
               {searchQuery && (
                 <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -778,15 +777,12 @@ export default function CheckoutPage({
 
           {/* Cart */}
           <div className="rf-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 p-5">
+            <div className="rf-card-header">
               <div>
-                <h2 className="font-bold text-slate-900">
-                  Cart
-                </h2>
+                <h2 className="rf-section-title">Cart</h2>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  {cart.length}{" "}
-                  product
+                <p className="rf-section-subtitle">
+                  {cart.length} product
                   {cart.length === 1
                     ? ""
                     : "s"}{" "}
@@ -801,22 +797,11 @@ export default function CheckoutPage({
             </div>
 
             {cart.length === 0 ? (
-              <div className="px-6 py-16 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                  <ShoppingCart
-                    size={25}
-                  />
-                </div>
-
-                <h3 className="mt-4 font-semibold text-slate-800">
-                  Your cart is empty
-                </h3>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Scan a product or search
-                  for one to begin.
-                </p>
-              </div>
+              <EmptyState
+                icon={ShoppingCart}
+                title="Your cart is empty"
+                message="Scan a product or search for one to begin."
+              />
             ) : (
               <div className="divide-y divide-slate-100">
                 {cart.map((item) => (
@@ -932,14 +917,12 @@ export default function CheckoutPage({
 
         {/* Right */}
         <aside className="rf-card h-fit xl:sticky xl:top-24">
-          <div className="border-b border-slate-200 p-5">
-            <h2 className="font-bold text-slate-900">
-              Order summary
-            </h2>
+          <div className="rf-card-header">
+            <div>
+              <h2 className="rf-section-title">Order summary</h2>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Review payment details.
-            </p>
+              <p className="rf-section-subtitle">Review payment details.</p>
+            </div>
           </div>
 
           <div className="space-y-5 p-5">
