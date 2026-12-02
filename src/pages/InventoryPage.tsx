@@ -8,6 +8,7 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   RefreshCcw,
+  History,
 } from "lucide-react";
 
 import type {
@@ -24,6 +25,9 @@ import {
 import {
   useToast,
 } from "../contexts/ToastContext";
+
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 
 interface InventoryPageProps {
   products: Product[];
@@ -185,72 +189,43 @@ export default function InventoryPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-          <Boxes size={16} />
-          Stock management
-        </div>
-
-        <h1 className="rf-page-title">
-          Inventory
-        </h1>
-
-        <p className="rf-page-subtitle">
-          Track stock levels and manage
-          inventory adjustments.
-        </p>
-      </div>
+      <PageHeader
+        icon={Boxes}
+        eyebrow="Stock management"
+        title="Inventory"
+        subtitle="Track stock levels and manage inventory adjustments."
+      />
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rf-card p-5">
-          <p className="text-sm text-slate-500">
-            Total products
-          </p>
+        <div className="rf-stat">
+          <p className="rf-stat-label">Total products</p>
 
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {totalProducts}
-          </p>
+          <p className="rf-stat-value">{totalProducts}</p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Products in catalogue
-          </p>
+          <p className="rf-stat-note">Products in catalogue</p>
         </div>
 
-        <div className="rf-card p-5">
-          <p className="text-sm text-slate-500">
-            Low stock
-          </p>
+        <div className="rf-stat">
+          <p className="rf-stat-label">Low stock</p>
 
-          <p className="mt-2 text-3xl font-bold text-amber-600">
-            {lowStockCount}
-          </p>
+          <p className="rf-stat-value text-amber-600">{lowStockCount}</p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Need attention
-          </p>
+          <p className="rf-stat-note">Need attention</p>
         </div>
 
-        <div className="rf-card p-5">
-          <p className="text-sm text-slate-500">
-            Out of stock
-          </p>
+        <div className="rf-stat">
+          <p className="rf-stat-label">Out of stock</p>
 
-          <p className="mt-2 text-3xl font-bold text-red-600">
-            {outOfStockCount}
-          </p>
+          <p className="rf-stat-value text-red-600">{outOfStockCount}</p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Currently unavailable
-          </p>
+          <p className="rf-stat-note">Currently unavailable</p>
         </div>
       </div>
 
       {/* Product selector */}
       <div className="rf-card p-5">
-        <label className="mb-2 block text-sm font-semibold text-slate-700">
-          Select product
-        </label>
+        <label className="rf-label">Select product</label>
 
         <select
           value={
@@ -290,16 +265,12 @@ export default function InventoryPage({
             className="rf-card p-5"
           >
             <div className="mb-6">
-              <h2 className="font-bold text-slate-900">
-                Adjust stock
-              </h2>
+              <h2 className="rf-section-title">Adjust stock</h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="rf-section-subtitle">
                 Update the inventory for{" "}
-                <span className="font-semibold text-slate-700">
-                  {
-                    selectedProduct.name
-                  }
+                <span className="font-semibold text-slate-600">
+                  {selectedProduct.name}
                 </span>
                 .
               </p>
@@ -319,7 +290,7 @@ export default function InventoryPage({
 
             <div className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="rf-label">
                   Adjustment type
                 </label>
 
@@ -378,7 +349,7 @@ export default function InventoryPage({
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="rf-label">
                   Quantity
                 </label>
 
@@ -401,7 +372,7 @@ export default function InventoryPage({
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="rf-label">
                   Reason
                 </label>
 
@@ -434,15 +405,12 @@ export default function InventoryPage({
 
           {/* History */}
           <div className="rf-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 p-5">
+            <div className="rf-card-header">
               <div>
-                <h2 className="font-bold text-slate-900">
-                  Inventory history
-                </h2>
+                <h2 className="rf-section-title">Inventory history</h2>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Recent changes for this
-                  product.
+                <p className="rf-section-subtitle">
+                  Recent changes for this product.
                 </p>
               </div>
 
@@ -468,12 +436,11 @@ export default function InventoryPage({
                 )}
               </div>
             ) : logs.length === 0 ? (
-              <div className="px-6 py-16 text-center">
-                <p className="text-sm text-slate-500">
-                  No stock changes recorded
-                  yet.
-                </p>
-              </div>
+              <EmptyState
+                icon={History}
+                title="No stock changes yet"
+                message="Adjustments you make here will appear in this history."
+              />
             ) : (
               <div className="divide-y divide-slate-100">
                 {logs.map(

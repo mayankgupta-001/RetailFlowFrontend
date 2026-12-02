@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 import { BadgeCheck, Store, TriangleAlert } from "lucide-react";
 
+import PageHeader from "../components/PageHeader";
+
 import type {
   StoreSettings,
   UpdateStoreSettingsRequest,
@@ -192,22 +194,12 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-          <Store size={16} />
-          Administration
-        </div>
-
-        <h1 className="rf-page-title">
-          Store settings
-        </h1>
-
-        <p className="rf-page-subtitle">
-          These details appear on every receipt.
-          Add a GSTIN to issue tax invoices with a
-          GST breakup.
-        </p>
-      </div>
+      <PageHeader
+        icon={Store}
+        eyebrow="Administration"
+        title="Store settings"
+        subtitle="These details appear on every receipt. Add a GSTIN to issue tax invoices with a GST breakup."
+      />
 
       {loadError && (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -280,7 +272,7 @@ export default function SettingsPage() {
             )}
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 Shop name
               </label>
 
@@ -299,7 +291,7 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 Address
               </label>
 
@@ -319,7 +311,7 @@ export default function SettingsPage() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="rf-label">
                   Phone
                 </label>
 
@@ -337,7 +329,7 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="rf-label">
                   State code
                 </label>
 
@@ -356,14 +348,14 @@ export default function SettingsPage() {
                   className="rf-input font-mono"
                 />
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="rf-hint">
                   Two-digit GST state code.
                 </p>
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 GSTIN
               </label>
 
@@ -382,7 +374,7 @@ export default function SettingsPage() {
                 className="rf-input font-mono tracking-wider"
               />
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="rf-hint">
                 Adding a GSTIN switches receipts to Tax
                 Invoice and prints the CGST/SGST
                 breakup.

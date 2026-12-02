@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Percent, Pencil, Plus, Trash2, Power } from "lucide-react";
+import { Percent, Pencil, Plus, Trash2, Power, X } from "lucide-react";
 
 import type {
   CreateDiscountRequest,
@@ -17,6 +17,8 @@ import {
 } from "../api";
 
 import ConfirmDialog from "../components/ConfirmDialog";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 
 import { useToast } from "../contexts/ToastContext";
 
@@ -232,55 +234,69 @@ export default function DiscountsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 className="text-xl font-bold">Discounts</h2>
-
-          <p className="text-sm text-slate-500">
-            Scheduled promotions applied automatically during their
-            window.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setFormError(null);
-            setForm({ ...emptyForm });
-          }}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-        >
-          <span className="inline-flex items-center gap-2">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        icon={Percent}
+        eyebrow="Administration"
+        title="Discounts"
+        subtitle="Scheduled promotions applied automatically during their window."
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setFormError(null);
+              setForm({ ...emptyForm });
+            }}
+            className="rf-button-primary"
+          >
             <Plus size={16} />
             New discount
-          </span>
-        </button>
-      </div>
+          </button>
+        }
+      />
 
-      {loading && <p className="text-gray-500">Loading...</p>}
+      {loading && (
+        <div className="rf-card animate-pulse space-y-4 p-5">
+          <div className="h-4 w-40 rounded bg-slate-200" />
+          <div className="h-3 w-64 rounded bg-slate-100" />
+          <div className="h-3 w-52 rounded bg-slate-100" />
+        </div>
+      )}
 
       {error && (
-        <p className="rounded-lg bg-red-50 p-3 text-red-600">{error}</p>
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}
+        </div>
       )}
 
       {!loading && !error && discounts.length === 0 && (
-        <div className="rounded-lg border bg-white p-8 text-center">
-          <p className="text-sm text-gray-500">
-            No discounts yet. Create one to run a promotion.
-          </p>
+        <div className="rf-card">
+          <EmptyState
+            icon={Percent}
+            title="No discounts yet"
+            message="Create a scheduled promotion and it will be offered automatically at checkout during its window."
+          >
+            <button
+              type="button"
+              onClick={() => setForm({ ...emptyForm })}
+              className="rf-button-primary"
+            >
+              <Plus size={16} />
+              New discount
+            </button>
+          </EmptyState>
         </div>
       )}
 
       {!loading && !error && discounts.length > 0 && (
-        <div className="divide-y rounded-lg border bg-white">
+        <div className="rf-card divide-y divide-slate-100 overflow-hidden">
           {discounts.map((discount) => {
             const state = discountState(discount);
 
             return (
               <div
                 key={discount.id}
-                className="flex items-start justify-between gap-4 p-4"
+                className="flex items-start justify-between gap-4 px-5 py-4 transition hover:bg-slate-50/60"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -350,17 +366,38 @@ export default function DiscountsPage() {
 
       {/* Create / edit form */}
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center gap-2">
-              <Percent size={18} className="text-indigo-600" />
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setForm(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <Percent size={17} />
+                </div>
 
-              <h3 className="text-lg font-bold">
-                {form.id === null ? "New discount" : "Edit discount"}
-              </h3>
+                <h3 className="text-base font-semibold text-slate-900">
+                  {form.id === null ? "New discount" : "Edit discount"}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setForm(null)}
+                className="rf-icon-button -mr-2"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               <div>
                 <label className="mb-1 block text-sm font-semibold text-slate-700">
                   Name
@@ -462,16 +499,16 @@ export default function DiscountsPage() {
               </label>
 
               {formError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                   {formError}
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setForm(null)}
-                  className="rounded-lg border px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rf-button-secondary"
                 >
                   Cancel
                 </button>
@@ -480,9 +517,9 @@ export default function DiscountsPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300"
+                  className="rf-button-primary"
                 >
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? "Saving..." : "Save discount"}
                 </button>
               </div>
             </div>

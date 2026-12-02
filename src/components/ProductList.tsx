@@ -1,8 +1,11 @@
+import { PackageOpen, Pencil, Printer, ShoppingCart, Trash2 } from "lucide-react";
+
 import type { Product } from "../types";
 import { formatTaxRate } from "../utils/tax";
+import { useAuth } from "../contexts/AuthContext";
+import EmptyState from "./EmptyState";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
-
 
 interface ProductListProps {
   products: Product[];
@@ -17,11 +20,15 @@ export default function ProductList({
   onAddToCart,
   onEdit,
 }: ProductListProps) {
+  const { isAdmin } = useAuth();
+
   if (products.length === 0) {
     return (
-      <p className="text-gray-500 text-center py-8">
-        No products yet — add one to get started.
-      </p>
+      <EmptyState
+        icon={PackageOpen}
+        title="No products found"
+        message="Try a different search term or category, or add a product to get started."
+      />
     );
   }
 
@@ -32,104 +39,132 @@ export default function ProductList({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {products.map((product) => (
-        <div
-          key={product.id}
-          className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-2"
-        >
-          <div className="flex justify-between items-start">
-            <h3 className="font-semibold text-lg">{product.name}</h3>
-            {product.stock <= product.minStock && (
-              <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
-                Low stock
-              </span>
-            )}
-          </div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {products.map((product) => {
+        const outOfStock = product.stock === 0;
+        const lowStock = !outOfStock && product.stock <= product.minStock;
 
-          <p className="text-sm text-gray-500">{product.category ?? "Uncategorized"}</p>
+        return (
+          <article
+            key={product.id}
+            className="rf-card flex flex-col p-5 transition hover:border-slate-300"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="truncate font-semibold text-slate-900">
+                  {product.name}
+                </h3>
 
-          <img
-            src={`${BASE_URL}/api/products/${product.id}/barcode-image`}
-            alt={`Barcode ${product.barcode}`}
-            className="w-full h-auto border rounded bg-white"
-          />
-          <p className="text-xs text-gray-400 text-center">{product.barcode}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-400">
+                  {product.category ?? "Uncategorized"}
+                </p>
+              </div>
 
-          <div className="flex justify-between items-center mt-2">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg">
+              {outOfStock ? (
+                <span className="rf-badge-danger shrink-0">Out of stock</span>
+              ) : (
+                lowStock && (
+                  <span className="rf-badge-warning shrink-0">Low stock</span>
+                )
+              )}
+            </div>
+
+            <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+              <img
+                src={`${BASE_URL}/api/products/${product.id}/barcode-image`}
+                alt={`Barcode ${product.barcode}`}
+                loading="lazy"
+                className="h-auto w-full rounded bg-white"
+              />
+            </div>
+
+            <p className="mt-2 truncate text-center font-mono text-[11px] tracking-wide text-slate-400">
+              {product.barcode}
+            </p>
+
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-lg font-bold tabular-nums text-slate-900">
                 ₹{product.sellingPrice.toFixed(2)}
               </span>
 
               {product.taxRate > 0 && (
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                <span className="rf-badge-neutral">
                   GST {formatTaxRate(product.taxRate)}%
                 </span>
               )}
             </div>
 
-            <span className="text-sm text-gray-500">
-              Stock: {product.stock}
-            </span>
-          </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    outOfStock
+                      ? "bg-red-500"
+                      : lowStock
+                        ? "bg-amber-500"
+                        : "bg-emerald-500"
+                  }`}
+                />
+                {product.stock} in stock
+              </span>
 
-          {product.hsnCode && (
-            <p className="text-xs text-gray-400">
-              HSN {product.hsnCode}
-            </p>
-          )}
+              {product.hsnCode && (
+                <span className="font-mono text-slate-400">
+                  HSN {product.hsnCode}
+                </span>
+              )}
+            </div>
 
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={() => onAddToCart(product)}
-              disabled={product.stock === 0}
-              className="flex-1 bg-blue-600 text-white rounded px-3 py-2 text-sm hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              Add to cart
-            </button>
-            <button
-              onClick={() => handlePrint(product.id)}
-              className="bg-gray-100 text-gray-700 rounded px-3 py-2 text-sm hover:bg-gray-200"
-            >
-              Print
-            </button>
-            <button
-              onClick={() => onDelete(product.id)}
-              className="bg-red-50 text-red-600 rounded px-3 py-2 text-sm hover:bg-red-100"
-            >
-              Delete
-            </button>
-          </div>
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={() => onAddToCart(product)}
-              disabled={product.stock === 0}
-              className="flex-1 bg-blue-600 text-white rounded px-3 py-2 text-sm hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              Add to cart
-            </button>
-            <button
-              onClick={() => onEdit(product)}
-              className="bg-gray-100 text-gray-700 rounded px-3 py-2 text-sm hover:bg-gray-200"
-            >
-              Edit
-            </button>
-            <button
-              onClick={() => handlePrint(product.id)}
-              className="bg-gray-100 text-gray-700 rounded px-3 py-2 text-sm hover:bg-gray-200"
-            >
-              Print
-            </button>
-            <button
-              onClick={() => onDelete(product.id)}
-              className="bg-red-50 text-red-600 rounded px-3 py-2 text-sm hover:bg-red-100"
-            >
-              Delete
-            </button>
-          </div>
-        </div>
-      ))}
+            <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => onAddToCart(product)}
+                disabled={outOfStock}
+                className="rf-button-primary flex-1 px-3 py-2 text-xs"
+              >
+                <ShoppingCart size={15} />
+                Add to cart
+              </button>
+
+              {isAdmin && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onEdit(product)}
+                    className="rf-icon-button"
+                    title="Edit product"
+                    aria-label={`Edit ${product.name}`}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handlePrint(product.id)}
+                className="rf-icon-button"
+                title="Print barcode"
+                aria-label={`Print barcode for ${product.name}`}
+              >
+                <Printer size={16} />
+              </button>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(product.id)}
+                  className="rf-icon-button hover:bg-red-50 hover:text-red-600"
+                  title="Delete product"
+                  aria-label={`Delete ${product.name}`}
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }

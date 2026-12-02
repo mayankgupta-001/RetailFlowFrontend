@@ -4,9 +4,9 @@ import {
 } from "react";
 
 import {
-  Search,
   Printer,
   Receipt,
+  Search,
 } from "lucide-react";
 
 import type {
@@ -22,6 +22,8 @@ import {
 import {
   openReceiptWindow,
 } from "../utils/receipt";
+
+import PageHeader from "../components/PageHeader";
 
 import {
   useToast,
@@ -122,27 +124,16 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-          <Receipt size={16} />
-          Sales
-        </div>
-
-        <h1 className="rf-page-title">
-          Invoices
-        </h1>
-
-        <p className="rf-page-subtitle">
-          Search previous transactions and
-          print receipts.
-        </p>
-      </div>
+      <PageHeader
+        icon={Receipt}
+        eyebrow="Sales"
+        title="Invoices"
+        subtitle="Search previous transactions and print receipts."
+      />
 
       {/* Search */}
       <div className="rf-card p-5">
-        <label className="mb-2 block text-sm font-semibold text-slate-700">
-          Find an invoice
-        </label>
+        <label className="rf-label">Find an invoice</label>
 
         <div className="relative">
           <Search
@@ -216,31 +207,31 @@ export default function InvoicesPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50">
                   <tr>
-                    <th className="px-5 py-4 font-semibold text-slate-600">
+                    <th className="rf-th">
                       Invoice
                     </th>
 
-                    <th className="px-5 py-4 font-semibold text-slate-600">
+                    <th className="rf-th">
                       Items
                     </th>
 
-                    <th className="px-5 py-4 font-semibold text-slate-600">
+                    <th className="rf-th">
                       Payment
                     </th>
 
-                    <th className="px-5 py-4 font-semibold text-slate-600">
+                    <th className="rf-th">
                       Date
                     </th>
 
-                    <th className="px-5 py-4 text-right font-semibold text-slate-600">
+                    <th className="rf-th text-right">
                       GST
                     </th>
 
-                    <th className="px-5 py-4 text-right font-semibold text-slate-600">
+                    <th className="rf-th text-right">
                       Total
                     </th>
 
-                    <th className="px-5 py-4 text-right font-semibold text-slate-600">
+                    <th className="rf-th text-right">
                       Action
                     </th>
                   </tr>

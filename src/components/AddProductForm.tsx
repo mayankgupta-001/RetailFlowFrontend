@@ -79,7 +79,7 @@ export default function AddProductForm({
 
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Product name
           </label>
 
@@ -97,7 +97,7 @@ export default function AddProductForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Category
           </label>
 
@@ -114,7 +114,7 @@ export default function AddProductForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Barcode
           </label>
 
@@ -131,13 +131,13 @@ export default function AddProductForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Selling price
           </label>
 
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-              ₹
+              â‚¹
             </span>
 
             <input
@@ -161,19 +161,19 @@ export default function AddProductForm({
             />
           </div>
 
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="rf-hint">
             Include GST — the customer pays this amount.
           </p>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Cost price
           </label>
 
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-              ₹
+              â‚¹
             </span>
 
             <input
@@ -199,7 +199,7 @@ export default function AddProductForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Stock quantity
           </label>
 
@@ -222,7 +222,7 @@ export default function AddProductForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             Low stock threshold
           </label>
 
@@ -246,7 +246,7 @@ export default function AddProductForm({
           />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             GST rate (%)
           </label>
 
@@ -266,13 +266,13 @@ export default function AddProductForm({
             className="rf-input"
           />
 
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="rf-hint">
             Common slabs: 0, 5, 12, 18, 28.
           </p>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
+          <label className="rf-label">
             HSN code
           </label>
 

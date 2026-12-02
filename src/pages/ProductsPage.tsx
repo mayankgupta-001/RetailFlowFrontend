@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { Package, Plus, X } from "lucide-react";
+
 import type { CreateProductRequest, Product } from "../types";
 import AddProductForm from "../components/AddProductForm";
 import ProductList from "../components/ProductList";
 import ProductSearchBar from "../components/ProductSearchBar";
 import LowStockBanner from "../components/LowStockBanner";
+import PageHeader from "../components/PageHeader";
 import { useAuth } from "../contexts/AuthContext";
 
 interface ProductsPageProps {
@@ -27,6 +30,7 @@ export default function ProductsPage({
 }: ProductsPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [showAddForm, setShowAddForm] = useState(false);
   const { isAdmin } = useAuth();
 
   const categories = [
@@ -48,44 +52,124 @@ export default function ProductsPage({
   });
 
   return (
-    <>
-      {/* Only admins can create products; cashiers get a read-only catalogue. */}
-      {isAdmin && <AddProductForm onSubmit={onAddProduct} />}
+    <div className="space-y-6">
+      <PageHeader
+        icon={Package}
+        eyebrow="Catalogue"
+        title="Products"
+        subtitle={
+          products.length === 0
+            ? "Your catalogue is empty."
+            : `${products.length} product${
+                products.length === 1 ? "" : "s"
+              } in your catalogue.`
+        }
+        actions={
+          isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowAddForm((open) => !open)}
+              className={
+                showAddForm ? "rf-button-secondary" : "rf-button-primary"
+              }
+            >
+              {showAddForm ? (
+                <>
+                  <X size={16} />
+                  Close
+                </>
+              ) : (
+                <>
+                  <Plus size={16} />
+                  Add product
+                </>
+              )}
+            </button>
+          )
+        }
+      />
 
-      {loading && <p className="text-gray-500">Loading products...</p>}
-      {error && (
-        <p className="text-red-600 bg-red-50 rounded p-3 mb-4">{error}</p>
-      )}
+      {/* Only admins can create products; the panel stays collapsed so
+          the catalogue is not pushed below the fold. */}
+      {isAdmin && showAddForm && (
+        <section className="rf-card">
+          <div className="rf-card-header">
+            <div>
+              <h2 className="rf-section-title">New product</h2>
 
-      {!loading && !error && (
-        <>
-          <LowStockBanner products={products} />
-          <ProductSearchBar value={searchQuery} onChange={setSearchQuery} />
-
-          <div className="flex flex-wrap gap-2 mb-4">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium ${
-                  selectedCategory === cat
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+              <p className="rf-section-subtitle">
+                Selling price includes GST — that is what the customer pays.
+              </p>
+            </div>
           </div>
 
-          <ProductList
-            products={filteredProducts}
-            onDelete={onDeleteProduct}
-            onAddToCart={onAddToCart}
-            onEdit={onEditProduct}
-          />
-        </>
+          <div className="p-5">
+            <AddProductForm
+              onSubmit={async (request) => {
+                await onAddProduct(request);
+                setShowAddForm(false);
+              }}
+            />
+          </div>
+        </section>
       )}
-    </>
+
+      {error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((item) => (
+            <div key={item} className="rf-card animate-pulse space-y-4 p-5">
+              <div className="h-4 w-32 rounded bg-slate-200" />
+              <div className="h-16 w-full rounded-xl bg-slate-100" />
+              <div className="h-4 w-24 rounded bg-slate-200" />
+              <div className="h-9 w-full rounded-xl bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        !error && (
+          <>
+            <LowStockBanner products={products} />
+
+            <div className="space-y-3">
+              <ProductSearchBar value={searchQuery} onChange={setSearchQuery} />
+
+              {categories.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`rf-chip ${
+                        selectedCategory === cat ? "rf-chip-active" : ""
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <p className="text-xs text-slate-400">
+                Showing {filteredProducts.length} of {products.length}
+              </p>
+            </div>
+
+            <ProductList
+              products={filteredProducts}
+              onDelete={onDeleteProduct}
+              onAddToCart={onAddToCart}
+              onEdit={onEditProduct}
+            />
+          </>
+        )
+      )}
+    </div>
   );
 }
