@@ -20,6 +20,8 @@ interface ReceiptOptions {
   // Shop identity. Optional: a receipt still prints if settings can't be
   // fetched, it just falls back to the app name.
   store?: StoreSettings | null;
+  // Open the browser print dialog as soon as the receipt renders.
+  autoPrint?: boolean;
 }
 
 // Opens a receipt in a new window with Print / Save as PDF and Close buttons.
@@ -103,12 +105,24 @@ export function openReceiptWindow(
       <head>
         <title>${isTaxInvoice ? "Tax Invoice" : "Invoice"} ${escapeHtml(sale.invoiceNumber)}</title>
         <style>
-          body { font-family: monospace; padding: 16px; font-size: 13px; }
+          /* 80mm thermal paper: let the receipt grow as tall as it needs
+             instead of forcing a page break. */
+          @page { size: 80mm auto; margin: 4mm; }
+          html, body { margin: 0; padding: 0; }
+          body {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            width: 72mm;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #000;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
           table { width: 100%; border-collapse: collapse; }
           .total-row td { border-top: 1px dashed #000; padding-top: 6px; font-weight: bold; }
-          h2 { margin: 0 0 4px 0; }
+          h2 { margin: 0 0 4px 0; font-size: 16px; }
           p { margin: 2px 0; }
-          .muted { color: #555; font-size: 11px; }
+          .muted { color: #444; font-size: 11px; }
           .doc-title { margin-top: 6px; font-weight: bold; letter-spacing: 1px; }
           .section td { padding-top: 8px; font-weight: bold; }
           .banner { font-weight: bold; text-align: center; margin: 8px 0; }
@@ -123,7 +137,10 @@ export function openReceiptWindow(
           }
           .print-btn { background: #2563eb; color: white; }
           .close-btn { background: #e5e7eb; color: #374151; }
-          @media print { .actions { display: none; } }
+          @media print {
+            .actions { display: none; }
+            body { width: auto; }
+          }
         </style>
       </head>
       <body>
@@ -135,6 +152,7 @@ export function openReceiptWindow(
         ${banners}
         <p>Invoice: ${escapeHtml(sale.invoiceNumber)}</p>
         <p>${new Date(sale.createdAt).toLocaleString()}</p>
+        ${sale.soldBy ? `<p>Served by: ${escapeHtml(sale.soldBy)}</p>` : ""}
         <hr />
         <table>
           ${itemRows}
@@ -158,5 +176,11 @@ export function openReceiptWindow(
   `);
   win.document.close();
   win.focus();
+
+  if (options.autoPrint) {
+    // Give the browser a tick to lay the document out before printing.
+    win.addEventListener("load", () => win.print());
+  }
+
   return true;
 }

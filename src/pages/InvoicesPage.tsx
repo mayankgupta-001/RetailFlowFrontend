@@ -4,9 +4,11 @@ import {
 } from "react";
 
 import {
+  MessageCircle,
   Printer,
   Receipt,
   Search,
+  X,
 } from "lucide-react";
 
 import type {
@@ -24,6 +26,7 @@ import {
 } from "../utils/receipt";
 
 import PageHeader from "../components/PageHeader";
+import WhatsAppReceipt from "../components/WhatsAppReceipt";
 
 import {
   useToast,
@@ -47,6 +50,10 @@ export default function InvoicesPage() {
   const [store, setStore] =
     useState<StoreSettings | null>(null);
 
+  // Invoice whose WhatsApp number is being entered, if any.
+  const [whatsappSale, setWhatsappSale] =
+    useState<SaleResponse | null>(null);
+
   const { showToast } =
     useToast();
 
@@ -65,6 +72,18 @@ export default function InvoicesPage() {
       cancelled = true;
     };
   }, []);
+
+  // Lock background scrolling while the WhatsApp dialog is open.
+  useEffect(() => {
+    if (!whatsappSale) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [whatsappSale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -128,7 +147,7 @@ export default function InvoicesPage() {
         icon={Receipt}
         eyebrow="Sales"
         title="Invoices"
-        subtitle="Search previous transactions and print receipts."
+        subtitle="Search previous transactions, print receipts, or resend them on WhatsApp."
       />
 
       {/* Search */}
@@ -307,23 +326,44 @@ export default function InvoicesPage() {
                         </td>
 
                         <td className="px-5 py-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handlePrint(
-                                sale
-                              )
-                            }
-                            className="rf-button-secondary px-3 py-2"
-                          >
-                            <Printer
-                              size={15}
-                            />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handlePrint(
+                                  sale
+                                )
+                              }
+                              className="rf-button-secondary px-3 py-2"
+                            >
+                              <Printer
+                                size={15}
+                              />
 
-                            <span className="hidden sm:inline">
-                              Print
-                            </span>
-                          </button>
+                              <span className="hidden sm:inline">
+                                Print
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setWhatsappSale(
+                                  sale
+                                )
+                              }
+                              aria-label={`Send ${sale.invoiceNumber} on WhatsApp`}
+                              className="rf-button-secondary px-3 py-2"
+                            >
+                              <MessageCircle
+                                size={15}
+                              />
+
+                              <span className="hidden sm:inline">
+                                WhatsApp
+                              </span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     )
@@ -332,6 +372,67 @@ export default function InvoicesPage() {
               </table>
             </div>
           )}
+        </div>
+      )}
+      {whatsappSale && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Send receipt on WhatsApp"
+          onClick={() =>
+            setWhatsappSale(null)
+          }
+        >
+          <div
+            onClick={(event) =>
+              event.stopPropagation()
+            }
+            className="w-full max-w-md rounded-2xl bg-white shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Send receipt on WhatsApp
+                </h3>
+
+                <p className="mt-0.5 font-mono text-xs text-slate-400">
+                  {whatsappSale.invoiceNumber} ·
+                  ₹
+                  {whatsappSale.total.toFixed(
+                    2
+                  )}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setWhatsappSale(null)
+                }
+                className="rf-icon-button -mr-2"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="px-6 py-5">
+              <WhatsAppReceipt
+                sale={whatsappSale}
+                store={store}
+                autoFocus
+                onClose={() => setWhatsappSale(null)}
+                onSent={() => {
+                  setWhatsappSale(null);
+                  showToast(
+                    "WhatsApp opened — press Send in the chat.",
+                    "success"
+                  );
+                }}
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>
