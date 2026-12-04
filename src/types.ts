@@ -40,6 +40,10 @@ export interface SaleItemResponse {
   productName: string;
   barcode: string;
   price: number;
+  // Snapshot of the product's cost price at checkout. Null on lines
+  // recorded before margin tracking existed, and on cashier-facing
+  // invoice reads (the admin report is the only caller that gets it).
+  costPrice: number | null;
   quantity: number;
   subtotal: number;
   // Snapshot taken at checkout. Null on sales recorded before GST

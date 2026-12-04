@@ -40,6 +40,12 @@ interface ProductSummary {
   units: number;
   revenue: number;
   invoices: number;
+  // Margin data, accumulated only from lines that carry both a cost
+  // snapshot and the GST split. costedUnits tells us how much of the
+  // product's volume those figures actually cover.
+  cost: number;
+  profitRevenue: number;
+  costedUnits: number;
   // Month key (YYYY-MM) -> units and line revenue sold that month.
   months: Map<string, { units: number; revenue: number }>;
 }
@@ -179,6 +185,9 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
           units: 0,
           revenue: 0,
           invoices: 0,
+          cost: 0,
+          profitRevenue: 0,
+          costedUnits: 0,
           months: new Map(),
         };
 
@@ -189,6 +198,15 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
       entry.name = item.productName;
       entry.units += item.quantity;
       entry.revenue += item.subtotal;
+
+      // Margin is only meaningful when the line knows its cost and its
+      // post-discount taxable value. Older lines have neither, and are
+      // reported as uncovered instead of being guessed at.
+      if (item.costPrice !== null && item.taxableAmount !== null) {
+        entry.costedUnits += item.quantity;
+        entry.profitRevenue += item.taxableAmount;
+        entry.cost += item.costPrice * item.quantity;
+      }
 
       const month = entry.months.get(key) ?? { units: 0, revenue: 0 };
 
@@ -208,6 +226,22 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
   }
 
   return [...products.values()].sort((a, b) => b.units - a.units);
+}
+
+// A product's margin is only shown when every unit sold in the window has
+// a cost snapshot; a partial figure would overstate profit.
+function isFullyCosted(product: ProductSummary): boolean {
+  return product.units > 0 && product.costedUnits === product.units;
+}
+
+function productProfit(product: ProductSummary): number {
+  return product.profitRevenue - product.cost;
+}
+
+function productMargin(product: ProductSummary): number | null {
+  if (!isFullyCosted(product) || product.profitRevenue <= 0) return null;
+
+  return (productProfit(product) / product.profitRevenue) * 100;
 }
 
 export default function AnalyticsPage() {
@@ -292,6 +326,38 @@ export default function AnalyticsPage() {
   }, [sales, monthRange]);
 
   const products = useMemo(() => summariseProducts(rangeSales), [rangeSales]);
+
+  // Invoice-level margin. A sale is counted only when it has the GST
+  // split and every line has a cost snapshot, so the totals never mix
+  // measured profit with unknown historical cost.
+  const margin = useMemo(() => {
+    let netSales = 0;
+    let cost = 0;
+    let covered = 0;
+
+    for (const sale of rangeSales) {
+      if (sale.taxableAmount === null) continue;
+      if (sale.items.some((item) => item.costPrice === null)) continue;
+
+      netSales += sale.taxableAmount;
+      cost += sale.items.reduce(
+        (sum, item) => sum + (item.costPrice ?? 0) * item.quantity,
+        0
+      );
+      covered += 1;
+    }
+
+    const profit = netSales - cost;
+
+    return {
+      netSales,
+      cost,
+      profit,
+      marginPct: netSales > 0 ? (profit / netSales) * 100 : null,
+      covered,
+      invoices: rangeSales.length,
+    };
+  }, [rangeSales]);
 
   // One bucket per signed-in account that rang up a sale. Sales from
   // before attribution existed fall into "Unattributed" rather than
@@ -470,16 +536,28 @@ export default function AnalyticsPage() {
           "Revenue (INR)",
           "Invoices",
           "Share of revenue (%)",
+          "Cost of goods (INR)",
+          "Gross profit (INR)",
+          "Margin (%)",
         ],
-        rows.map((row) => [
-          row.name,
-          row.units,
-          row.revenue.toFixed(2),
-          row.invoices,
-          totalRevenue > 0
-            ? ((row.revenue / totalRevenue) * 100).toFixed(1)
-            : "0.0",
-        ])
+        rows.map((row) => {
+          const fullyCosted = isFullyCosted(row);
+          const profit = productProfit(row);
+          const marginPct = productMargin(row);
+
+          return [
+            row.name,
+            row.units,
+            row.revenue.toFixed(2),
+            row.invoices,
+            totalRevenue > 0
+              ? ((row.revenue / totalRevenue) * 100).toFixed(1)
+              : "0.0",
+            fullyCosted ? row.cost.toFixed(2) : "",
+            fullyCosted ? profit.toFixed(2) : "",
+            marginPct === null ? "" : marginPct.toFixed(1),
+          ];
+        })
       );
 
       downloadCsv(`retailflow-products-${suffix}.csv`, csv);
@@ -504,7 +582,7 @@ export default function AnalyticsPage() {
         icon={ChartColumn}
         eyebrow="Administration"
         title="Analytics"
-        subtitle="What sold, month by month, and a CSV for any window."
+        subtitle="What sold, what it earned, month by month, and a CSV for any window."
         actions={
           <>
             <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5">
@@ -672,6 +750,107 @@ export default function AnalyticsPage() {
                 </p>
               </div>
             </div>
+
+            {/* Profit & margin */}
+            <section className="rf-card">
+              <div className="rf-card-header">
+                <div>
+                  <h2 className="rf-section-title">Profit &amp; margin</h2>
+
+                  <p className="rf-section-subtitle">
+                    Net of GST and discount · cost snapshotted at checkout
+                  </p>
+                </div>
+
+                <span
+                  className={
+                    margin.marginPct === null
+                      ? "rf-badge-neutral"
+                      : margin.marginPct >= 0
+                        ? "rf-badge-success"
+                        : "rf-badge-danger"
+                  }
+                >
+                  {margin.covered === 0
+                    ? "No costed sales"
+                    : margin.marginPct === null
+                      ? "Margin n/a"
+                      : `${margin.marginPct.toFixed(1)}% margin`}
+                </span>
+              </div>
+
+              <div className="grid gap-5 p-5 sm:grid-cols-3">
+                <div>
+                  <p className="rf-stat-label">Net sales (ex-GST)</p>
+
+                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                    {formatCurrency(margin.netSales)}
+                  </p>
+
+                  <p className="rf-stat-note">
+                    After discount, before cost
+                  </p>
+                </div>
+
+                <div>
+                  <p className="rf-stat-label">Cost of goods sold</p>
+
+                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                    {formatCurrency(margin.cost)}
+                  </p>
+
+                  <p className="rf-stat-note">
+                    Product cost at the time of sale
+                  </p>
+                </div>
+
+                <div>
+                  <p className="rf-stat-label">Gross profit</p>
+
+                  <p
+                    className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
+                      margin.profit >= 0
+                        ? "text-emerald-700"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {formatCurrency(margin.profit)}
+                  </p>
+
+                  <p className="rf-stat-note">
+                    {margin.marginPct === null
+                      ? "No net sales to measure margin against"
+                      : `${margin.marginPct.toFixed(1)}% of net sales`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-5 pb-5">
+                <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={`h-full rounded-full ${
+                      margin.profit >= 0
+                        ? "bg-emerald-500"
+                        : "bg-red-500"
+                    }`}
+                    style={{
+                      width: `${Math.max(
+                        0,
+                        Math.min(100, margin.marginPct ?? 0)
+                      )}%`,
+                    }}
+                  />
+                </div>
+
+                <p className="rf-hint mt-3">
+                  {margin.covered === 0
+                    ? "No invoice in this range has a cost price yet. Margin appears after the next sale recorded with one."
+                    : `Based on ${margin.covered} of ${margin.invoices} invoice${
+                        margin.invoices === 1 ? "" : "s"
+                      }. Sales recorded before margin tracking are excluded rather than estimated.`}
+                </p>
+              </div>
+            </section>
 
             {/* Trend + payment mix */}
             <div className="grid gap-6 lg:grid-cols-3">
@@ -997,7 +1176,9 @@ export default function AnalyticsPage() {
                   <div>
                     <h2 className="rf-section-title">Top products</h2>
 
-                    <p className="rf-section-subtitle">By units sold</p>
+                    <p className="rf-section-subtitle">
+                      By units sold · profit where costed
+                    </p>
                   </div>
                 </div>
 
@@ -1008,42 +1189,63 @@ export default function AnalyticsPage() {
                     </p>
                   ) : (
                     <div className="space-y-4">
-                      {products.slice(0, 6).map((product, index) => (
-                        <div key={product.id}>
-                          <div className="flex items-baseline justify-between gap-3 text-sm">
-                            <span className="flex min-w-0 items-center gap-2">
-                              <span
-                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
-                                  index === 0
-                                    ? "bg-indigo-600 text-white"
-                                    : "bg-slate-100 text-slate-500"
-                                }`}
-                              >
-                                {index + 1}
+                      {products.slice(0, 6).map((product, index) => {
+                        const profit = productProfit(product);
+                        const marginPct = productMargin(product);
+
+                        return (
+                          <div key={product.id}>
+                            <div className="flex items-baseline justify-between gap-3 text-sm">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span
+                                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
+                                    index === 0
+                                      ? "bg-indigo-600 text-white"
+                                      : "bg-slate-100 text-slate-500"
+                                  }`}
+                                >
+                                  {index + 1}
+                                </span>
+
+                                <span className="truncate font-medium text-slate-700">
+                                  {product.name}
+                                </span>
                               </span>
 
-                              <span className="truncate font-medium text-slate-700">
-                                {product.name}
+                              <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                                {product.units} sold
+                                {marginPct !== null && (
+                                  <span
+                                    title={`${marginPct.toFixed(
+                                      1
+                                    )}% margin on ${formatCurrency(
+                                      product.profitRevenue
+                                    )} net sales`}
+                                    className={`ml-1.5 ${
+                                      profit >= 0
+                                        ? "text-emerald-600"
+                                        : "text-red-500"
+                                    }`}
+                                  >
+                                    · {formatCurrency(profit)}
+                                  </span>
+                                )}
                               </span>
-                            </span>
+                            </div>
 
-                            <span className="shrink-0 text-xs tabular-nums text-slate-500">
-                              {product.units} sold
-                            </span>
+                            <div className="mt-1.5 ml-7 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-indigo-500"
+                                style={{
+                                  width: `${Math.round(
+                                    (product.units / products[0].units) * 100
+                                  )}%`,
+                                }}
+                              />
+                            </div>
                           </div>
-
-                          <div className="mt-1.5 ml-7 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                            <div
-                              className="h-full rounded-full bg-indigo-500"
-                              style={{
-                                width: `${Math.round(
-                                  (product.units / products[0].units) * 100
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -1277,7 +1479,9 @@ export default function AnalyticsPage() {
 
                 <p className="rf-hint mt-4">
                   Revenue is the line total before any invoice-level discount.
-                  Voided sales are excluded.
+                  Voided sales are excluded. Profit columns use the cost price
+                  snapshotted at checkout; products sold before margin tracking
+                  are left blank rather than estimated.
                 </p>
               </div>
             </section>
