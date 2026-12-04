@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Package, Plus, X } from "lucide-react";
+import { Barcode, Package, Plus, X } from "lucide-react";
 
 import type { CreateProductRequest, Product } from "../types";
 import AddProductForm from "../components/AddProductForm";
+import BarcodeLabelModal from "../components/BarcodeLabelModal";
 import ProductList from "../components/ProductList";
 import ProductSearchBar from "../components/ProductSearchBar";
 import LowStockBanner from "../components/LowStockBanner";
@@ -31,6 +32,7 @@ export default function ProductsPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showLabelSheet, setShowLabelSheet] = useState(false);
   const { isAdmin } = useAuth();
 
   const categories = [
@@ -65,27 +67,39 @@ export default function ProductsPage({
               } in your catalogue.`
         }
         actions={
-          isAdmin && (
+          <>
             <button
               type="button"
-              onClick={() => setShowAddForm((open) => !open)}
-              className={
-                showAddForm ? "rf-button-secondary" : "rf-button-primary"
-              }
+              onClick={() => setShowLabelSheet(true)}
+              disabled={products.length === 0}
+              className="rf-button-secondary"
             >
-              {showAddForm ? (
-                <>
-                  <X size={16} />
-                  Close
-                </>
-              ) : (
-                <>
-                  <Plus size={16} />
-                  Add product
-                </>
-              )}
+              <Barcode size={16} />
+              Print labels
             </button>
-          )
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowAddForm((open) => !open)}
+                className={
+                  showAddForm ? "rf-button-secondary" : "rf-button-primary"
+                }
+              >
+                {showAddForm ? (
+                  <>
+                    <X size={16} />
+                    Close
+                  </>
+                ) : (
+                  <>
+                    <Plus size={16} />
+                    Add product
+                  </>
+                )}
+              </button>
+            )}
+          </>
         }
       />
 
@@ -169,6 +183,13 @@ export default function ProductsPage({
             />
           </>
         )
+      )}
+
+      {showLabelSheet && (
+        <BarcodeLabelModal
+          products={products}
+          onClose={() => setShowLabelSheet(false)}
+        />
       )}
     </div>
   );

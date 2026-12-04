@@ -223,7 +223,8 @@ export async function checkout(
   items: { productId: number; quantity: number }[],
   discount: number,
   paymentMethod: PaymentMethod,
-  discountId?: number
+  discountId?: number,
+  idempotencyKey?: string
 ): Promise<SaleResponse> {
   // A scheduled discount is referenced by ID and the backend resolves
   // its value; a manual discount is a plain amount. The two are
@@ -238,9 +239,19 @@ export async function checkout(
     body.discountId = discountId;
   }
 
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  // Retrying the same cart with the same key is safe: the backend
+  // returns the original sale instead of charging it twice.
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+
   const res = await apiFetch("/api/sales/checkout", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   });
   return handleResponse<SaleResponse>(res);

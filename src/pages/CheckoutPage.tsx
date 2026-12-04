@@ -14,6 +14,7 @@ import {
   Tag,
   Volume2,
   VolumeX,
+  MessageCircle,
 } from "lucide-react";
 
 import type {
@@ -37,6 +38,7 @@ import ProductSearchBar from "../components/ProductSearchBar";
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
 import QuantityStepper from "../components/QuantityStepper";
+import WhatsAppReceipt from "../components/WhatsAppReceipt";
 
 import {
   openReceiptWindow,
@@ -65,6 +67,21 @@ interface CheckoutPageProps {
   products: Product[];
   /** Called after a sale so the shared product list picks up new stock. */
   onStockChanged?: () => void;
+}
+
+// One key per cart. The backend stores it with the sale, so a retry
+// after a timeout or double click returns the original invoice.
+function createIdempotencyKey(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+
+  return `ck-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
 }
 
 export default function CheckoutPage({
@@ -134,6 +151,13 @@ export default function CheckoutPage({
 
   // F4 means "pay" on the cart and "start the next sale" on a receipt.
   const f4Action = useRef<() => void>(() => {});
+
+  // Kept for as long as the cart, discount and payment method are
+  // unchanged, so retrying a failed checkout cannot create a second sale.
+  const idempotency = useRef<{
+    fingerprint: string;
+    key: string;
+  } | null>(null);
 
   const [cameraEnabled, setCameraEnabled] =
     useState(false);
@@ -510,6 +534,32 @@ export default function CheckoutPage({
     setSubmitting(true);
     setCheckoutError(null);
 
+    // Same cart + same money = same key. Editing the cart, discount or
+    // payment method changes the fingerprint and therefore the key.
+    const lines = cart
+      .map((item) => [item.product.id, item.quantity] as const)
+      .sort((a, b) => a[0] - b[0]);
+
+    const fingerprint = JSON.stringify({
+      lines,
+      discount: discountMode === "scheduled" ? 0 : discount,
+      discountId:
+        discountMode === "scheduled" ? selectedDiscountId : null,
+      paymentMethod,
+    });
+
+    if (
+      !idempotency.current ||
+      idempotency.current.fingerprint !== fingerprint
+    ) {
+      idempotency.current = {
+        fingerprint,
+        key: createIdempotencyKey(),
+      };
+    }
+
+    const idempotencyKey = idempotency.current.key;
+
     try {
       const result =
         await checkout(
@@ -523,8 +573,12 @@ export default function CheckoutPage({
           paymentMethod,
           discountMode === "scheduled"
             ? selectedDiscountId ?? undefined
-            : undefined
+            : undefined,
+          idempotencyKey
         );
+
+      // The sale is committed; the next cart must get a fresh key.
+      idempotency.current = null;
 
       setReceipt(result);
       setCart([]);
@@ -708,6 +762,32 @@ export default function CheckoutPage({
                 {receipt.paymentMethod}
               </span>
             </p>
+          </div>
+
+          <div className="border-t border-slate-200 p-5">
+            <div className="flex items-center gap-2">
+              <MessageCircle
+                size={17}
+                className="text-emerald-600"
+              />
+
+              <h2 className="text-sm font-semibold text-slate-800">
+                Send receipt on WhatsApp
+              </h2>
+            </div>
+
+            <div className="mt-3">
+              <WhatsAppReceipt
+                sale={receipt}
+                store={store}
+                onSent={() =>
+                  showToast(
+                    "WhatsApp opened — press Send in the chat.",
+                    "success"
+                  )
+                }
+              />
+            </div>
           </div>
 
           <div className="flex gap-3 border-t border-slate-200 bg-slate-50 p-5">
