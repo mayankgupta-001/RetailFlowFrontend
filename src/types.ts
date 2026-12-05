@@ -194,7 +194,12 @@ export interface UpdateProductRequest {
   hsnCode?: string;
 }
 
-export type InventoryTransactionType = "STOCK_IN" | "STOCK_OUT" | "ADJUSTMENT";
+export type InventoryTransactionType =
+  | "STOCK_IN"
+  | "STOCK_OUT"
+  | "ADJUSTMENT"
+  // Returned units that were refunded but deliberately not restocked.
+  | "DAMAGE";
 
 export interface StockAdjustmentRequest {
   productId: number;

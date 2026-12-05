@@ -14,8 +14,11 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { getReturns } from "../api";
+import { RETURNS_CHANGED_EVENT } from "../utils/returns";
 
 interface SidebarProps {
   cartCount?: number;
@@ -99,6 +102,33 @@ export default function Sidebar({
   onClose,
 }: SidebarProps) {
   const { isAdmin, user, logout } = useAuth();
+  const [pendingReturns, setPendingReturns] = useState(0);
+
+  // Best-effort badge: the admin queue is the source of truth, and a
+  // failed count must never break navigation.
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    let cancelled = false;
+
+    function loadPendingReturns() {
+      getReturns({ status: "PENDING", page: 0, size: 1 })
+        .then((data) => {
+          if (!cancelled) setPendingReturns(data.totalElements);
+        })
+        .catch(() => {
+          // Ignore: the badge is optional.
+        });
+    }
+
+    loadPendingReturns();
+    window.addEventListener(RETURNS_CHANGED_EVENT, loadPendingReturns);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener(RETURNS_CHANGED_EVENT, loadPendingReturns);
+    };
+  }, [isAdmin]);
 
   return (
     <>
@@ -200,6 +230,12 @@ export default function Sidebar({
                   >
                     <Icon size={18} className="shrink-0" />
                     <span>{item.name}</span>
+
+                    {item.path === "/returns" && pendingReturns > 0 && (
+                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-bold text-amber-950">
+                        {pendingReturns}
+                      </span>
+                    )}
                   </NavLink>
                 );
               })}
