@@ -1,6 +1,17 @@
 import type { SaleItemResponse, SaleResponse } from "../types";
 
 /*
+ * Fired after a return is created, approved or rejected. The sidebar
+ * badge and any open return list listen for it so they do not show a
+ * stale pending count.
+ */
+export const RETURNS_CHANGED_EVENT = "returns:changed";
+
+export function notifyReturnsChanged(): void {
+  window.dispatchEvent(new Event(RETURNS_CHANGED_EVENT));
+}
+
+/*
  * Reporting stays "gross collected minus what was refunded". The backend
  * caches the approved refunds on every sale and line, so these helpers
  * keep the dashboard, reports and analytics consistent without a second

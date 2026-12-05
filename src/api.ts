@@ -20,6 +20,7 @@ import type {
   UserSummary,
 } from "./types";
 import { clearSession, getToken } from "./auth/tokenStorage";
+import { notifyReturnsChanged } from "./utils/returns";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
 
@@ -319,16 +320,30 @@ export async function voidSale(id: number): Promise<SaleResponse> {
 
 // Any signed-in user. A cashier's request is created PENDING and waits
 // for an admin; an admin's request is approved immediately by the backend.
+// The optional key makes a retry return the original request instead of
+// reserving the same units twice.
 export async function createReturn(
   saleId: number,
-  request: CreateReturnRequest
+  request: CreateReturnRequest,
+  idempotencyKey?: string
 ): Promise<SaleReturnResponse> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+
   const res = await apiFetch(`/api/sales/${saleId}/returns`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(request),
   });
-  return handleResponse<SaleReturnResponse>(res);
+
+  const result = await handleResponse<SaleReturnResponse>(res);
+  notifyReturnsChanged();
+  return result;
 }
 
 // Any signed-in user. Returns for one invoice, newest first.
@@ -342,18 +357,36 @@ export async function getReturnsForSale(
 }
 
 // ADMIN only. Omit status for every return; pass PENDING for the queue.
+export interface GetReturnsParams {
+  status?: SaleReturnStatus;
+  query?: string;
+  page?: number;
+  size?: number;
+}
+
 export async function getReturns(
-  status?: SaleReturnStatus
-): Promise<SaleReturnResponse[]> {
-  const query = status ? `?status=${status}` : "";
-  const res = await apiFetch(`/api/returns${query}`, { cache: "no-store" });
-  return handleResponse<SaleReturnResponse[]>(res);
+  params: GetReturnsParams = {}
+): Promise<PageResponse<SaleReturnResponse>> {
+  const search = new URLSearchParams();
+
+  if (params.status) search.set("status", params.status);
+  if (params.query) search.set("query", params.query);
+
+  search.set("page", String(params.page ?? 0));
+  search.set("size", String(params.size ?? 20));
+
+  const res = await apiFetch(`/api/returns?${search.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<PageResponse<SaleReturnResponse>>(res);
 }
 
 // ADMIN only.
 export async function approveReturn(id: number): Promise<SaleReturnResponse> {
   const res = await apiFetch(`/api/returns/${id}/approve`, { method: "POST" });
-  return handleResponse<SaleReturnResponse>(res);
+  const result = await handleResponse<SaleReturnResponse>(res);
+  notifyReturnsChanged();
+  return result;
 }
 
 // ADMIN only. The reason is optional.
@@ -366,5 +399,7 @@ export async function rejectReturn(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ reason }),
   });
-  return handleResponse<SaleReturnResponse>(res);
+  const result = await handleResponse<SaleReturnResponse>(res);
+  notifyReturnsChanged();
+  return result;
 }

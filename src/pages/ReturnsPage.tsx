@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Printer,
   RefreshCw,
   RotateCcw,
+  Search,
   X,
 } from "lucide-react";
 
@@ -30,6 +33,8 @@ import EmptyState from "../components/EmptyState";
 import { useToast } from "../contexts/ToastContext";
 
 type StatusFilter = SaleReturnStatus | "ALL";
+
+const PAGE_SIZE = 10;
 
 const filters: { value: StatusFilter; label: string }[] = [
   { value: "PENDING", label: "Pending" },
@@ -62,6 +67,10 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
 
   const [store, setStore] = useState<StoreSettings | null>(null);
   const [actionId, setActionId] = useState<number | null>(null);
@@ -92,16 +101,34 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
   useEffect(() => {
     let cancelled = false;
 
-    async function load() {
+    const timer = setTimeout(async () => {
       setLoading(true);
       setError(null);
 
       try {
-        const data = await getReturns(
-          statusFilter === "ALL" ? undefined : statusFilter
-        );
+        const data = await getReturns({
+          status: statusFilter === "ALL" ? undefined : statusFilter,
+          query: query.trim() || undefined,
+          page,
+          size: PAGE_SIZE,
+        });
 
-        if (!cancelled) setReturns(data);
+        if (cancelled) return;
+
+        // Approving the last row of a page can leave it empty. Step back
+        // one page instead of showing a misleading "no returns" state.
+        if (
+          data.content.length === 0 &&
+          data.totalPages > 0 &&
+          page >= data.totalPages
+        ) {
+          setPage(data.totalPages - 1);
+          return;
+        }
+
+        setReturns(data.content);
+        setTotalPages(data.totalPages);
+        setTotalElements(data.totalElements);
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -111,14 +138,13 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }
-
-    load();
+    }, 250);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [statusFilter, reloadKey]);
+  }, [statusFilter, query, page, reloadKey]);
 
   async function handleApprove(saleReturn: SaleReturnResponse) {
     setActionId(saleReturn.id);
@@ -182,7 +208,10 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                 <button
                   key={filter.value}
                   type="button"
-                  onClick={() => setStatusFilter(filter.value)}
+                  onClick={() => {
+                    setStatusFilter(filter.value);
+                    setPage(0);
+                  }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     statusFilter === filter.value
                       ? "bg-slate-900 text-white"
@@ -206,6 +235,35 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
           </>
         }
       />
+
+      <div className="rf-card p-5">
+        <label className="rf-label" htmlFor="returns-search">
+          Search returns
+        </label>
+
+        <div className="relative">
+          <Search
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+
+          <input
+            id="returns-search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(0);
+            }}
+            placeholder="Return number, invoice number or requester..."
+            className="rf-input pl-10"
+          />
+        </div>
+
+        <p className="mt-2 text-xs text-slate-400">
+          {totalElements} return{totalElements === 1 ? "" : "s"} match this
+          filter.
+        </p>
+      </div>
 
       {error && (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -403,6 +461,41 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                   </div>
                 </article>
               ))}
+            </div>
+          )}
+
+          {totalElements > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+              <p className="text-xs text-slate-500">
+                Page {page + 1} of {Math.max(totalPages, 1)} ·{" "}
+                {totalElements} return{totalElements === 1 ? "" : "s"}
+              </p>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  disabled={page === 0 || loading}
+                  className="rf-button-secondary"
+                >
+                  <ChevronLeft size={16} />
+                  Previous
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPage((current) =>
+                      Math.min(Math.max(totalPages - 1, 0), current + 1)
+                    )
+                  }
+                  disabled={page >= totalPages - 1 || loading}
+                  className="rf-button-secondary"
+                >
+                  Next
+                  <ChevronRight size={16} />
+                </button>
+              </div>
             </div>
           )}
         </>

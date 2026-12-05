@@ -75,6 +75,21 @@ function formatCurrency(value: number): string {
   })}`;
 }
 
+// One key per opened return form. A retry after a timeout returns the
+// original request instead of reserving the units twice.
+function createIdempotencyKey(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+
+  return `rr-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
 export default function ReturnModal({
   sale,
   onClose,
@@ -90,6 +105,7 @@ export default function ReturnModal({
   const [restocked, setRestocked] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [idempotencyKey] = useState(createIdempotencyKey);
 
   // The parent remounts this component per invoice (keyed), so the form
   // starts fresh without a state-syncing effect.
@@ -151,15 +167,19 @@ export default function ReturnModal({
     setError(null);
 
     try {
-      const result = await createReturn(sale!.id, {
-        items: selectedLines.map((line) => ({
-          saleItemId: line.item.id,
-          quantity: line.quantity,
-        })),
-        reason: reason.trim() || undefined,
-        refundMethod,
-        restocked,
-      });
+      const result = await createReturn(
+        sale!.id,
+        {
+          items: selectedLines.map((line) => ({
+            saleItemId: line.item.id,
+            quantity: line.quantity,
+          })),
+          reason: reason.trim() || undefined,
+          refundMethod,
+          restocked,
+        },
+        idempotencyKey
+      );
 
       onCreated(result);
       onClose();

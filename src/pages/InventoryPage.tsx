@@ -9,6 +9,7 @@ import {
   ArrowUpFromLine,
   RefreshCcw,
   History,
+  TriangleAlert,
 } from "lucide-react";
 
 import type {
@@ -458,6 +459,9 @@ export default function InventoryPage({
                               : log.type ===
                                 "STOCK_OUT"
                               ? "bg-red-50 text-red-600"
+                              : log.type ===
+                                "DAMAGE"
+                              ? "bg-amber-50 text-amber-600"
                               : "bg-indigo-50 text-indigo-600"
                           }`}
                         >
@@ -469,6 +473,11 @@ export default function InventoryPage({
                           ) : log.type ===
                             "STOCK_OUT" ? (
                             <ArrowUpFromLine
+                              size={17}
+                            />
+                          ) : log.type ===
+                            "DAMAGE" ? (
+                            <TriangleAlert
                               size={17}
                             />
                           ) : (
