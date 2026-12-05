@@ -21,6 +21,13 @@ import type { PaymentMethod, SaleResponse } from "../types";
 
 import { getSalesBetween } from "../api";
 import { downloadCsv, toCsv } from "../utils/csv";
+import {
+  netItemQuantity,
+  netItemSubtotal,
+  netItemTaxable,
+  netSaleTaxable,
+  netSaleTotal,
+} from "../utils/returns";
 
 import { useToast } from "../contexts/ToastContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -176,6 +183,12 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
     const key = monthKey(new Date(sale.createdAt));
 
     for (const item of sale.items) {
+      // Fully returned lines drop out of units, revenue and margin. The
+      // backend caches the approved quantities per line.
+      const quantity = netItemQuantity(item);
+
+      if (quantity <= 0) continue;
+
       let entry = products.get(item.productId);
 
       if (!entry) {
@@ -196,22 +209,22 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
 
       // Keep the most recent name, in case the product was renamed.
       entry.name = item.productName;
-      entry.units += item.quantity;
-      entry.revenue += item.subtotal;
+      entry.units += quantity;
+      entry.revenue += netItemSubtotal(item);
 
       // Margin is only meaningful when the line knows its cost and its
       // post-discount taxable value. Older lines have neither, and are
       // reported as uncovered instead of being guessed at.
       if (item.costPrice !== null && item.taxableAmount !== null) {
-        entry.costedUnits += item.quantity;
-        entry.profitRevenue += item.taxableAmount;
-        entry.cost += item.costPrice * item.quantity;
+        entry.costedUnits += quantity;
+        entry.profitRevenue += netItemTaxable(item);
+        entry.cost += item.costPrice * quantity;
       }
 
       const month = entry.months.get(key) ?? { units: 0, revenue: 0 };
 
-      month.units += item.quantity;
-      month.revenue += item.subtotal;
+      month.units += quantity;
+      month.revenue += netItemSubtotal(item);
       entry.months.set(key, month);
 
       const seen = invoicesSeen.get(item.productId) ?? new Set<number>();
@@ -339,9 +352,9 @@ export default function AnalyticsPage() {
       if (sale.taxableAmount === null) continue;
       if (sale.items.some((item) => item.costPrice === null)) continue;
 
-      netSales += sale.taxableAmount;
+      netSales += netSaleTaxable(sale);
       cost += sale.items.reduce(
-        (sum, item) => sum + (item.costPrice ?? 0) * item.quantity,
+        (sum, item) => sum + (item.costPrice ?? 0) * netItemQuantity(item),
         0
       );
       covered += 1;
@@ -376,12 +389,15 @@ export default function AnalyticsPage() {
     return [...byCashier.entries()]
       .map(([name, list]) => ({
         name,
-        revenue: list.reduce((sum, sale) => sum + sale.total, 0),
+        revenue: list.reduce((sum, sale) => sum + netSaleTotal(sale), 0),
         invoices: list.length,
         units: list.reduce(
           (sum, sale) =>
             sum +
-            sale.items.reduce((quantity, item) => quantity + item.quantity, 0),
+            sale.items.reduce(
+              (quantity, item) => quantity + netItemQuantity(item),
+              0
+            ),
           0
         ),
         products: summariseProducts(list),
@@ -401,11 +417,11 @@ export default function AnalyticsPage() {
         for (const sale of rangeSales) {
           if (monthKey(new Date(sale.createdAt)) !== key) continue;
 
-          revenue += sale.total;
+          revenue += netSaleTotal(sale);
           invoices += 1;
 
           for (const item of sale.items) {
-            units += item.quantity;
+            units += netItemQuantity(item);
           }
         }
 
@@ -414,10 +430,10 @@ export default function AnalyticsPage() {
     [months, rangeSales]
   );
 
-  const rangeRevenue = rangeSales.reduce((sum, sale) => sum + sale.total, 0);
+  const rangeRevenue = rangeSales.reduce((sum, sale) => sum + netSaleTotal(sale), 0);
   const rangeUnits = products.reduce((sum, entry) => sum + entry.units, 0);
   const previousRevenue = previousSales.reduce(
-    (sum, sale) => sum + sale.total,
+    (sum, sale) => sum + netSaleTotal(sale),
     0
   );
 
@@ -445,7 +461,7 @@ export default function AnalyticsPage() {
     (method) => {
       const total = rangeSales
         .filter((sale) => sale.paymentMethod === method)
-        .reduce((sum, sale) => sum + sale.total, 0);
+        .reduce((sum, sale) => sum + netSaleTotal(sale), 0);
 
       return {
         method,

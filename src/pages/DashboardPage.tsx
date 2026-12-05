@@ -33,6 +33,13 @@ import {
   listDiscounts,
 } from "../api";
 
+import {
+  netItemQuantity,
+  netItemSubtotal,
+  netSaleTax,
+  netSaleTotal,
+} from "../utils/returns";
+
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
 
@@ -143,9 +150,9 @@ export default function DashboardPage({ products }: DashboardPageProps) {
     (sale) => new Date(sale.createdAt) >= todayStart
   );
 
-  const todayRevenue = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+  const todayRevenue = todaySales.reduce((sum, sale) => sum + netSaleTotal(sale), 0);
   const todayTax = todaySales.reduce(
-    (sum, sale) => sum + (sale.taxAmount ?? 0),
+    (sum, sale) => sum + netSaleTax(sale),
     0
   );
   const averageBasket =
@@ -156,7 +163,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
   const weekRevenue = activeSales
     .filter((sale) => new Date(sale.createdAt) >= weekStart)
-    .reduce((sum, sale) => sum + sale.total, 0);
+    .reduce((sum, sale) => sum + netSaleTotal(sale), 0);
 
   const previousWeekRevenue = activeSales
     .filter((sale) => {
@@ -166,7 +173,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
         created < weekStart.getTime()
       );
     })
-    .reduce((sum, sale) => sum + sale.total, 0);
+    .reduce((sum, sale) => sum + netSaleTotal(sale), 0);
 
   const revenueDelta =
     previousWeekRevenue > 0
@@ -181,7 +188,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
     const total = activeSales.reduce((sum, sale) => {
       const created = new Date(sale.createdAt).getTime();
       return created >= start.getTime() && created < end.getTime()
-        ? sum + sale.total
+        ? sum + netSaleTotal(sale)
         : sum;
     }, 0);
 
@@ -199,7 +206,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
     (method) => {
       const total = todaySales
         .filter((sale) => sale.paymentMethod === method)
-        .reduce((sum, sale) => sum + sale.total, 0);
+        .reduce((sum, sale) => sum + netSaleTotal(sale), 0);
 
       return {
         method,
@@ -219,8 +226,8 @@ export default function DashboardPage({ products }: DashboardPageProps) {
       };
 
       productTotals.set(item.productName, {
-        quantity: current.quantity + item.quantity,
-        revenue: current.revenue + item.subtotal,
+        quantity: current.quantity + netItemQuantity(item),
+        revenue: current.revenue + netItemSubtotal(item),
       });
     }
   }
@@ -432,7 +439,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                     <h2 className="rf-section-title">Revenue — last 7 days</h2>
 
                     <p className="rf-section-subtitle">
-                      GST inclusive, voided sales excluded
+                      GST inclusive, voided sales and refunds excluded
                     </p>
                   </div>
 
@@ -605,7 +612,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                         </div>
 
                         <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
-                          {formatCurrency(sale.total)}
+                          {formatCurrency(netSaleTotal(sale))}
                         </span>
                       </div>
                     ))}

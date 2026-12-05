@@ -54,6 +54,16 @@ export interface SaleItemResponse {
   taxAmount: number | null;
   cgstAmount: number | null;
   sgstAmount: number | null;
+  // Approved returns remove units and money from this line. Pending
+  // requests reserve them without changing what the customer paid yet.
+  returnedQuantity: number;
+  pendingReturnQuantity: number;
+  refundedAmount: number;
+  refundedTaxableAmount: number;
+  refundedTaxAmount: number;
+  refundedCgstAmount: number;
+  refundedSgstAmount: number;
+  restockedQuantity: number;
 }
 
 export interface SaleResponse {
@@ -66,6 +76,14 @@ export interface SaleResponse {
   taxAmount: number | null;
   cgstAmount: number | null;
   sgstAmount: number | null;
+  // Cached return totals so reports can be shown net of refunds without
+  // a second request. returned* is approved; pending* is reserved.
+  returnedTotal: number;
+  pendingReturnTotal: number;
+  refundedTaxableAmount: number;
+  refundedTaxAmount: number;
+  refundedCgstAmount: number;
+  refundedSgstAmount: number;
   paymentMethod: PaymentMethod;
   // Username of the cashier who completed the sale. Null on sales
   // recorded before cashier attribution existed.
@@ -73,6 +91,61 @@ export interface SaleResponse {
   createdAt: string;
   items: SaleItemResponse[];
   voided: boolean;
+}
+
+export type RefundMethod = "CASH" | "UPI" | "CARD" | "ORIGINAL";
+
+export type SaleReturnStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface ReturnItemResponse {
+  id: number;
+  saleItemId: number;
+  productId: number | null;
+  productName: string;
+  barcode: string;
+  quantity: number;
+  refundAmount: number;
+  taxableAmount: number;
+  taxAmount: number;
+  cgstAmount: number;
+  sgstAmount: number;
+}
+
+export interface SaleReturnResponse {
+  id: number;
+  returnNumber: string;
+  creditNoteNumber: string | null;
+  saleId: number;
+  invoiceNumber: string;
+  status: SaleReturnStatus;
+  reason: string | null;
+  refundMethod: RefundMethod;
+  restocked: boolean;
+  refundAmount: number;
+  taxableAmount: number;
+  taxAmount: number;
+  cgstAmount: number;
+  sgstAmount: number;
+  createdBy: string | null;
+  createdAt: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  items: ReturnItemResponse[];
+}
+
+export interface CreateReturnItemRequest {
+  saleItemId: number;
+  quantity: number;
+}
+
+export interface CreateReturnRequest {
+  items: CreateReturnItemRequest[];
+  reason?: string;
+  refundMethod: RefundMethod;
+  // Omit to keep the default (true). Set false for damaged goods that
+  // are refunded but not put back on the shelf.
+  restocked?: boolean;
 }
 
 // Shape returned by paginated backend endpoints (e.g. GET /api/sales).
