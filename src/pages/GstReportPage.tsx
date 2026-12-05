@@ -21,6 +21,18 @@ import type { SaleResponse, StoreSettings } from "../types";
 import { getSalesBetween, getStoreSettings } from "../api";
 import { downloadCsv, toCsv } from "../utils/csv";
 import { formatTaxRate } from "../utils/tax";
+import {
+  netItemCgst,
+  netItemQuantity,
+  netItemSgst,
+  netItemTax,
+  netItemTaxable,
+  netSaleCgst,
+  netSaleSgst,
+  netSaleTax,
+  netSaleTaxable,
+  netSaleTotal,
+} from "../utils/returns";
 
 import { useToast } from "../contexts/ToastContext";
 
@@ -228,7 +240,7 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
     // instead of quietly counting them as zero-rated.
     if (sale.taxAmount == null) {
       untaxedCount += 1;
-      untaxedTotal += sale.total;
+      untaxedTotal += netSaleTotal(sale);
       continue;
     }
 
@@ -236,22 +248,27 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
       id: sale.id,
       invoiceNumber: sale.invoiceNumber,
       createdAt: sale.createdAt,
-      taxable: sale.taxableAmount ?? 0,
-      cgst: sale.cgstAmount ?? 0,
-      sgst: sale.sgstAmount ?? 0,
-      tax: sale.taxAmount,
-      total: sale.total,
+      taxable: netSaleTaxable(sale),
+      cgst: netSaleCgst(sale),
+      sgst: netSaleSgst(sale),
+      tax: netSaleTax(sale),
+      total: netSaleTotal(sale),
       paymentMethod: sale.paymentMethod,
     });
 
     for (const item of sale.items) {
       if (item.taxAmount == null) continue;
 
+      // A fully returned line no longer contributes to the GST return.
+      const quantity = netItemQuantity(item);
+
+      if (quantity <= 0) continue;
+
       const rate = item.taxRate ?? 0;
-      const taxable = item.taxableAmount ?? 0;
-      const cgst = item.cgstAmount ?? 0;
-      const sgst = item.sgstAmount ?? 0;
-      const tax = item.taxAmount;
+      const taxable = netItemTaxable(item);
+      const cgst = netItemCgst(item);
+      const sgst = netItemSgst(item);
+      const tax = netItemTax(item);
 
       let rateRow = rateMap.get(rate);
 
@@ -297,7 +314,7 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
         hsnMap.set(hsnKey, hsnRow);
       }
 
-      hsnRow.quantity += item.quantity;
+      hsnRow.quantity += quantity;
       hsnRow.taxable += taxable;
       hsnRow.cgst += cgst;
       hsnRow.sgst += sgst;
@@ -313,7 +330,7 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
       totals.cgst += cgst;
       totals.sgst += sgst;
       totals.tax += tax;
-      totals.quantity += item.quantity;
+      totals.quantity += quantity;
     }
   }
 

@@ -11,6 +11,7 @@ import {
   LogOut,
   Percent,
   LayoutDashboard,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
@@ -56,6 +57,11 @@ const adminNavigation = [
     name: "Discounts",
     path: "/discounts",
     icon: Percent,
+  },
+  {
+    name: "Returns",
+    path: "/returns",
+    icon: RotateCcw,
   },
   {
     name: "Sales Report",

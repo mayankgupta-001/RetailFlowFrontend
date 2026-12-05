@@ -1,6 +1,7 @@
 import type {
   CreateProductRequest,
   CreateDiscountRequest,
+  CreateReturnRequest,
   Discount,
   InventoryLogResponse,
   LoginRequest,
@@ -10,6 +11,8 @@ import type {
   Product,
   RegisterRequest,
   SaleResponse,
+  SaleReturnResponse,
+  SaleReturnStatus,
   StockAdjustmentRequest,
   StoreSettings,
   UpdateProductRequest,
@@ -310,4 +313,58 @@ export async function getSalesBetween(from: Date, to: Date): Promise<SaleRespons
 export async function voidSale(id: number): Promise<SaleResponse> {
   const res = await apiFetch(`/api/sales/${id}/void`, { method: "POST" });
   return handleResponse<SaleResponse>(res);
+}
+
+// ---- Returns & refunds ----
+
+// Any signed-in user. A cashier's request is created PENDING and waits
+// for an admin; an admin's request is approved immediately by the backend.
+export async function createReturn(
+  saleId: number,
+  request: CreateReturnRequest
+): Promise<SaleReturnResponse> {
+  const res = await apiFetch(`/api/sales/${saleId}/returns`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  return handleResponse<SaleReturnResponse>(res);
+}
+
+// Any signed-in user. Returns for one invoice, newest first.
+export async function getReturnsForSale(
+  saleId: number
+): Promise<SaleReturnResponse[]> {
+  const res = await apiFetch(`/api/sales/${saleId}/returns`, {
+    cache: "no-store",
+  });
+  return handleResponse<SaleReturnResponse[]>(res);
+}
+
+// ADMIN only. Omit status for every return; pass PENDING for the queue.
+export async function getReturns(
+  status?: SaleReturnStatus
+): Promise<SaleReturnResponse[]> {
+  const query = status ? `?status=${status}` : "";
+  const res = await apiFetch(`/api/returns${query}`, { cache: "no-store" });
+  return handleResponse<SaleReturnResponse[]>(res);
+}
+
+// ADMIN only.
+export async function approveReturn(id: number): Promise<SaleReturnResponse> {
+  const res = await apiFetch(`/api/returns/${id}/approve`, { method: "POST" });
+  return handleResponse<SaleReturnResponse>(res);
+}
+
+// ADMIN only. The reason is optional.
+export async function rejectReturn(
+  id: number,
+  reason?: string
+): Promise<SaleReturnResponse> {
+  const res = await apiFetch(`/api/returns/${id}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason }),
+  });
+  return handleResponse<SaleReturnResponse>(res);
 }

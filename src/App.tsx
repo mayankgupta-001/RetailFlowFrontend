@@ -32,6 +32,7 @@ import AdminUsersPage from "./pages/AdminUsersPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import GstReportPage from "./pages/GstReportPage";
 import SettingsPage from "./pages/SettingsPage";
+import ReturnsPage from "./pages/ReturnsPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import EditProductModal from "./components/EditProductModal";
@@ -363,6 +364,16 @@ function AppContent() {
               element={
                 <ProtectedRoute adminOnly>
                   <SalesReportPage onStockChanged={refreshStock} />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Returns & refunds */}
+            <Route
+              path="/returns"
+              element={
+                <ProtectedRoute adminOnly>
+                  <ReturnsPage onStockChanged={refreshStock} />
                 </ProtectedRoute>
               }
             />

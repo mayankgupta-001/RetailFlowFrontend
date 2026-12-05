@@ -7,12 +7,14 @@ import {
   MessageCircle,
   Printer,
   Receipt,
+  RotateCcw,
   Search,
   X,
 } from "lucide-react";
 
 import type {
   SaleResponse,
+  SaleReturnResponse,
   StoreSettings,
 } from "../types";
 
@@ -25,7 +27,14 @@ import {
   openReceiptWindow,
 } from "../utils/receipt";
 
+import {
+  hasReturnableItems,
+  netSaleTax,
+  netSaleTotal,
+} from "../utils/returns";
+
 import PageHeader from "../components/PageHeader";
+import ReturnModal from "../components/ReturnModal";
 import WhatsAppReceipt from "../components/WhatsAppReceipt";
 
 import {
@@ -53,6 +62,14 @@ export default function InvoicesPage() {
   // Invoice whose WhatsApp number is being entered, if any.
   const [whatsappSale, setWhatsappSale] =
     useState<SaleResponse | null>(null);
+
+  // Invoice whose return form is open, if any.
+  const [returnSale, setReturnSale] =
+    useState<SaleResponse | null>(null);
+
+  // Bumped after a return so the list shows the new counters.
+  const [reloadKey, setReloadKey] =
+    useState(0);
 
   const { showToast } =
     useToast();
@@ -123,7 +140,7 @@ export default function InvoicesPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, reloadKey]);
 
   function handlePrint(
     sale: SaleResponse
@@ -139,6 +156,19 @@ export default function InvoicesPage() {
         "error"
       );
     }
+  }
+
+  function handleReturnCreated(
+    saleReturn: SaleReturnResponse
+  ) {
+    showToast(
+      saleReturn.status === "APPROVED"
+        ? `Return ${saleReturn.returnNumber} approved`
+        : `Return ${saleReturn.returnNumber} sent for approval`,
+      "success"
+    );
+
+    setReloadKey((key) => key + 1);
   }
 
   return (
@@ -280,6 +310,19 @@ export default function InvoicesPage() {
                                 VOIDED
                               </span>
                             )}
+
+                            {(sale.returnedTotal ?? 0) > 0 && (
+                              <span className="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700">
+                                RETURNED ₹
+                                {sale.returnedTotal.toFixed(2)}
+                              </span>
+                            )}
+
+                            {(sale.pendingReturnTotal ?? 0) > 0 && (
+                              <span className="mt-1 inline-flex rounded-full bg-sky-50 px-2 py-1 text-[10px] font-bold text-sky-700">
+                                RETURN PENDING
+                              </span>
+                            )}
                           </div>
                         </td>
 
@@ -314,19 +357,60 @@ export default function InvoicesPage() {
 
                         <td className="whitespace-nowrap px-5 py-4 text-right text-xs text-slate-500">
                           {sale.taxAmount != null
-                            ? `₹${sale.taxAmount.toFixed(2)}`
+                            ? `₹${netSaleTax(sale).toFixed(2)}`
                             : "—"}
                         </td>
 
                         <td className="whitespace-nowrap px-5 py-4 text-right font-bold text-slate-900">
-                          ₹
-                          {sale.total.toFixed(
-                            2
+                          {netSaleTotal(sale) <
+                          sale.total ? (
+                            <span className="flex flex-col items-end">
+                              <span>
+                                ₹
+                                {netSaleTotal(
+                                  sale
+                                ).toFixed(2)}
+                              </span>
+
+                              <span className="text-[10px] font-normal text-slate-400 line-through">
+                                ₹
+                                {sale.total.toFixed(
+                                  2
+                                )}
+                              </span>
+                            </span>
+                          ) : (
+                            <>₹{sale.total.toFixed(2)}</>
                           )}
                         </td>
 
                         <td className="px-5 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReturnSale(
+                                  sale
+                                )
+                              }
+                              disabled={
+                                sale.voided ||
+                                !hasReturnableItems(
+                                  sale
+                                )
+                              }
+                              aria-label={`Return items from ${sale.invoiceNumber}`}
+                              className="rf-button-secondary px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <RotateCcw
+                                size={15}
+                              />
+
+                              <span className="hidden sm:inline">
+                                Return
+                              </span>
+                            </button>
+
                             <button
                               type="button"
                               onClick={() =>
@@ -435,6 +519,13 @@ export default function InvoicesPage() {
           </div>
         </div>
       )}
+
+      <ReturnModal
+        key={returnSale?.id ?? "none"}
+        sale={returnSale}
+        onClose={() => setReturnSale(null)}
+        onCreated={handleReturnCreated}
+      />
     </div>
   );
 }

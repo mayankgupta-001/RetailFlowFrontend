@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
 import { BarChart3, Download, Receipt, Search } from "lucide-react";
-import type { SaleResponse } from "../types";
+import type { SaleResponse, SaleReturnResponse } from "../types";
 import { getSalesBetween, voidSale } from "../api";
 import { useToast } from "../contexts/ToastContext";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
+import ReturnModal from "../components/ReturnModal";
+import {
+  hasReturnableItems,
+  netItemQuantity,
+  netSaleCgst,
+  netSaleSgst,
+  netSaleTax,
+  netSaleTaxable,
+  netSaleTotal,
+} from "../utils/returns";
 
 type RangePreset = "today" | "month" | "custom";
 
@@ -51,6 +61,7 @@ export default function SalesReportPage({
   const [error, setError] = useState<string | null>(null);
   const [invoiceQuery, setInvoiceQuery] = useState("");
   const [voidTargetId, setVoidTargetId] = useState<number | null>(null);
+  const [returnTarget, setReturnTarget] = useState<SaleResponse | null>(null);
   const { showToast } = useToast();
 
   function getActiveRange(): { from: Date; to: Date } {
@@ -83,14 +94,15 @@ export default function SalesReportPage({
 
   const activeSales = sales.filter((s) => !s.voided);
 
-  const totalRevenue = activeSales.reduce((sum, s) => sum + s.total, 0);
+  const totalRevenue = activeSales.reduce((sum, s) => sum + netSaleTotal(s), 0);
   const saleCount = activeSales.length;
 
   // Headline revenue stays gross (tax-inclusive) so the number matches
-  // what was actually collected; tax is shown alongside, never split out.
-  const totalTax = activeSales.reduce((sum, s) => sum + (s.taxAmount ?? 0), 0);
+  // what was actually collected, net of refunds; tax is shown alongside,
+  // never split out.
+  const totalTax = activeSales.reduce((sum, s) => sum + netSaleTax(s), 0);
   const totalTaxable = activeSales.reduce(
-    (sum, s) => sum + (s.taxableAmount ?? 0),
+    (sum, s) => sum + netSaleTaxable(s),
     0
   );
 
@@ -99,7 +111,7 @@ export default function SalesReportPage({
     for (const item of sale.items) {
       productTotals.set(
         item.productName,
-        (productTotals.get(item.productName) ?? 0) + item.quantity
+        (productTotals.get(item.productName) ?? 0) + netItemQuantity(item)
       );
     }
   }
@@ -122,6 +134,7 @@ export default function SalesReportPage({
         "SGST",
         "Tax",
         "Total",
+        "Refunded",
         "Payment Method",
         "Voided",
       ],
@@ -131,11 +144,12 @@ export default function SalesReportPage({
         s.items.map((i) => `${i.productName} x${i.quantity}`).join("; "),
         s.subtotal.toFixed(2),
         s.discount.toFixed(2),
-        s.taxableAmount?.toFixed(2) ?? "",
-        s.cgstAmount?.toFixed(2) ?? "",
-        s.sgstAmount?.toFixed(2) ?? "",
-        s.taxAmount?.toFixed(2) ?? "",
-        s.total.toFixed(2),
+        s.taxableAmount != null ? netSaleTaxable(s).toFixed(2) : "",
+        s.cgstAmount != null ? netSaleCgst(s).toFixed(2) : "",
+        s.sgstAmount != null ? netSaleSgst(s).toFixed(2) : "",
+        s.taxAmount != null ? netSaleTax(s).toFixed(2) : "",
+        netSaleTotal(s).toFixed(2),
+        (s.returnedTotal ?? 0).toFixed(2),
         s.paymentMethod,
         s.voided ? "Yes" : "No",
       ]),
@@ -165,6 +179,21 @@ export default function SalesReportPage({
     } finally {
       setVoidTargetId(null);
     }
+  }
+
+  function handleReturnCreated(saleReturn: SaleReturnResponse) {
+    showToast(
+      saleReturn.status === "APPROVED"
+        ? `Return ${saleReturn.returnNumber} approved`
+        : `Return ${saleReturn.returnNumber} sent for approval`,
+      "success"
+    );
+
+    if (saleReturn.status === "APPROVED") {
+      onStockChanged?.();
+    }
+
+    void loadSales();
   }
 
   const filteredForSearch = sales.filter((s) =>
@@ -384,7 +413,7 @@ export default function SalesReportPage({
                             </p>
 
                             <p className="text-sm font-semibold tabular-nums text-slate-800">
-                              ₹{sale.total.toFixed(2)}
+                              ₹{netSaleTotal(sale).toFixed(2)}
                             </p>
                           </div>
 
@@ -471,23 +500,40 @@ export default function SalesReportPage({
 
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="font-semibold tabular-nums text-slate-900">
-                        ₹{sale.total.toFixed(2)}
+                        ₹{netSaleTotal(sale).toFixed(2)}
                       </span>
 
                       {sale.taxAmount != null && (
                         <span className="whitespace-nowrap text-xs text-slate-400">
-                          incl. ₹{sale.taxAmount.toFixed(2)} GST
+                          incl. ₹{netSaleTax(sale).toFixed(2)} GST
+                        </span>
+                      )}
+
+                      {(sale.returnedTotal ?? 0) > 0 && (
+                        <span className="whitespace-nowrap text-xs font-medium text-amber-600">
+                          −₹{sale.returnedTotal.toFixed(2)} refunded
                         </span>
                       )}
 
                       {!sale.voided && (
-                        <button
-                          type="button"
-                          onClick={() => setVoidTargetId(sale.id)}
-                          className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline"
-                        >
-                          Void
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setReturnTarget(sale)}
+                            disabled={!hasReturnableItems(sale)}
+                            className="text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
+                          >
+                            Return
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setVoidTargetId(sale.id)}
+                            className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline"
+                          >
+                            Void
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -505,6 +551,13 @@ export default function SalesReportPage({
         confirmLabel="Void sale"
         onConfirm={handleVoidConfirmed}
         onCancel={() => setVoidTargetId(null)}
+      />
+
+      <ReturnModal
+        key={returnTarget?.id ?? "none"}
+        sale={returnTarget}
+        onClose={() => setReturnTarget(null)}
+        onCreated={handleReturnCreated}
       />
     </div>
   );
