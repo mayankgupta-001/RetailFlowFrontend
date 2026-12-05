@@ -11,15 +11,21 @@ import {
   IndianRupee,
   Package,
   RefreshCw,
+  RotateCcw,
   Smartphone,
   TrendingDown,
   TrendingUp,
   Users,
 } from "lucide-react";
 
-import type { PaymentMethod, SaleResponse } from "../types";
+import type {
+  PaymentMethod,
+  ReturnsReportProductBreakdown,
+  ReturnsReportResponse,
+  SaleResponse,
+} from "../types";
 
-import { getSalesBetween } from "../api";
+import { getReturnsReport, getSalesBetween } from "../api";
 import { downloadCsv, toCsv } from "../utils/csv";
 import {
   netItemQuantity,
@@ -155,6 +161,10 @@ function formatCompactCurrency(value: number): string {
   return `₹${Math.round(value)}`;
 }
 
+function formatReturnRate(rate: number | null): string {
+  return rate === null ? "—" : `${rate.toFixed(2)}%`;
+}
+
 // Rounds the chart ceiling up to 1/2/5 x 10^n so the axis labels are
 // readable numbers instead of the exact peak.
 function niceCeiling(value: number): number {
@@ -247,19 +257,30 @@ function isFullyCosted(product: ProductSummary): boolean {
   return product.units > 0 && product.costedUnits === product.units;
 }
 
-function productProfit(product: ProductSummary): number {
-  return product.profitRevenue - product.cost;
+// Damaged returns are refunded but never put back on the shelf, so their
+// cost stays in COGS. The report supplies that cost per product; adding
+// it back is what turns gross profit into the margin actually kept.
+function productProfitWithDamage(
+  product: ProductSummary,
+  damagedCost: number
+): number {
+  return product.profitRevenue - product.cost - damagedCost;
 }
 
-function productMargin(product: ProductSummary): number | null {
+function productMarginWithDamage(
+  product: ProductSummary,
+  damagedCost: number
+): number | null {
   if (!isFullyCosted(product) || product.profitRevenue <= 0) return null;
 
-  return (productProfit(product) / product.profitRevenue) * 100;
+  return (productProfitWithDamage(product, damagedCost) / product.profitRevenue) * 100;
 }
 
 export default function AnalyticsPage() {
   const [monthRange, setMonthRange] = useState<MonthRange>(6);
   const [sales, setSales] = useState<SaleResponse[]>([]);
+  const [returnsReport, setReturnsReport] =
+    useState<ReturnsReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -283,14 +304,23 @@ export default function AnalyticsPage() {
 
     async function load() {
       try {
-        // Two windows in one fetch: the selected range for the charts,
-        // plus the one before it for the period-on-period delta.
-        const from = startOfMonth(-(monthRange * 2 - 1));
-        const data = await getSalesBetween(from, new Date());
+        // Sales cover two windows so the period-on-period delta works;
+        // the returns report only needs the selected window. A missing
+        // report must not take the whole analytics page down, so it
+        // degrades to null instead of rejecting the pair.
+        const salesFrom = startOfMonth(-(monthRange * 2 - 1));
+        const reportFrom = startOfMonth(-(monthRange - 1));
+        const now = new Date();
+
+        const [data, report] = await Promise.all([
+          getSalesBetween(salesFrom, now),
+          getReturnsReport(reportFrom, now).catch(() => null),
+        ]);
 
         if (cancelled) return;
 
         setSales(data);
+        setReturnsReport(report);
         setError(null);
       } catch (err) {
         if (cancelled) return;
@@ -340,6 +370,21 @@ export default function AnalyticsPage() {
 
   const products = useMemo(() => summariseProducts(rangeSales), [rangeSales]);
 
+  // Per-product return figures for the selected window, keyed by id so
+  // the sales summaries can be annotated without a second pass over the
+  // audit rows.
+  const returnStats = useMemo(() => {
+    const map = new Map<number, ReturnsReportProductBreakdown>();
+
+    for (const entry of returnsReport?.byProduct ?? []) {
+      if (entry.productId !== null) map.set(entry.productId, entry);
+    }
+
+    return map;
+  }, [returnsReport]);
+
+  const damagedCost = returnsReport?.summary.damagedCost ?? 0;
+
   // Invoice-level margin. A sale is counted only when it has the GST
   // split and every line has a cost snapshot, so the totals never mix
   // measured profit with unknown historical cost.
@@ -360,17 +405,20 @@ export default function AnalyticsPage() {
       covered += 1;
     }
 
-    const profit = netSales - cost;
+    // Damaged returns never come back into stock, so their cost stays in
+    // COGS. Subtracting it here is what makes the headline margin honest.
+    const profit = netSales - cost - damagedCost;
 
     return {
       netSales,
       cost,
+      damagedCost,
       profit,
       marginPct: netSales > 0 ? (profit / netSales) * 100 : null,
       covered,
       invoices: rangeSales.length,
     };
-  }, [rangeSales]);
+  }, [rangeSales, damagedCost]);
 
   // One bucket per signed-in account that rang up a sale. Sales from
   // before attribution existed fall into "Unattributed" rather than
@@ -534,13 +582,27 @@ export default function AnalyticsPage() {
 
     try {
       // Fetched on demand so the file always matches the chosen window,
-      // even when it sits outside the months shown in the chart.
-      const data = await getSalesBetween(from, to);
+      // even when it sits outside the months shown in the chart. The
+      // returns report is pulled for the same window so the return-rate
+      // and damaged-cost columns are not borrowed from another range.
+      const [data, exportReport] = await Promise.all([
+        getSalesBetween(from, to),
+        getReturnsReport(from, to).catch(() => null),
+      ]);
       const rows = summariseProducts(data);
 
       if (rows.length === 0) {
         showToast("No products sold in that range", "info");
         return;
+      }
+
+      const exportReturnStats =
+        new Map<number, ReturnsReportProductBreakdown>();
+
+      for (const entry of exportReport?.byProduct ?? []) {
+        if (entry.productId !== null) {
+          exportReturnStats.set(entry.productId, entry);
+        }
       }
 
       const totalRevenue = rows.reduce((sum, row) => sum + row.revenue, 0);
@@ -549,26 +611,40 @@ export default function AnalyticsPage() {
         [
           "Product",
           "Units sold",
+          "Returned units",
+          "Sold units (report)",
+          "Return rate (%)",
           "Revenue (INR)",
           "Invoices",
           "Share of revenue (%)",
+          "Damaged units",
+          "Damaged cost (INR)",
           "Cost of goods (INR)",
           "Gross profit (INR)",
           "Margin (%)",
         ],
         rows.map((row) => {
+          const stats = exportReturnStats.get(row.id);
+          const rowDamagedCost = stats?.damagedCost ?? 0;
           const fullyCosted = isFullyCosted(row);
-          const profit = productProfit(row);
-          const marginPct = productMargin(row);
+          const profit = productProfitWithDamage(row, rowDamagedCost);
+          const marginPct = productMarginWithDamage(row, rowDamagedCost);
 
           return [
             row.name,
             row.units,
+            stats?.returnedUnits ?? 0,
+            stats?.soldUnits ?? row.units,
+            stats?.returnRatePct == null
+              ? ""
+              : stats.returnRatePct.toFixed(2),
             row.revenue.toFixed(2),
             row.invoices,
             totalRevenue > 0
               ? ((row.revenue / totalRevenue) * 100).toFixed(1)
               : "0.0",
+            stats?.damagedUnits ?? 0,
+            rowDamagedCost.toFixed(2),
             fullyCosted ? row.cost.toFixed(2) : "",
             fullyCosted ? profit.toFixed(2) : "",
             marginPct === null ? "" : marginPct.toFixed(1),
@@ -795,7 +871,7 @@ export default function AnalyticsPage() {
                 </span>
               </div>
 
-              <div className="grid gap-5 p-5 sm:grid-cols-3">
+              <div className="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
                   <p className="rf-stat-label">Net sales (ex-GST)</p>
 
@@ -817,6 +893,24 @@ export default function AnalyticsPage() {
 
                   <p className="rf-stat-note">
                     Product cost at the time of sale
+                  </p>
+                </div>
+
+                <div>
+                  <p className="rf-stat-label">Damaged stock cost</p>
+
+                  <p
+                    className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
+                      margin.damagedCost > 0
+                        ? "text-red-600"
+                        : "text-slate-900"
+                    }`}
+                  >
+                    {formatCurrency(margin.damagedCost)}
+                  </p>
+
+                  <p className="rf-stat-note">
+                    Refunded but not restocked · stays in COGS
                   </p>
                 </div>
 
@@ -863,9 +957,186 @@ export default function AnalyticsPage() {
                     ? "No invoice in this range has a cost price yet. Margin appears after the next sale recorded with one."
                     : `Based on ${margin.covered} of ${margin.invoices} invoice${
                         margin.invoices === 1 ? "" : "s"
-                      }. Sales recorded before margin tracking are excluded rather than estimated.`}
+                      }. Sales recorded before margin tracking are excluded rather than estimated.${
+                        margin.damagedCost > 0
+                          ? ` Damaged returns subtract ${formatCurrency(
+                              margin.damagedCost
+                            )} of cost that never came back into stock.`
+                          : ""
+                      }`}
                 </p>
               </div>
+            </section>
+
+            {/* Returns & damaged stock */}
+            <section className="rf-card overflow-hidden">
+              <div className="rf-card-header">
+                <div>
+                  <h2 className="rf-section-title">
+                    Returns &amp; damaged stock
+                  </h2>
+
+                  <p className="rf-section-subtitle">
+                    Approved returns in this range · return rate is returned
+                    units ÷ sold units
+                  </p>
+                </div>
+
+                <span className="rf-badge-neutral">
+                  {returnsReport
+                    ? formatReturnRate(returnsReport.summary.returnRatePct)
+                    : "No data"}
+                </span>
+              </div>
+
+              {returnsReport === null ? (
+                <EmptyState
+                  icon={RotateCcw}
+                  title="Returns data unavailable"
+                  message="The returns report could not be loaded for this range."
+                />
+              ) : (
+                <>
+                  <div className="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <div>
+                      <p className="rf-stat-label">Refunded</p>
+
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                        {formatCurrency(returnsReport.summary.refundTotal)}
+                      </p>
+
+                      <p className="rf-stat-note">
+                        {returnsReport.summary.approvedReturns} approved return
+                        {returnsReport.summary.approvedReturns === 1
+                          ? ""
+                          : "s"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="rf-stat-label">Returned units</p>
+
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                        {returnsReport.summary.refundedUnits.toLocaleString(
+                          "en-IN"
+                        )}
+                      </p>
+
+                      <p className="rf-stat-note">
+                        of{" "}
+                        {returnsReport.summary.soldUnits.toLocaleString(
+                          "en-IN"
+                        )}{" "}
+                        sold
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="rf-stat-label">Damaged units</p>
+
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                        {returnsReport.summary.damagedUnits.toLocaleString(
+                          "en-IN"
+                        )}
+                      </p>
+
+                      <p className="rf-stat-note">
+                        Refunded but not restocked
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="rf-stat-label">Damaged cost</p>
+
+                      <p
+                        className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
+                          returnsReport.summary.damagedCost > 0
+                            ? "text-red-600"
+                            : "text-slate-900"
+                        }`}
+                      >
+                        {formatCurrency(returnsReport.summary.damagedCost)}
+                      </p>
+
+                      <p className="rf-stat-note">
+                        {returnsReport.summary.damagedCostedUnits <
+                        returnsReport.summary.damagedUnits
+                          ? `${
+                              returnsReport.summary.damagedUnits -
+                              returnsReport.summary.damagedCostedUnits
+                            } damaged unit(s) have no cost snapshot`
+                          : "Cost snapshotted at checkout"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {returnsReport.byProduct.length > 0 && (
+                    <div className="overflow-x-auto border-t border-slate-100">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <th className="px-5 py-2.5">Product</th>
+                            <th className="px-3 py-2.5 text-right">
+                              Returned
+                            </th>
+                            <th className="px-3 py-2.5 text-right">Sold</th>
+                            <th className="px-3 py-2.5 text-right">
+                              Return rate
+                            </th>
+                            <th className="px-3 py-2.5 text-right">Damaged</th>
+                            <th className="px-5 py-2.5 text-right">
+                              Damaged cost
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {returnsReport.byProduct.slice(0, 10).map((entry) => (
+                            <tr
+                              key={`${entry.productId ?? "unknown"}-${entry.productName}`}
+                              className="border-b border-slate-50 last:border-0"
+                            >
+                              <td className="max-w-56 truncate px-5 py-2.5 font-medium text-slate-700">
+                                {entry.productName}
+                              </td>
+
+                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                                {entry.returnedUnits}
+                              </td>
+
+                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                                {entry.soldUnits}
+                              </td>
+
+                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                                {formatReturnRate(entry.returnRatePct)}
+                              </td>
+
+                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                                {entry.damagedUnits > 0
+                                  ? entry.damagedUnits
+                                  : "—"}
+                              </td>
+
+                              <td
+                                className={`px-5 py-2.5 text-right tabular-nums ${
+                                  entry.damagedCost > 0
+                                    ? "text-red-600"
+                                    : "text-slate-400"
+                                }`}
+                              >
+                                {entry.damagedCost > 0
+                                  ? formatCurrency(entry.damagedCost)
+                                  : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
             </section>
 
             {/* Trend + payment mix */}
@@ -1206,8 +1477,16 @@ export default function AnalyticsPage() {
                   ) : (
                     <div className="space-y-4">
                       {products.slice(0, 6).map((product, index) => {
-                        const profit = productProfit(product);
-                        const marginPct = productMargin(product);
+                        const stats = returnStats.get(product.id);
+                        const rowDamagedCost = stats?.damagedCost ?? 0;
+                        const profit = productProfitWithDamage(
+                          product,
+                          rowDamagedCost
+                        );
+                        const marginPct = productMarginWithDamage(
+                          product,
+                          rowDamagedCost
+                        );
 
                         return (
                           <div key={product.id}>
@@ -1497,7 +1776,10 @@ export default function AnalyticsPage() {
                   Revenue is the line total before any invoice-level discount.
                   Voided sales are excluded. Profit columns use the cost price
                   snapshotted at checkout; products sold before margin tracking
-                  are left blank rather than estimated.
+                  are left blank rather than estimated. Return-rate and
+                  damaged-cost columns come from approved returns in the same
+                  window, and damaged cost is already subtracted from gross
+                  profit.
                 </p>
               </div>
             </section>

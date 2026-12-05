@@ -67,6 +67,11 @@ const adminNavigation = [
     icon: RotateCcw,
   },
   {
+    name: "Returns Report",
+    path: "/returns-report",
+    icon: ChartColumn,
+  },
+  {
     name: "Sales Report",
     path: "/reports",
     icon: BarChart3,

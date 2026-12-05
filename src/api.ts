@@ -10,6 +10,7 @@ import type {
   PaymentMethod,
   Product,
   RegisterRequest,
+  ReturnsReportResponse,
   SaleResponse,
   SaleReturnResponse,
   SaleReturnStatus,
@@ -402,4 +403,45 @@ export async function rejectReturn(
   const result = await handleResponse<SaleReturnResponse>(res);
   notifyReturnsChanged();
   return result;
+}
+
+// ADMIN only. Refunds by method, reason, product, cashier and day for
+// one window. Approved rows drive the money and unit figures; pending
+// and rejected rows only contribute to the queue counts.
+export async function getReturnsReport(
+  from: Date,
+  to: Date
+): Promise<ReturnsReportResponse> {
+  const params = new URLSearchParams({
+    from: formatLocalDateTime(from),
+    to: formatLocalDateTime(to),
+  });
+
+  const res = await apiFetch(`/api/returns/report?${params.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<ReturnsReportResponse>(res);
+}
+
+// ADMIN only. The full return list for a window (not paginated) so the
+// frontend can build a CSV that matches the report. The optional status
+// narrows the file to one queue.
+export async function getReturnsForExport(
+  from: Date,
+  to: Date,
+  status?: SaleReturnStatus
+): Promise<SaleReturnResponse[]> {
+  const params = new URLSearchParams({
+    from: formatLocalDateTime(from),
+    to: formatLocalDateTime(to),
+  });
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  const res = await apiFetch(`/api/returns/export?${params.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<SaleReturnResponse[]>(res);
 }
