@@ -148,6 +148,82 @@ export interface CreateReturnRequest {
   restocked?: boolean;
 }
 
+// ---- Returns report ----
+
+export interface ReturnsReportSummary {
+  totalReturns: number;
+  approvedReturns: number;
+  pendingReturns: number;
+  rejectedReturns: number;
+  refundedUnits: number;
+  // Approved units that were refunded but not restocked.
+  damagedUnits: number;
+  // Damaged units whose sale line carried a cost snapshot.
+  damagedCostedUnits: number;
+  refundTotal: number;
+  refundedTaxable: number;
+  refundedTax: number;
+  damagedRefundTotal: number;
+  // Cost of the damaged units; the margin the shop does not recover.
+  damagedCost: number;
+  soldUnits: number;
+  // Null when nothing was sold in the window.
+  returnRatePct: number | null;
+}
+
+export interface ReturnsReportMethodBreakdown {
+  method: RefundMethod;
+  returns: number;
+  units: number;
+  refundAmount: number;
+}
+
+export interface ReturnsReportReasonBreakdown {
+  reason: string;
+  returns: number;
+  units: number;
+  refundAmount: number;
+}
+
+export interface ReturnsReportProductBreakdown {
+  productId: number | null;
+  productName: string;
+  returnedUnits: number;
+  soldUnits: number;
+  refundAmount: number;
+  damagedUnits: number;
+  damagedCost: number;
+  returnRatePct: number | null;
+}
+
+export interface ReturnsReportCashierBreakdown {
+  cashier: string;
+  returns: number;
+  approvedReturns: number;
+  pendingReturns: number;
+  rejectedReturns: number;
+  refundAmount: number;
+}
+
+export interface ReturnsReportDayBreakdown {
+  // LocalDate serialized as YYYY-MM-DD.
+  date: string;
+  returns: number;
+  units: number;
+  refundAmount: number;
+}
+
+export interface ReturnsReportResponse {
+  from: string;
+  to: string;
+  summary: ReturnsReportSummary;
+  byMethod: ReturnsReportMethodBreakdown[];
+  byReason: ReturnsReportReasonBreakdown[];
+  byProduct: ReturnsReportProductBreakdown[];
+  byCashier: ReturnsReportCashierBreakdown[];
+  byDay: ReturnsReportDayBreakdown[];
+}
+
 // Shape returned by paginated backend endpoints (e.g. GET /api/sales).
 export interface PageResponse<T> {
   content: T[];
