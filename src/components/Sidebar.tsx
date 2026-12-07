@@ -2,9 +2,12 @@ import {
   BarChart3,
   Boxes,
   ChartColumn,
+  FileBarChart,
   LayoutDashboard,
   LogOut,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Percent,
   Receipt,
   ReceiptText,
@@ -26,6 +29,9 @@ interface SidebarProps {
   /** Mobile drawer visibility. On lg+ the sidebar is always shown. */
   open?: boolean;
   onClose?: () => void;
+  /** Desktop icon-only rail. The mobile drawer always shows labels. */
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 interface NavEntry {
@@ -33,6 +39,11 @@ interface NavEntry {
   path: string;
   icon: typeof Package;
 }
+
+type Badge = {
+  count: number;
+  tone: "indigo" | "amber";
+};
 
 const workspaceNavigation: NavEntry[] = [
   { name: "Products", path: "/products", icon: Package },
@@ -49,7 +60,7 @@ const operationsNavigation: NavEntry[] = [
 const administrationNavigation: NavEntry[] = [
   { name: "Analytics", path: "/analytics", icon: ChartColumn },
   { name: "Sales Report", path: "/reports", icon: BarChart3 },
-  { name: "Returns Report", path: "/returns-report", icon: RotateCcw },
+  { name: "Returns Report", path: "/returns-report", icon: FileBarChart },
   { name: "GST Report", path: "/gst", icon: ReceiptText },
   { name: "Users", path: "/users", icon: Users },
   { name: "Settings", path: "/settings", icon: Settings },
@@ -57,14 +68,26 @@ const administrationNavigation: NavEntry[] = [
 
 function NavSection({
   label,
+  collapsed,
   children,
 }: {
   label: string;
+  collapsed: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="mt-4 first:mt-0">
-      <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+    <div
+      className={`mt-4 ${
+        collapsed
+          ? "lg:mt-2 lg:border-t lg:border-white/[0.08] lg:pt-2"
+          : ""
+      }`}
+    >
+      <p
+        className={`mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 ${
+          collapsed ? "lg:hidden" : ""
+        }`}
+      >
         {label}
       </p>
 
@@ -76,10 +99,12 @@ function NavSection({
 function NavItem({
   item,
   badge,
+  collapsed,
   onClose,
 }: {
   item: NavEntry;
-  badge?: ReactNode;
+  badge?: Badge;
+  collapsed: boolean;
   onClose?: () => void;
 }) {
   const Icon = item.icon;
@@ -88,8 +113,11 @@ function NavItem({
     <NavLink
       to={item.path}
       onClick={onClose}
+      title={collapsed ? item.name : undefined}
       className={({ isActive }) =>
         `group relative flex items-center gap-3 rounded-lg px-3 py-[6px] text-[13px] font-medium leading-5 transition-colors duration-150 ${
+          collapsed ? "lg:justify-center lg:gap-0 lg:px-0" : ""
+        } ${
           isActive
             ? "bg-indigo-500/15 text-white"
             : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
@@ -115,22 +143,35 @@ function NavItem({
             }`}
           />
 
-          <span className="truncate">{item.name}</span>
+          <span className={`truncate ${collapsed ? "lg:sr-only" : ""}`}>
+            {item.name}
+          </span>
 
-          {badge ? <span className="ml-auto flex">{badge}</span> : null}
+          {badge ? (
+            <>
+              {/* Full count on mobile and in the expanded rail. */}
+              <span className={`ml-auto flex ${collapsed ? "lg:hidden" : ""}`}>
+                <CountBadge count={badge.count} tone={badge.tone} />
+              </span>
+
+              {/* A dot keeps the count visible without widening the icon rail. */}
+              {collapsed && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute right-1.5 top-1.5 hidden h-1.5 w-1.5 rounded-full ring-2 ring-slate-950 lg:block ${
+                    badge.tone === "amber" ? "bg-amber-400" : "bg-indigo-400"
+                  }`}
+                />
+              )}
+            </>
+          ) : null}
         </>
       )}
     </NavLink>
   );
 }
 
-function CountBadge({
-  value,
-  tone,
-}: {
-  value: number;
-  tone: "indigo" | "amber";
-}) {
+function CountBadge({ count, tone }: Badge) {
   return (
     <span
       className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
@@ -139,7 +180,7 @@ function CountBadge({
           : "bg-indigo-400/20 text-indigo-200 ring-1 ring-inset ring-indigo-400/25"
       }`}
     >
-      {value > 99 ? "99+" : value}
+      {count > 99 ? "99+" : count}
     </span>
   );
 }
@@ -148,6 +189,8 @@ export default function Sidebar({
   cartCount = 0,
   open = false,
   onClose,
+  collapsed = false,
+  onToggleCollapse,
 }: SidebarProps) {
   const { isAdmin, user, logout } = useAuth();
   const [pendingReturns, setPendingReturns] = useState(0);
@@ -178,13 +221,13 @@ export default function Sidebar({
     };
   }, [isAdmin]);
 
-  function badgeFor(path: string) {
+  function badgeFor(path: string): Badge | undefined {
     if (path === "/checkout" && cartCount > 0) {
-      return <CountBadge value={cartCount} tone="indigo" />;
+      return { count: cartCount, tone: "indigo" };
     }
 
     if (path === "/returns" && pendingReturns > 0) {
-      return <CountBadge value={pendingReturns} tone="amber" />;
+      return { count: pendingReturns, tone: "amber" };
     }
 
     return undefined;
@@ -202,9 +245,10 @@ export default function Sidebar({
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-hidden border-r border-white/[0.06] bg-slate-950 text-white transition-transform duration-200 lg:w-64 lg:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
+        id="app-sidebar"
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-hidden border-r border-white/[0.06] bg-slate-950 text-white transition-[width,transform] duration-200 lg:translate-x-0 ${
+          collapsed ? "lg:w-20" : "lg:w-64"
+        } ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         {/* Soft glow behind the brand */}
         <div
@@ -212,10 +256,14 @@ export default function Sidebar({
           className="pointer-events-none absolute -left-20 -top-28 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"
         />
 
-        {/* Brand */}
-        <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/[0.06] px-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold shadow-lg shadow-indigo-950/50 ring-1 ring-inset ring-white/15">
+        {/* Brand and desktop collapse toggle */}
+        <div className="relative flex h-16 shrink-0 items-center px-5">
+          <div
+            className={`flex min-w-0 flex-1 items-center gap-3 ${
+              collapsed ? "lg:hidden" : ""
+            }`}
+          >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold shadow-lg shadow-indigo-950/50 ring-1 ring-inset ring-white/15">
               R
             </div>
 
@@ -230,10 +278,37 @@ export default function Sidebar({
             </div>
           </div>
 
+          {onToggleCollapse &&
+            (collapsed ? (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="mx-auto hidden h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] text-slate-400 ring-1 ring-inset ring-white/[0.06] transition hover:bg-white/10 hover:text-white lg:flex"
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+                aria-controls="app-sidebar"
+                aria-expanded="false"
+              >
+                <PanelLeftOpen size={18} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="hidden rounded-lg p-1.5 text-slate-500 transition hover:bg-white/10 hover:text-white lg:flex"
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+                aria-controls="app-sidebar"
+                aria-expanded="true"
+              >
+                <PanelLeftClose size={18} />
+              </button>
+            ))}
+
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+            className="ml-auto rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close navigation"
           >
             <X size={18} />
@@ -249,16 +324,18 @@ export default function Sidebar({
                 path: "/dashboard",
                 icon: LayoutDashboard,
               }}
+              collapsed={collapsed}
               onClose={onClose}
             />
           )}
 
-          <NavSection label="Workspace">
+          <NavSection label="Workspace" collapsed={collapsed}>
             {workspaceNavigation.map((item) => (
               <NavItem
                 key={item.path}
                 item={item}
                 badge={badgeFor(item.path)}
+                collapsed={collapsed}
                 onClose={onClose}
               />
             ))}
@@ -266,22 +343,24 @@ export default function Sidebar({
 
           {isAdmin && (
             <>
-              <NavSection label="Operations">
+              <NavSection label="Operations" collapsed={collapsed}>
                 {operationsNavigation.map((item) => (
                   <NavItem
                     key={item.path}
                     item={item}
                     badge={badgeFor(item.path)}
+                    collapsed={collapsed}
                     onClose={onClose}
                   />
                 ))}
               </NavSection>
 
-              <NavSection label="Administration">
+              <NavSection label="Administration" collapsed={collapsed}>
                 {administrationNavigation.map((item) => (
                   <NavItem
                     key={item.path}
                     item={item}
+                    collapsed={collapsed}
                     onClose={onClose}
                   />
                 ))}
@@ -292,7 +371,11 @@ export default function Sidebar({
 
         {/* Signed-in user */}
         <div className="relative shrink-0 border-t border-white/[0.06] p-3">
-          <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 ring-1 ring-inset ring-white/[0.04]">
+          <div
+            className={`flex items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 ring-1 ring-inset ring-white/[0.04] ${
+              collapsed ? "lg:hidden" : ""
+            }`}
+          >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white ring-1 ring-inset ring-white/10">
               {user?.username?.charAt(0).toUpperCase() || "U"}
             </div>
@@ -317,6 +400,17 @@ export default function Sidebar({
               <LogOut size={16} />
             </button>
           </div>
+
+          {collapsed && (
+            <div className="hidden justify-center lg:flex">
+              <div
+                title={`${user?.username || "User"} · ${user?.role || "User"}`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white ring-1 ring-inset ring-white/10"
+              >
+                {user?.username?.charAt(0).toUpperCase() || "U"}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
     </>

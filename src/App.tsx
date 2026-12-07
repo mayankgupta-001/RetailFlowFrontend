@@ -52,6 +52,8 @@ import {
   useAuth,
 } from "./contexts/AuthContext";
 
+const SIDEBAR_COLLAPSED_KEY = "retailflow_sidebar_collapsed";
+
 function AppContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +69,29 @@ function AppContent() {
 
   // Mobile navigation drawer. The sidebar is always visible on lg+.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Desktop icon rail. Remembered so the layout survives a reload.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleSidebarCollapsed() {
+    setSidebarCollapsed((previous) => {
+      const next = !previous;
+
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // Storage can be unavailable; the toggle still works this session.
+      }
+
+      return next;
+    });
+  }
 
   const { showToast } = useToast();
 
@@ -252,12 +277,16 @@ function AppContent() {
         cartCount={cart.length}
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
       />
 
       {/* Main Content */}
       <div
         ref={contentRef}
-        className="rf-scroll-area flex min-h-screen flex-col lg:h-screen lg:overflow-y-auto lg:pl-64"
+        className={`rf-scroll-area flex min-h-screen flex-col transition-[padding-left] duration-200 ease-out lg:h-screen lg:overflow-y-auto ${
+          sidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+        }`}
       >
         <Topbar
           onMenuClick={() => setMobileNavOpen(true)}
