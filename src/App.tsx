@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import type {
@@ -51,6 +52,8 @@ import {
   useAuth,
 } from "./contexts/AuthContext";
 
+const SIDEBAR_COLLAPSED_KEY = "retailflow_sidebar_collapsed";
+
 function AppContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +70,29 @@ function AppContent() {
   // Mobile navigation drawer. The sidebar is always visible on lg+.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  // Desktop icon rail. Remembered so the layout survives a reload.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleSidebarCollapsed() {
+    setSidebarCollapsed((previous) => {
+      const next = !previous;
+
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // Storage can be unavailable; the toggle still works this session.
+      }
+
+      return next;
+    });
+  }
+
   const { showToast } = useToast();
 
   const {
@@ -75,6 +101,17 @@ function AppContent() {
   } = useAuth();
 
   const productRequestId = useRef(0);
+
+  // On desktop the shell pins the rail and topbar, so the right-hand
+  // column is the scroll container. Reset it (and the window on mobile)
+  // whenever the route changes so navigation never lands mid-page.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
   async function loadProducts(options?: {
     silent?: boolean;
@@ -234,16 +271,23 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
+    <div className="min-h-screen bg-[#f6f7fb] lg:h-screen lg:overflow-hidden">
       {/* Navigation (drawer on mobile, fixed rail on desktop) */}
       <Sidebar
         cartCount={cart.length}
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
       />
 
       {/* Main Content */}
-      <div className="lg:pl-64">
+      <div
+        ref={contentRef}
+        className={`rf-scroll-area flex min-h-screen flex-col transition-[padding-left] duration-200 ease-out lg:h-screen lg:overflow-y-auto ${
+          sidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+        }`}
+      >
         <Topbar
           onMenuClick={() => setMobileNavOpen(true)}
           cartCount={cart.length}
