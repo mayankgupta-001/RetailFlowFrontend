@@ -34,7 +34,7 @@ export default function Topbar({ onMenuClick, cartCount = 0 }: TopbarProps) {
   });
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur sm:px-6">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"

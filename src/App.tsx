@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import type {
@@ -75,6 +76,17 @@ function AppContent() {
   } = useAuth();
 
   const productRequestId = useRef(0);
+
+  // On desktop the shell pins the rail and topbar, so the right-hand
+  // column is the scroll container. Reset it (and the window on mobile)
+  // whenever the route changes so navigation never lands mid-page.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
   async function loadProducts(options?: {
     silent?: boolean;
@@ -234,7 +246,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
+    <div className="min-h-screen bg-[#f6f7fb] lg:h-screen lg:overflow-hidden">
       {/* Navigation (drawer on mobile, fixed rail on desktop) */}
       <Sidebar
         cartCount={cart.length}
@@ -243,7 +255,10 @@ function AppContent() {
       />
 
       {/* Main Content */}
-      <div className="lg:pl-64">
+      <div
+        ref={contentRef}
+        className="rf-scroll-area flex min-h-screen flex-col lg:h-screen lg:overflow-y-auto lg:pl-64"
+      >
         <Topbar
           onMenuClick={() => setMobileNavOpen(true)}
           cartCount={cart.length}
