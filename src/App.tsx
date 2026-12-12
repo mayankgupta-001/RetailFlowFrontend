@@ -41,6 +41,7 @@ import EditProductModal from "./components/EditProductModal";
 import ConfirmDialog from "./components/ConfirmDialog";
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
+import DemoBanner from "./components/DemoBanner";
 
 import {
   ToastProvider,
@@ -294,6 +295,8 @@ function AppContent() {
         />
 
         <main className="rf-page">
+          <DemoBanner />
+
           <Routes>
             <Route
               path="/"
