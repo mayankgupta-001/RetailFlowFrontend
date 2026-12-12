@@ -2,8 +2,6 @@ import type {
   CreateProductRequest,
   CreateDiscountRequest,
   CreateReturnRequest,
-  DemoResetResult,
-  DemoStatus,
   Discount,
   InventoryLogResponse,
   LoginRequest,
@@ -446,30 +444,4 @@ export async function getReturnsForExport(
     cache: "no-store",
   });
   return handleResponse<SaleReturnResponse[]>(res);
-}
-
-// ---- Demo workspace ----
-
-// Public: also works before login so the login page can show the demo
-// account. No token is required.
-export async function getDemoStatus(): Promise<DemoStatus> {
-  const res = await apiFetch("/api/demo/status", { cache: "no-store" });
-  return handleResponse<DemoStatus>(res);
-}
-
-// Owner administrator only. Pausing rejects every mutating request from
-// non-owner accounts, including the demo ADMIN, on the server.
-export async function setDemoWrites(enabled: boolean): Promise<DemoStatus> {
-  const res = await apiFetch("/api/demo/writes", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ enabled }),
-  });
-  return handleResponse<DemoStatus>(res);
-}
-
-// Owner administrator only. Rebuilds the seeded workspace.
-export async function resetDemoData(): Promise<DemoResetResult> {
-  const res = await apiFetch("/api/demo/reset", { method: "POST" });
-  return handleResponse<DemoResetResult>(res);
 }
