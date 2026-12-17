@@ -109,10 +109,52 @@ export async function updateStoreSettings(
 
 // ---- Products ----
 
-export async function getProducts(): Promise<Product[]> {
+export interface GetProductsParams {
+  query?: string;
+  category?: string;
+  page?: number;
+  size?: number;
+}
+
+// Paginated catalogue used by the products page. `query` matches name,
+// barcode or category; `category` narrows to one category.
+export async function getProductsPage(
+  params: GetProductsParams = {}
+): Promise<PageResponse<Product>> {
+  const search = new URLSearchParams();
+
+  if (params.query) search.set("query", params.query);
+  if (params.category && params.category !== "All") {
+    search.set("category", params.category);
+  }
+
+  search.set("page", String(params.page ?? 0));
+  search.set("size", String(params.size ?? 20));
+
   // Stock counts move on every sale; never serve this from the HTTP cache.
-  const res = await apiFetch("/api/products", { cache: "no-store" });
-  return handleResponse<Product[]>(res);
+  const res = await apiFetch(`/api/products?${search.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<PageResponse<Product>>(res);
+}
+
+// The rest of the app (checkout, dashboard, inventory) needs the whole
+// catalogue in memory, so walk every page at the maximum page size.
+export async function getProducts(): Promise<Product[]> {
+  const allProducts: Product[] = [];
+
+  let page = 0;
+  let totalPages = 1;
+
+  while (page < totalPages) {
+    const data = await getProductsPage({ page, size: 100 });
+
+    allProducts.push(...data.content);
+    totalPages = data.totalPages;
+    page += 1;
+  }
+
+  return allProducts;
 }
 
 export async function createProduct(request: CreateProductRequest): Promise<Product> {
@@ -157,19 +199,65 @@ export async function adjustStock(request: StockAdjustmentRequest): Promise<void
   return handleResponse<void>(res);
 }
 
-export async function getInventoryLogs(productId: number): Promise<InventoryLogResponse[]> {
-  const res = await apiFetch(`/api/inventory/logs/product/${productId}`);
-  return handleResponse<InventoryLogResponse[]>(res);
+export interface GetInventoryLogsParams {
+  page?: number;
+  size?: number;
+}
+
+export async function getInventoryLogs(
+  productId: number,
+  params: GetInventoryLogsParams = {}
+): Promise<PageResponse<InventoryLogResponse>> {
+  const search = new URLSearchParams({
+    page: String(params.page ?? 0),
+    size: String(params.size ?? 20),
+  });
+
+  const res = await apiFetch(
+    `/api/inventory/logs/product/${productId}?${search.toString()}`
+  );
+  return handleResponse<PageResponse<InventoryLogResponse>>(res);
 }
 
 // ---- Discounts ----
 
+export interface GetDiscountsParams {
+  page?: number;
+  size?: number;
+}
+
+// Paginated list for the discounts management page.
+export async function getDiscountsPage(
+  params: GetDiscountsParams = {}
+): Promise<PageResponse<Discount>> {
+  const search = new URLSearchParams({
+    page: String(params.page ?? 0),
+    size: String(params.size ?? 20),
+  });
+
+  const res = await apiFetch(`/api/discounts?${search.toString()}`);
+  return handleResponse<PageResponse<Discount>>(res);
+}
+
 // Reads are open to any logged-in user (the checkout screen lists
 // applicable discounts); mutations are ADMIN-only and will 403 for
-// cashiers.
+// cashiers. Checkout and the dashboard need every discount to decide
+// which one is currently applicable, so walk every page.
 export async function listDiscounts(): Promise<Discount[]> {
-  const res = await apiFetch("/api/discounts");
-  return handleResponse<Discount[]>(res);
+  const allDiscounts: Discount[] = [];
+
+  let page = 0;
+  let totalPages = 1;
+
+  while (page < totalPages) {
+    const data = await getDiscountsPage({ page, size: 100 });
+
+    allDiscounts.push(...data.content);
+    totalPages = data.totalPages;
+    page += 1;
+  }
+
+  return allDiscounts;
 }
 
 export async function createDiscount(
