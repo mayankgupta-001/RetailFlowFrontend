@@ -29,6 +29,7 @@ import InventoryPage from "./pages/InventoryPage";
 import DiscountsPage from "./pages/DiscountsPage";
 import SalesReportPage from "./pages/SalesReportPage";
 import LoginPage from "./pages/LoginPage";
+import LandingPage from "./pages/LandingPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import GstReportPage from "./pages/GstReportPage";
@@ -257,6 +258,11 @@ function AppContent() {
     return (
       <Routes>
         <Route
+          path="/"
+          element={<LandingPage />}
+        />
+
+        <Route
           path="/login"
           element={<LoginPage />}
         />
@@ -265,7 +271,7 @@ function AppContent() {
           path="*"
           element={
             <Navigate
-              to="/login"
+              to="/"
               replace
             />
           }
