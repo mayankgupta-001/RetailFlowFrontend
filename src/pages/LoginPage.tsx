@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
+  ArrowLeft,
   LogIn,
   Store,
 } from "lucide-react";
 
 import {
+  Link,
   useNavigate,
 } from "react-router-dom";
 
@@ -66,6 +68,14 @@ export default function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-3xl"
       />
+
+      <Link
+        to="/"
+        className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white sm:left-6 sm:top-5"
+      >
+        <ArrowLeft size={16} />
+        Back to home
+      </Link>
 
       <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">

@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+@theme {
+  --font-body: "Instrument Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f3efe5;
+  --color-paper-warm: #e8e1d1;
+  --color-paper-light: #fffdf7;
+  --color-ink: #161713;
+  --color-rule: #d2cbb9;
+  --color-ochre: #e8b44a;
+}
+
 :root {
   font-family:
     Inter,
@@ -347,4 +360,43 @@ textarea:focus {
 
 .rf-scan-error {
   animation: rf-scan-error 500ms ease-out;
+}
+
+/* ---------- Landing page paper pieces ---------- */
+
+/* Perforated receipt edge: tiny semicircular bites along the bottom. */
+.rf-receipt {
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 100%,
+    transparent 5.5px,
+    #000 6px
+  );
+  mask-image: radial-gradient(circle at 50% 100%, transparent 5.5px, #000 6px);
+  -webkit-mask-size: 12px 100%;
+  mask-size: 12px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+.rf-barcode {
+  height: 38px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #161713 0,
+    #161713 2px,
+    transparent 2px,
+    transparent 5px,
+    #161713 5px,
+    #161713 6px,
+    transparent 6px,
+    transparent 9px,
+    #161713 9px,
+    #161713 12px,
+    transparent 12px,
+    transparent 14px,
+    #161713 14px,
+    #161713 15px,
+    transparent 15px,
+    transparent 18px
+  );
 }
