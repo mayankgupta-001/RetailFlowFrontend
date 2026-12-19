@@ -1,17 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Barcode, Package, Plus, X } from "lucide-react";
 
-import type { CreateProductRequest, Product } from "../types";
+import type { CreateProductRequest, PageResponse, Product } from "../types";
+import { getProductsPage } from "../api";
 import AddProductForm from "../components/AddProductForm";
 import BarcodeLabelModal from "../components/BarcodeLabelModal";
 import ProductList from "../components/ProductList";
 import ProductSearchBar from "../components/ProductSearchBar";
 import LowStockBanner from "../components/LowStockBanner";
 import PageHeader from "../components/PageHeader";
+import Pagination from "../components/Pagination";
 import { useAuth } from "../contexts/AuthContext";
 
+const PAGE_SIZE = 12;
+
 interface ProductsPageProps {
+  /** Full catalogue, used for category chips, low-stock and labels. */
   products: Product[];
+  /** Incremented when the shared catalogue reloads. */
+  refreshToken: number;
   loading: boolean;
   error: string | null;
   onAddProduct: (request: CreateProductRequest) => Promise<void>;
@@ -22,6 +29,7 @@ interface ProductsPageProps {
 
 export default function ProductsPage({
   products,
+  refreshToken,
   loading,
   error,
   onAddProduct,
@@ -35,6 +43,13 @@ export default function ProductsPage({
   const [showLabelSheet, setShowLabelSheet] = useState(false);
   const { isAdmin } = useAuth();
 
+  const [page, setPage] = useState(0);
+  const [pageData, setPageData] = useState<PageResponse<Product> | null>(null);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [pageError, setPageError] = useState<string | null>(null);
+
+  const trimmedQuery = searchQuery.trim();
+
   const categories = [
     "All",
     ...Array.from(
@@ -42,16 +57,72 @@ export default function ProductsPage({
     ).sort(),
   ];
 
-  const filteredProducts = products.filter((p) => {
-    const matchesSearch =
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.category ?? "").toLowerCase().includes(searchQuery.toLowerCase());
+  // Server-side pagination and filtering. Search takes precedence over the
+  // category chip, matching the previous client-side behaviour.
+  useEffect(() => {
+    let cancelled = false;
 
-    if (searchQuery) return matchesSearch;
+    const timer = setTimeout(async () => {
+      setPageLoading(true);
+      setPageError(null);
 
-    const productCategory = p.category?.trim() || "Uncategorized";
-    return selectedCategory === "All" || productCategory === selectedCategory;
-  });
+      try {
+        const data = await getProductsPage({
+          query: trimmedQuery || undefined,
+          category: trimmedQuery ? undefined : selectedCategory,
+          page,
+          size: PAGE_SIZE,
+        });
+
+        if (cancelled) return;
+
+        // Deleting the last product on a page can leave it empty. Step
+        // back one page instead of showing a misleading empty state.
+        if (
+          data.content.length === 0 &&
+          data.totalPages > 0 &&
+          page >= data.totalPages
+        ) {
+          setPage(data.totalPages - 1);
+          return;
+        }
+
+        setPageData(data);
+      } catch (err) {
+        if (!cancelled) {
+          setPageError(
+            err instanceof Error ? err.message : "Failed to load products"
+          );
+        }
+      } finally {
+        if (!cancelled) setPageLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [trimmedQuery, selectedCategory, page, refreshToken]);
+
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+    setPage(0);
+  }
+
+  function handleCategoryChange(category: string) {
+    setSelectedCategory(category);
+    setPage(0);
+  }
+
+  const visibleProducts = pageData?.content ?? [];
+  const totalElements = pageData?.totalElements ?? 0;
+  const totalPages = pageData?.totalPages ?? 0;
+  const displayError = error ?? pageError;
+  const isLoading = loading || pageLoading;
+
+  const firstVisible = page * PAGE_SIZE + 1;
+  const lastVisible = Math.min((page + 1) * PAGE_SIZE, totalElements);
 
   return (
     <div className="space-y-6">
@@ -128,13 +199,13 @@ export default function ProductsPage({
         </section>
       )}
 
-      {error && (
+      {displayError && (
         <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
-          {error}
+          {displayError}
         </div>
       )}
 
-      {loading ? (
+      {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((item) => (
             <div key={item} className="rf-card animate-pulse space-y-4 p-5">
@@ -146,12 +217,15 @@ export default function ProductsPage({
           ))}
         </div>
       ) : (
-        !error && (
+        !displayError && (
           <>
             <LowStockBanner products={products} />
 
             <div className="rf-card space-y-3 p-4">
-              <ProductSearchBar value={searchQuery} onChange={setSearchQuery} />
+              <ProductSearchBar
+                value={searchQuery}
+                onChange={handleSearchChange}
+              />
 
               {categories.length > 1 && (
                 <div className="flex flex-wrap gap-2">
@@ -159,9 +233,11 @@ export default function ProductsPage({
                     <button
                       key={cat}
                       type="button"
-                      onClick={() => setSelectedCategory(cat)}
+                      onClick={() => handleCategoryChange(cat)}
                       className={`rf-chip ${
-                        selectedCategory === cat ? "rf-chip-active" : ""
+                        selectedCategory === cat && !trimmedQuery
+                          ? "rf-chip-active"
+                          : ""
                       }`}
                     >
                       {cat}
@@ -171,15 +247,26 @@ export default function ProductsPage({
               )}
 
               <p className="font-label text-[10px] uppercase tracking-[0.1em] text-ink/45">
-                Showing {filteredProducts.length} of {products.length}
+                {totalElements === 0
+                  ? "No products match your filters."
+                  : `Showing ${firstVisible}–${lastVisible} of ${totalElements}`}
               </p>
             </div>
 
             <ProductList
-              products={filteredProducts}
+              products={visibleProducts}
               onDelete={onDeleteProduct}
               onAddToCart={onAddToCart}
               onEdit={onEditProduct}
+            />
+
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              totalElements={totalElements}
+              itemLabel="product"
+              loading={pageLoading}
+              onPageChange={setPage}
             />
           </>
         )

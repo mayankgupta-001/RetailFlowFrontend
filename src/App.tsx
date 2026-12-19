@@ -57,6 +57,9 @@ const SIDEBAR_COLLAPSED_KEY = "retailflow_sidebar_collapsed";
 
 function AppContent() {
   const [products, setProducts] = useState<Product[]>([]);
+  // Bumped whenever the shared catalogue reloads so the paginated
+  // products page refetches its current page after add/edit/delete.
+  const [productsVersion, setProductsVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -132,6 +135,7 @@ function AppContent() {
       if (requestId !== productRequestId.current) return;
 
       setProducts(data);
+      setProductsVersion((version) => version + 1);
       setError(null);
     } catch (err) {
       if (
@@ -348,6 +352,7 @@ function AppContent() {
                 <ProtectedRoute>
                   <ProductsPage
                     products={products}
+                    refreshToken={productsVersion}
                     loading={loading}
                     error={error}
                     onAddProduct={handleAddProduct}

@@ -11,7 +11,7 @@ import type {
 import {
   createDiscount,
   deleteDiscount,
-  listDiscounts,
+  getDiscountsPage,
   setDiscountStatus,
   updateDiscount,
 } from "../api";
@@ -19,8 +19,11 @@ import {
 import ConfirmDialog from "../components/ConfirmDialog";
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
+import Pagination from "../components/Pagination";
 
 import { useToast } from "../contexts/ToastContext";
+
+const PAGE_SIZE = 20;
 
 type EditingState = {
   id: number | null; // null = creating
@@ -104,6 +107,11 @@ export default function DiscountsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [form, setForm] = useState<EditingState | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -111,25 +119,53 @@ export default function DiscountsPage() {
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const { showToast } = useToast();
 
-  async function loadDiscounts() {
-    setLoading(true);
-    setError(null);
-
-    try {
-      setDiscounts(await listDiscounts());
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load discounts"
-      );
-    } finally {
-      setLoading(false);
-    }
+  function reloadDiscounts() {
+    setReloadKey((key) => key + 1);
   }
 
   useEffect(() => {
-    loadDiscounts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let cancelled = false;
+
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setError(null);
+
+      getDiscountsPage({ page, size: PAGE_SIZE })
+        .then((data) => {
+          if (cancelled) return;
+
+          // Deleting the last row of a page can leave it empty. Step back
+          // one page instead of showing a misleading "no discounts" state.
+          if (
+            data.content.length === 0 &&
+            data.totalPages > 0 &&
+            page >= data.totalPages
+          ) {
+            setPage(data.totalPages - 1);
+            return;
+          }
+
+          setDiscounts(data.content);
+          setTotalPages(data.totalPages);
+          setTotalElements(data.totalElements);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(
+              err instanceof Error ? err.message : "Failed to load discounts"
+            );
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [page, reloadKey]);
 
   async function handleSave() {
     if (!form) return;
@@ -177,7 +213,7 @@ export default function DiscountsPage() {
       }
 
       setForm(null);
-      await loadDiscounts();
+      reloadDiscounts();
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : "Failed to save discount"
@@ -194,7 +230,7 @@ export default function DiscountsPage() {
         discount.active ? "Discount disabled" : "Discount enabled",
         "success"
       );
-      await loadDiscounts();
+      reloadDiscounts();
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to update discount",
@@ -209,7 +245,7 @@ export default function DiscountsPage() {
     try {
       await deleteDiscount(deleteTargetId);
       showToast("Discount deleted", "success");
-      await loadDiscounts();
+      reloadDiscounts();
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to delete discount",
@@ -289,8 +325,9 @@ export default function DiscountsPage() {
       )}
 
       {!loading && !error && discounts.length > 0 && (
-        <div className="rf-card divide-y divide-ink/[0.07] overflow-hidden">
-          {discounts.map((discount) => {
+        <>
+          <div className="rf-card divide-y divide-ink/[0.07] overflow-hidden">
+            {discounts.map((discount) => {
             const state = discountState(discount);
 
             return (
@@ -361,7 +398,17 @@ export default function DiscountsPage() {
               </div>
             );
           })}
-        </div>
+          </div>
+
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            itemLabel="discount"
+            loading={loading}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       {/* Create / edit form */}

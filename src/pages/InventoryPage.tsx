@@ -29,6 +29,9 @@ import {
 
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
+import Pagination from "../components/Pagination";
+
+const LOG_PAGE_SIZE = 20;
 
 interface InventoryPageProps {
   products: Product[];
@@ -50,6 +53,24 @@ export default function InventoryPage({
     useState<InventoryLogResponse[]>(
       []
     );
+
+  const [logPage, setLogPage] =
+    useState(0);
+
+  const [
+    logTotalPages,
+    setLogTotalPages,
+  ] = useState(0);
+
+  const [
+    logTotalElements,
+    setLogTotalElements,
+  ] = useState(0);
+
+  const [
+    logsReloadKey,
+    setLogsReloadKey,
+  ] = useState(0);
 
   const [
     loadingLogs,
@@ -85,8 +106,53 @@ export default function InventoryPage({
       return;
     }
 
-    loadLogs(selectedProductId);
-  }, [selectedProductId]);
+    let cancelled = false;
+
+    const timer = setTimeout(() => {
+      setLoadingLogs(true);
+
+      getInventoryLogs(selectedProductId, {
+        page: logPage,
+        size: LOG_PAGE_SIZE,
+      })
+        .then((data) => {
+          if (cancelled) return;
+
+          // An adjustment can leave a page empty; step back instead.
+          if (
+            data.content.length === 0 &&
+            data.totalPages > 0 &&
+            logPage >= data.totalPages
+          ) {
+            setLogPage(data.totalPages - 1);
+            return;
+          }
+
+          setLogs(data.content);
+          setLogTotalPages(data.totalPages);
+          setLogTotalElements(data.totalElements);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            showToast(
+              err instanceof Error
+                ? err.message
+                : "Failed to load inventory logs",
+              "error"
+            );
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingLogs(false);
+        });
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProductId, logPage, logsReloadKey]);
 
   useEffect(() => {
     if (
@@ -98,30 +164,6 @@ export default function InventoryPage({
       );
     }
   }, [products]);
-
-  async function loadLogs(
-    productId: number
-  ) {
-    setLoadingLogs(true);
-
-    try {
-      const data =
-        await getInventoryLogs(
-          productId
-        );
-
-      setLogs(data);
-    } catch (err) {
-      showToast(
-        err instanceof Error
-          ? err.message
-          : "Failed to load inventory logs",
-        "error"
-      );
-    } finally {
-      setLoadingLogs(false);
-    }
-  }
 
   async function handleSubmit(
     e: React.FormEvent
@@ -155,9 +197,9 @@ export default function InventoryPage({
       setQuantity(0);
       setReason("");
 
-      await loadLogs(
-        selectedProductId
-      );
+      // Show the newest entry first after an adjustment.
+      setLogPage(0);
+      setLogsReloadKey((key) => key + 1);
 
       onStockChanged();
     } catch (err) {
@@ -232,13 +274,14 @@ export default function InventoryPage({
           value={
             selectedProductId ?? ""
           }
-          onChange={(e) =>
+          onChange={(e) => {
             setSelectedProductId(
               parseInt(
                 e.target.value
               )
-            )
-          }
+            );
+            setLogPage(0);
+          }}
           className="rf-input"
         >
           {products.map(
@@ -521,6 +564,18 @@ export default function InventoryPage({
                   )
                 )}
               </div>
+            )}
+
+            {logTotalElements > 0 && (
+              <Pagination
+                page={logPage}
+                totalPages={logTotalPages}
+                totalElements={logTotalElements}
+                itemLabel="change"
+                loading={loadingLogs}
+                onPageChange={setLogPage}
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-4"
+              />
             )}
           </div>
         </div>
