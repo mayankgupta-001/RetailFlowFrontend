@@ -46,13 +46,13 @@ export default function QuantityStepper({
   }
 
   return (
-    <div className="flex items-center rounded-xl border border-slate-200 bg-white">
+    <div className="flex items-center rounded-xl border border-ink/10 bg-paper-light">
       <button
         type="button"
         onClick={() => step(value - 1)}
         disabled={disabled}
         aria-label={`Decrease ${label} quantity`}
-        className="p-2.5 text-slate-500 transition hover:bg-slate-50 disabled:opacity-40"
+        className="p-2.5 text-ink/55 transition hover:bg-paper disabled:opacity-40"
       >
         <Minus size={15} />
       </button>
@@ -79,7 +79,7 @@ export default function QuantityStepper({
         inputMode="numeric"
         aria-label={`${label} quantity`}
         disabled={disabled}
-        className="w-12 border-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums text-slate-700 focus:border-0 focus:shadow-none"
+        className="w-12 border-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums text-ink/80 focus:border-0 focus:shadow-none"
       />
 
       <button
@@ -87,7 +87,7 @@ export default function QuantityStepper({
         onClick={() => step(value + 1)}
         disabled={disabled}
         aria-label={`Increase ${label} quantity`}
-        className="p-2.5 text-slate-500 transition hover:bg-slate-50 disabled:opacity-40"
+        className="p-2.5 text-ink/55 transition hover:bg-paper disabled:opacity-40"
       >
         <Plus size={15} />
       </button>

@@ -78,20 +78,20 @@ const paymentMeta: Record<
   CASH: {
     label: "Cash",
     icon: Banknote,
-    bar: "bg-emerald-500",
-    tint: "bg-emerald-50 text-emerald-600",
+    bar: "bg-emerald-700",
+    tint: "bg-emerald-700/10 text-emerald-800",
   },
   UPI: {
     label: "UPI",
     icon: Smartphone,
-    bar: "bg-indigo-500",
-    tint: "bg-indigo-50 text-indigo-600",
+    bar: "bg-indigo-700",
+    tint: "bg-indigo-700/10 text-indigo-800",
   },
   CARD: {
     label: "Card",
     icon: CreditCard,
-    bar: "bg-amber-500",
-    tint: "bg-amber-50 text-amber-600",
+    bar: "bg-ochre",
+    tint: "bg-amber-400/20 text-amber-900",
   },
 };
 
@@ -225,7 +225,7 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
       // Margin is only meaningful when the line knows its cost and its
       // post-discount taxable value. Older lines have neither, and are
       // reported as uncovered instead of being guessed at.
-      if (item.costPrice !== null && item.taxableAmount !== null) {
+      if (item.costPrice != null && item.taxableAmount != null) {
         entry.costedUnits += quantity;
         entry.profitRevenue += netItemTaxable(item);
         entry.cost += item.costPrice * quantity;
@@ -394,8 +394,8 @@ export default function AnalyticsPage() {
     let covered = 0;
 
     for (const sale of rangeSales) {
-      if (sale.taxableAmount === null) continue;
-      if (sale.items.some((item) => item.costPrice === null)) continue;
+      if (sale.taxableAmount == null) continue;
+      if (sale.items.some((item) => item.costPrice == null)) continue;
 
       netSales += netSaleTaxable(sale);
       cost += sale.items.reduce(
@@ -677,7 +677,7 @@ export default function AnalyticsPage() {
         subtitle="What sold, what it earned, month by month, and a CSV for any window."
         actions={
           <>
-            <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5">
+            <div className="flex items-center gap-0.5 rounded-full border border-ink/10 bg-paper-light p-0.5">
               {MONTH_RANGES.map((range) => (
                 <button
                   key={range}
@@ -685,8 +685,8 @@ export default function AnalyticsPage() {
                   onClick={() => handleRangeChange(range)}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     range === monthRange
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                      ? "bg-ink text-white"
+                      : "text-ink/55 hover:bg-ink/[0.05] hover:text-ink/80"
                   }`}
                 >
                   {range}M
@@ -708,7 +708,7 @@ export default function AnalyticsPage() {
       />
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           <p>{error}</p>
 
           <button
@@ -726,16 +726,16 @@ export default function AnalyticsPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
               <div key={item} className="rf-stat animate-pulse space-y-3">
-                <div className="h-3 w-24 rounded bg-slate-200" />
-                <div className="h-7 w-32 rounded bg-slate-100" />
-                <div className="h-3 w-20 rounded bg-slate-100" />
+                <div className="h-3 w-24 rounded bg-ink/10" />
+                <div className="h-7 w-32 rounded bg-ink/[0.05]" />
+                <div className="h-3 w-20 rounded bg-ink/[0.05]" />
               </div>
             ))}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rf-card h-80 animate-pulse bg-slate-50 lg:col-span-2" />
-            <div className="rf-card h-80 animate-pulse bg-slate-50" />
+            <div className="rf-card h-80 animate-pulse bg-paper lg:col-span-2" />
+            <div className="rf-card h-80 animate-pulse bg-paper" />
           </div>
         </>
       ) : (
@@ -747,13 +747,13 @@ export default function AnalyticsPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Revenue in range</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800">
                     <IndianRupee size={16} />
                   </div>
                 </div>
 
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <p className="text-2xl font-bold tracking-tight tabular-nums text-slate-900">
+                  <p className="text-2xl font-bold tracking-tight tabular-nums text-ink">
                     {formatCurrency(rangeRevenue)}
                   </p>
 
@@ -762,8 +762,8 @@ export default function AnalyticsPage() {
                       title={`vs ${formatCurrency(previousRevenue)} in the previous ${monthRange} months`}
                       className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         revenueDelta >= 0
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-red-50 text-red-700"
+                          ? "bg-emerald-700/10 text-emerald-800"
+                          : "bg-red-600/10 text-red-700"
                       }`}
                     >
                       {revenueDelta >= 0 ? (
@@ -788,7 +788,7 @@ export default function AnalyticsPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Units sold</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink/[0.05] text-ink/70">
                     <Package size={16} />
                   </div>
                 </div>
@@ -810,7 +810,7 @@ export default function AnalyticsPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Products sold</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700/10 text-emerald-800">
                     <Boxes size={16} />
                   </div>
                 </div>
@@ -826,7 +826,7 @@ export default function AnalyticsPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Best month</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/20 text-amber-900">
                     <TrendingUp size={16} />
                   </div>
                 </div>
@@ -875,7 +875,7 @@ export default function AnalyticsPage() {
                 <div>
                   <p className="rf-stat-label">Net sales (ex-GST)</p>
 
-                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                     {formatCurrency(margin.netSales)}
                   </p>
 
@@ -887,7 +887,7 @@ export default function AnalyticsPage() {
                 <div>
                   <p className="rf-stat-label">Cost of goods sold</p>
 
-                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                     {formatCurrency(margin.cost)}
                   </p>
 
@@ -903,7 +903,7 @@ export default function AnalyticsPage() {
                     className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
                       margin.damagedCost > 0
                         ? "text-red-600"
-                        : "text-slate-900"
+                        : "text-ink"
                     }`}
                   >
                     {formatCurrency(margin.damagedCost)}
@@ -936,12 +936,12 @@ export default function AnalyticsPage() {
               </div>
 
               <div className="px-5 pb-5">
-                <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                   <div
                     className={`h-full rounded-full ${
                       margin.profit >= 0
-                        ? "bg-emerald-500"
-                        : "bg-red-500"
+                        ? "bg-emerald-700"
+                        : "bg-red-600"
                     }`}
                     style={{
                       width: `${Math.max(
@@ -1001,7 +1001,7 @@ export default function AnalyticsPage() {
                     <div>
                       <p className="rf-stat-label">Refunded</p>
 
-                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                         {formatCurrency(returnsReport.summary.refundTotal)}
                       </p>
 
@@ -1016,7 +1016,7 @@ export default function AnalyticsPage() {
                     <div>
                       <p className="rf-stat-label">Returned units</p>
 
-                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                         {returnsReport.summary.refundedUnits.toLocaleString(
                           "en-IN"
                         )}
@@ -1034,7 +1034,7 @@ export default function AnalyticsPage() {
                     <div>
                       <p className="rf-stat-label">Damaged units</p>
 
-                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-slate-900">
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                         {returnsReport.summary.damagedUnits.toLocaleString(
                           "en-IN"
                         )}
@@ -1052,7 +1052,7 @@ export default function AnalyticsPage() {
                         className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
                           returnsReport.summary.damagedCost > 0
                             ? "text-red-600"
-                            : "text-slate-900"
+                            : "text-ink"
                         }`}
                       >
                         {formatCurrency(returnsReport.summary.damagedCost)}
@@ -1071,10 +1071,10 @@ export default function AnalyticsPage() {
                   </div>
 
                   {returnsReport.byProduct.length > 0 && (
-                    <div className="overflow-x-auto border-t border-slate-100">
+                    <div className="overflow-x-auto border-t border-ink/[0.07]">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                          <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                             <th className="px-5 py-2.5">Product</th>
                             <th className="px-3 py-2.5 text-right">
                               Returned
@@ -1094,25 +1094,25 @@ export default function AnalyticsPage() {
                           {returnsReport.byProduct.slice(0, 10).map((entry) => (
                             <tr
                               key={`${entry.productId ?? "unknown"}-${entry.productName}`}
-                              className="border-b border-slate-50 last:border-0"
+                              className="border-b border-ink/[0.06] last:border-0"
                             >
-                              <td className="max-w-56 truncate px-5 py-2.5 font-medium text-slate-700">
+                              <td className="max-w-56 truncate px-5 py-2.5 font-medium text-ink/80">
                                 {entry.productName}
                               </td>
 
-                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                              <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                                 {entry.returnedUnits}
                               </td>
 
-                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                              <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                                 {entry.soldUnits}
                               </td>
 
-                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                              <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                                 {formatReturnRate(entry.returnRatePct)}
                               </td>
 
-                              <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                              <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                                 {entry.damagedUnits > 0
                                   ? entry.damagedUnits
                                   : "—"}
@@ -1122,7 +1122,7 @@ export default function AnalyticsPage() {
                                 className={`px-5 py-2.5 text-right tabular-nums ${
                                   entry.damagedCost > 0
                                     ? "text-red-600"
-                                    : "text-slate-400"
+                                    : "text-ink/45"
                                 }`}
                               >
                                 {entry.damagedCost > 0
@@ -1159,13 +1159,13 @@ export default function AnalyticsPage() {
                 <div className="p-5">
                   {rangeRevenue === 0 ? (
                     <div className="py-10 text-center">
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-ink/55">
                         No revenue recorded in this range.
                       </p>
                     </div>
                   ) : (
                     <div className="flex gap-3">
-                      <div className="flex h-52 w-12 shrink-0 flex-col justify-between pb-6 text-right text-[10px] tabular-nums text-slate-400">
+                      <div className="flex h-52 w-12 shrink-0 flex-col justify-between pb-6 text-right text-[10px] tabular-nums text-ink/45">
                         {[1, 0.75, 0.5, 0.25, 0].map((factor) => (
                           <span key={factor}>
                             {formatCompactCurrency(axisMax * factor)}
@@ -1178,7 +1178,7 @@ export default function AnalyticsPage() {
                           {[0, 1, 2, 3, 4].map((line) => (
                             <div
                               key={line}
-                              className="border-t border-dashed border-slate-100"
+                              className="border-t border-dashed border-ink/[0.07]"
                             />
                           ))}
                         </div>
@@ -1192,7 +1192,7 @@ export default function AnalyticsPage() {
                               <div className="relative flex flex-1 items-end">
                                 {month.revenue > 0 && (
                                   <div
-                                    className="w-full rounded-t-md bg-gradient-to-t from-indigo-600 to-indigo-400 transition-all group-hover:from-indigo-700 group-hover:to-indigo-500"
+                                    className="w-full rounded-t-md bg-indigo-700 transition-all group-hover:bg-indigo-800"
                                     style={{
                                       height: `${Math.max(
                                         (month.revenue / axisMax) * 100,
@@ -1202,25 +1202,25 @@ export default function AnalyticsPage() {
                                   />
                                 )}
 
-                                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] leading-tight text-white shadow-lg group-hover:block">
+                                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[11px] leading-tight text-white shadow-lg group-hover:block">
                                   <p className="font-semibold">
                                     {month.label}
                                   </p>
 
-                                  <p className="text-slate-300">
+                                  <p className="text-paper/60">
                                     {formatCurrency(month.revenue)} ·{" "}
                                     {month.invoices} invoice
                                     {month.invoices === 1 ? "" : "s"}
                                   </p>
 
-                                  <p className="text-slate-300">
+                                  <p className="text-paper/60">
                                     {month.units} unit
                                     {month.units === 1 ? "" : "s"}
                                   </p>
                                 </div>
                               </div>
 
-                              <span className="mt-2 h-4 text-center text-[10px] font-medium text-slate-400">
+                              <span className="mt-2 h-4 text-center text-[10px] font-medium text-ink/45">
                                 {month.label}
                               </span>
                             </div>
@@ -1243,7 +1243,7 @@ export default function AnalyticsPage() {
 
                 <div className="space-y-4 p-5">
                   {rangeRevenue === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">
+                    <p className="py-6 text-center text-sm text-ink/55">
                       No payments recorded yet.
                     </p>
                   ) : (
@@ -1254,7 +1254,7 @@ export default function AnalyticsPage() {
                       return (
                         <div key={entry.method}>
                           <div className="flex items-center justify-between gap-3 text-sm">
-                            <span className="flex items-center gap-2 text-slate-600">
+                            <span className="flex items-center gap-2 text-ink/70">
                               <span
                                 className={`flex h-7 w-7 items-center justify-center rounded-lg ${meta.tint}`}
                               >
@@ -1263,15 +1263,15 @@ export default function AnalyticsPage() {
                               {meta.label}
                             </span>
 
-                            <span className="tabular-nums text-slate-500">
-                              <span className="font-semibold text-slate-800">
+                            <span className="tabular-nums text-ink/55">
+                              <span className="font-semibold text-ink/90">
                                 {formatCurrency(entry.total)}
                               </span>{" "}
                               · {entry.share.toFixed(0)}%
                             </span>
                           </div>
 
-                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                             <div
                               className={`h-full rounded-full ${meta.bar}`}
                               style={{ width: `${entry.share}%` }}
@@ -1310,7 +1310,7 @@ export default function AnalyticsPage() {
                     message="Cashier totals appear once sales are recorded."
                   />
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-ink/[0.07]">
                     {cashiers.map((entry) => {
                       const isOpen = openCashier === entry.name;
                       const isSelf = entry.name === currentUser?.username;
@@ -1328,13 +1328,13 @@ export default function AnalyticsPage() {
                               setOpenCashier(isOpen ? null : entry.name)
                             }
                             aria-expanded={isOpen}
-                            className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50/60"
+                            className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-paper/60"
                           >
                             <div
                               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                                 isUnattributed
-                                  ? "bg-slate-100 text-slate-500"
-                                  : "bg-indigo-100 text-indigo-700"
+                                  ? "bg-ink/[0.05] text-ink/55"
+                                  : "bg-indigo-700/10 text-indigo-700"
                               }`}
                             >
                               {isUnattributed
@@ -1343,7 +1343,7 @@ export default function AnalyticsPage() {
                             </div>
 
                             <div className="min-w-0 flex-1">
-                              <p className="flex items-center gap-2 truncate text-sm font-semibold text-slate-800">
+                              <p className="flex items-center gap-2 truncate text-sm font-semibold text-ink/90">
                                 {entry.name}
 
                                 {isSelf && (
@@ -1351,7 +1351,7 @@ export default function AnalyticsPage() {
                                 )}
                               </p>
 
-                              <p className="mt-0.5 text-xs text-slate-400">
+                              <p className="mt-0.5 text-xs text-ink/45">
                                 {entry.invoices} invoice
                                 {entry.invoices === 1 ? "" : "s"} ·{" "}
                                 {entry.units} unit
@@ -1361,9 +1361,9 @@ export default function AnalyticsPage() {
                             </div>
 
                             <div className="hidden w-28 sm:block">
-                              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                              <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                                 <div
-                                  className="h-full rounded-full bg-indigo-500"
+                                  className="h-full rounded-full bg-indigo-700"
                                   style={{
                                     width: `${
                                       peakCashierRevenue > 0
@@ -1379,26 +1379,26 @@ export default function AnalyticsPage() {
                               </div>
                             </div>
 
-                            <span className="w-24 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-900">
+                            <span className="w-24 shrink-0 text-right text-sm font-semibold tabular-nums text-ink">
                               {formatCurrency(entry.revenue)}
                             </span>
 
                             <ChevronDown
                               size={16}
-                              className={`shrink-0 text-slate-400 transition ${
+                              className={`shrink-0 text-ink/45 transition ${
                                 isOpen ? "rotate-180" : ""
                               }`}
                             />
                           </button>
 
                           {isOpen && (
-                            <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-4">
+                            <div className="border-t border-ink/[0.07] bg-paper/60 px-5 py-4">
                               <div className="mb-3 flex items-center justify-between gap-3">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/45">
                                   Most sold products
                                 </p>
 
-                                <p className="text-[11px] text-slate-400">
+                                <p className="text-[11px] text-ink/45">
                                   {entry.products.length} product
                                   {entry.products.length === 1 ? "" : "s"}
                                 </p>
@@ -1408,17 +1408,17 @@ export default function AnalyticsPage() {
                                 {entry.products.slice(0, 8).map((product) => (
                                   <div key={product.id}>
                                     <div className="flex items-baseline justify-between gap-3 text-sm">
-                                      <span className="truncate font-medium text-slate-700">
+                                      <span className="truncate font-medium text-ink/80">
                                         {product.name}
                                       </span>
 
-                                      <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                                      <span className="shrink-0 text-xs tabular-nums text-ink/55">
                                         {product.units} sold ·{" "}
                                         {formatCurrency(product.revenue)}
                                       </span>
                                     </div>
 
-                                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white">
+                                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper-light">
                                       <div
                                         className="h-full rounded-full bg-indigo-400"
                                         style={{
@@ -1435,7 +1435,7 @@ export default function AnalyticsPage() {
                               </div>
 
                               {entry.products.length > 8 && (
-                                <p className="mt-3 text-xs text-slate-400">
+                                <p className="mt-3 text-xs text-ink/45">
                                   +{entry.products.length - 8} more product
                                   {entry.products.length - 8 === 1
                                     ? ""
@@ -1444,7 +1444,7 @@ export default function AnalyticsPage() {
                               )}
 
                               {isUnattributed && (
-                                <p className="mt-3 text-xs text-slate-400">
+                                <p className="mt-3 text-xs text-ink/45">
                                   Sales with no recorded cashier, kept so
                                   the totals still add up.
                                 </p>
@@ -1471,7 +1471,7 @@ export default function AnalyticsPage() {
 
                 <div className="p-5">
                   {products.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">
+                    <p className="py-6 text-center text-sm text-ink/55">
                       Nothing sold in this range.
                     </p>
                   ) : (
@@ -1495,19 +1495,19 @@ export default function AnalyticsPage() {
                                 <span
                                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
                                     index === 0
-                                      ? "bg-indigo-600 text-white"
-                                      : "bg-slate-100 text-slate-500"
+                                      ? "bg-indigo-700 text-white"
+                                      : "bg-ink/[0.05] text-ink/55"
                                   }`}
                                 >
                                   {index + 1}
                                 </span>
 
-                                <span className="truncate font-medium text-slate-700">
+                                <span className="truncate font-medium text-ink/80">
                                   {product.name}
                                 </span>
                               </span>
 
-                              <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                              <span className="shrink-0 text-xs tabular-nums text-ink/55">
                                 {product.units} sold
                                 {marginPct !== null && (
                                   <span
@@ -1528,9 +1528,9 @@ export default function AnalyticsPage() {
                               </span>
                             </div>
 
-                            <div className="mt-1.5 ml-7 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                            <div className="mt-1.5 ml-7 h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                               <div
-                                className="h-full rounded-full bg-indigo-500"
+                                className="h-full rounded-full bg-indigo-700"
                                 style={{
                                   width: `${Math.round(
                                     (product.units / products[0].units) * 100
@@ -1562,7 +1562,7 @@ export default function AnalyticsPage() {
                   <button
                     type="button"
                     onClick={() => setShowAllProducts((value) => !value)}
-                    className="text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                    className="text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                   >
                     {showAllProducts
                       ? "Show top 8"
@@ -1583,20 +1583,20 @@ export default function AnalyticsPage() {
                     <table className="w-full border-collapse text-sm">
                       <thead>
                         <tr>
-                          <th className="sticky left-0 top-0 z-20 w-56 border-b border-slate-200 bg-white px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                          <th className="sticky left-0 top-0 z-20 w-56 border-b border-ink/10 bg-paper-light px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                             Product
                           </th>
 
                           {monthBuckets.map((month) => (
                             <th
                               key={month.key}
-                              className="sticky top-0 z-10 border-b border-slate-200 bg-white px-1.5 py-2.5 text-center text-[10px] font-semibold text-slate-400"
+                              className="sticky top-0 z-10 border-b border-ink/10 bg-paper-light px-1.5 py-2.5 text-center text-[10px] font-semibold text-ink/45"
                             >
                               {month.label}
                             </th>
                           ))}
 
-                          <th className="sticky top-0 z-10 border-b border-slate-200 bg-white px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                          <th className="sticky top-0 z-10 border-b border-ink/10 bg-paper-light px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                             Total
                           </th>
                         </tr>
@@ -1605,7 +1605,7 @@ export default function AnalyticsPage() {
                       <tbody>
                         {heatmapProducts.map((product) => (
                           <tr key={product.id} className="group">
-                            <td className="sticky left-0 z-10 max-w-56 border-b border-slate-100 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition group-hover:bg-slate-50">
+                            <td className="sticky left-0 z-10 max-w-56 border-b border-ink/[0.07] bg-paper-light px-4 py-2 text-sm font-medium text-ink/80 transition group-hover:bg-paper">
                               <span className="block truncate">
                                 {product.name}
                               </span>
@@ -1620,7 +1620,7 @@ export default function AnalyticsPage() {
                               return (
                                 <td
                                   key={month.key}
-                                  className="border-b border-slate-100 px-1 py-1.5"
+                                  className="border-b border-ink/[0.07] px-1 py-1.5"
                                 >
                                   <div
                                     title={
@@ -1633,7 +1633,7 @@ export default function AnalyticsPage() {
                                     style={
                                       units > 0
                                         ? {
-                                            backgroundColor: `rgba(79, 70, 229, ${alpha.toFixed(
+                                            backgroundColor: `rgba(67, 56, 202, ${alpha.toFixed(
                                               2
                                             )})`,
                                             color:
@@ -1645,8 +1645,8 @@ export default function AnalyticsPage() {
                                     }
                                     className={`flex h-9 min-w-11 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition ${
                                       units > 0
-                                        ? "hover:ring-2 hover:ring-indigo-200"
-                                        : "text-slate-300 group-hover:bg-slate-50"
+                                        ? "hover:ring-2 hover:ring-indigo-700/25"
+                                        : "text-ink/30 group-hover:bg-paper"
                                     }`}
                                   >
                                     {units > 0 ? units : "·"}
@@ -1655,7 +1655,7 @@ export default function AnalyticsPage() {
                               );
                             })}
 
-                            <td className="border-b border-slate-100 px-3 py-2 text-right text-sm font-semibold tabular-nums text-slate-800">
+                            <td className="border-b border-ink/[0.07] px-3 py-2 text-right text-sm font-semibold tabular-nums text-ink/90">
                               {product.units}
                             </td>
                           </tr>
@@ -1664,7 +1664,7 @@ export default function AnalyticsPage() {
                     </table>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-400">
+                  <div className="flex items-center justify-end gap-2 border-t border-ink/[0.07] px-4 py-2.5 text-[11px] text-ink/45">
                     <span>Fewer</span>
 
                     {[0.12, 0.3, 0.55, 0.9].map((alpha) => (
@@ -1672,7 +1672,7 @@ export default function AnalyticsPage() {
                         key={alpha}
                         className="h-3 w-3 rounded-sm"
                         style={{
-                          backgroundColor: `rgba(79, 70, 229, ${alpha})`,
+                          backgroundColor: `rgba(67, 56, 202, ${alpha})`,
                         }}
                       />
                     ))}
@@ -1694,7 +1694,7 @@ export default function AnalyticsPage() {
                   </p>
                 </div>
 
-                <Download size={18} className="text-slate-400" />
+                <Download size={18} className="text-ink/45" />
               </div>
 
               <div className="p-5">
@@ -1719,15 +1719,15 @@ export default function AnalyticsPage() {
                     </button>
                   </div>
 
-                  <div className="hidden h-full border-l border-slate-100 lg:block" />
+                  <div className="hidden h-full border-l border-ink/[0.07] lg:block" />
 
                   <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                     <div>
                       <label
                         htmlFor="export-from"
-                        className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500"
+                        className="flex items-center gap-1.5 text-[11px] font-medium text-ink/55"
                       >
-                        <CalendarDays size={12} className="text-slate-400" />
+                        <CalendarDays size={12} className="text-ink/45" />
                         From
                       </label>
 
@@ -1744,7 +1744,7 @@ export default function AnalyticsPage() {
                     <div>
                       <label
                         htmlFor="export-to"
-                        className="text-[11px] font-medium text-slate-500"
+                        className="text-[11px] font-medium text-ink/55"
                       >
                         To
                       </label>

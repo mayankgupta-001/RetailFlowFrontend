@@ -2,6 +2,8 @@
 
 @theme {
   --font-body: "Instrument Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -15,6 +17,7 @@
 
 :root {
   font-family:
+    "Instrument Sans",
     Inter,
     ui-sans-serif,
     system-ui,
@@ -23,8 +26,9 @@
     "Segoe UI",
     sans-serif;
 
-  color: #0f172a;
-  background: #f6f7fb;
+  color: #161713;
+  background: #f3efe5;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -34,6 +38,7 @@
 }
 
 html {
+  background: #f3efe5;
   scroll-behavior: smooth;
 }
 
@@ -41,8 +46,10 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f6f7fb;
+  background: #f3efe5;
+  color: #161713;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -69,37 +76,37 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.12);
+  border-color: #4338ca;
+  box-shadow: 0 0 0 3px rgb(67 56 202 / 0.12);
 }
 
 /* Keyboard users get a visible ring; mouse users do not. */
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #4338ca;
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #c7d2fe;
-  color: #1e1b4b;
+  background: #4338ca;
+  color: #fffdf7;
 }
 
 @layer components {
   /* ---------- Layout ---------- */
 
   .rf-card {
-    @apply rounded-2xl border border-slate-200 bg-white;
+    @apply rounded-xl border border-ink/10 bg-paper-light;
     box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.04),
-      0 1px 3px rgb(15 23 42 / 0.03);
+      0 1px 0 rgb(22 23 19 / 0.03),
+      0 10px 28px -22px rgb(22 23 19 / 0.28);
   }
 
   .rf-card-header {
-    @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4;
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4;
   }
 
   .rf-page {
-    @apply mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
   }
 
   /* The app shell pins the rail and topbar on desktop, so the content
@@ -107,7 +114,7 @@ textarea:focus {
      looking like a default browser gutter. */
   .rf-scroll-area {
     scrollbar-width: thin;
-    scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+    scrollbar-color: rgb(128 120 104 / 0.45) transparent;
     overscroll-behavior: contain;
   }
 
@@ -124,16 +131,16 @@ textarea:focus {
     border: 3px solid transparent;
     border-radius: 9999px;
     background-clip: content-box;
-    background-color: rgb(148 163 184 / 0.5);
+    background-color: rgb(128 120 104 / 0.45);
   }
 
   .rf-scroll-area::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139 / 0.7);
+    background-color: rgb(90 84 72 / 0.65);
   }
 
   .rf-sidebar-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgb(71 85 105 / 0.55) transparent;
+    scrollbar-color: rgb(243 239 229 / 0.22) transparent;
     overscroll-behavior: contain;
   }
 
@@ -147,129 +154,135 @@ textarea:focus {
 
   .rf-sidebar-scroll::-webkit-scrollbar-thumb {
     border-radius: 9999px;
-    background-color: rgb(71 85 105 / 0.55);
+    background-color: rgb(243 239 229 / 0.22);
   }
 
   .rf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139 / 0.8);
+    background-color: rgb(243 239 229 / 0.4);
   }
 
   .rf-page-title {
-    @apply text-2xl font-bold tracking-tight text-slate-900;
+    @apply text-[1.7rem] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[1.85rem];
   }
 
   .rf-page-subtitle {
-    @apply mt-1 text-sm text-slate-500;
+    @apply mt-1.5 text-sm text-ink/50;
   }
 
   .rf-section-title {
-    @apply text-sm font-semibold text-slate-800;
+    @apply text-sm font-semibold tracking-[-0.01em] text-ink;
   }
 
   .rf-section-subtitle {
-    @apply mt-0.5 text-xs text-slate-400;
+    @apply mt-0.5 text-xs text-ink/45;
   }
 
   .rf-eyebrow {
-    @apply mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400;
+    @apply mb-2 flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-ink/45;
   }
 
   /* ---------- Forms ---------- */
 
   .rf-label {
-    @apply mb-2 block text-sm font-semibold text-slate-700;
+    @apply mb-2 block text-[13px] font-semibold text-ink/75;
   }
 
   .rf-hint {
-    @apply mt-1.5 text-xs leading-relaxed text-slate-400;
+    @apply mt-1.5 text-xs leading-relaxed text-ink/45;
   }
 
   .rf-input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5
-      text-sm text-slate-900 placeholder:text-slate-400 transition;
+    @apply w-full rounded-lg border border-ink/15 bg-paper-light px-3 py-2.5
+      text-sm text-ink placeholder:text-ink/35 transition;
   }
 
   .rf-input-sm {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5
-      text-sm text-slate-900 placeholder:text-slate-400 transition;
+    @apply w-full rounded-lg border border-ink/15 bg-paper-light px-2.5 py-1.5
+      text-sm text-ink placeholder:text-ink/35 transition;
   }
 
   /* ---------- Buttons ---------- */
 
   .rf-button-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-      bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white
-      transition hover:bg-indigo-700 active:scale-[0.98]
-      disabled:bg-slate-300 disabled:shadow-none;
-    box-shadow: 0 1px 2px rgb(79 70 229 / 0.24);
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+      bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white
+      transition hover:bg-indigo-800 active:translate-y-px
+      disabled:translate-y-0 disabled:bg-ink/20 disabled:text-ink/40;
+    box-shadow: 0 1px 0 rgb(22 23 19 / 0.16);
   }
 
   .rf-button-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-      border border-slate-200 bg-white px-4 py-2.5
-      text-sm font-semibold text-slate-700
-      transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+      border border-ink/20 bg-paper-light px-4 py-2.5
+      text-sm font-semibold text-ink/80
+      transition hover:border-ink/40 hover:bg-white active:translate-y-px
       disabled:opacity-50;
   }
 
   .rf-button-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-      bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600
-      transition hover:bg-red-100 active:scale-[0.98]
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+      border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold
+      text-red-700 transition hover:bg-red-100 active:translate-y-px
       disabled:opacity-50;
   }
 
   .rf-button-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-      px-3 py-2 text-sm font-semibold text-slate-600
-      transition hover:bg-slate-100 hover:text-slate-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+      px-3 py-2 text-sm font-semibold text-ink/60
+      transition hover:bg-ink/5 hover:text-ink;
   }
 
   .rf-icon-button {
     @apply inline-flex h-9 w-9 items-center justify-center rounded-lg
-      text-slate-500 transition hover:bg-slate-100 hover:text-slate-700;
+      text-ink/50 transition hover:bg-ink/5 hover:text-ink;
   }
 
   /* ---------- Badges & chips ---------- */
 
   .rf-badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em];
   }
 
   .rf-badge-neutral {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold bg-slate-100 text-slate-600;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em]
+      bg-ink/[0.06] text-ink/60;
   }
 
   .rf-badge-success {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold bg-emerald-50 text-emerald-700;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em]
+      bg-emerald-700/10 text-emerald-800;
   }
 
   .rf-badge-warning {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold bg-amber-50 text-amber-700;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em]
+      bg-amber-400/25 text-amber-900;
   }
 
   .rf-badge-danger {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold bg-red-50 text-red-600;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em]
+      bg-red-600/10 text-red-700;
   }
 
   .rf-badge-info {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
-      text-[11px] font-semibold bg-indigo-50 text-indigo-700;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5
+      font-label text-[10px] font-medium uppercase leading-4 tracking-[0.08em]
+      bg-indigo-700/10 text-indigo-800;
   }
 
   .rf-chip {
-    @apply rounded-full border border-slate-200 bg-white px-3.5 py-1.5
-      text-sm font-medium text-slate-600 transition
-      hover:border-slate-300 hover:bg-slate-50;
+    @apply rounded-lg border border-ink/15 bg-paper-light px-3.5 py-1.5
+      text-[13px] font-medium text-ink/65 transition
+      hover:border-ink/35 hover:bg-white;
   }
 
   .rf-chip-active {
-    @apply border-transparent bg-slate-900 text-white hover:bg-slate-900;
+    @apply border-transparent bg-ink text-paper
+      hover:border-transparent hover:bg-ink;
   }
 
   /* ---------- Tables ---------- */
@@ -279,8 +292,8 @@ textarea:focus {
   }
 
   .rf-th {
-    @apply whitespace-nowrap bg-slate-50 px-5 py-3 text-[11px] font-semibold
-      uppercase tracking-wider text-slate-500;
+    @apply whitespace-nowrap border-b border-ink/10 bg-paper-warm/40 px-5 py-3
+      font-label text-[10px] font-medium uppercase tracking-[0.14em] text-ink/50;
   }
 
   .rf-td {
@@ -290,19 +303,22 @@ textarea:focus {
   /* ---------- Stats ---------- */
 
   .rf-stat {
-    @apply rounded-2xl border border-slate-200 bg-white p-5;
+    @apply rounded-xl border border-ink/10 bg-paper-light p-5;
+    box-shadow:
+      0 1px 0 rgb(22 23 19 / 0.03),
+      0 10px 28px -22px rgb(22 23 19 / 0.28);
   }
 
   .rf-stat-label {
-    @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400;
+    @apply font-label text-[10px] font-medium uppercase tracking-[0.14em] text-ink/45;
   }
 
   .rf-stat-value {
-    @apply mt-2 text-2xl font-bold tracking-tight tabular-nums text-slate-900;
+    @apply mt-2 text-2xl font-semibold leading-tight tracking-[-0.035em] tabular-nums text-ink;
   }
 
   .rf-stat-note {
-    @apply mt-1 text-xs text-slate-400;
+    @apply mt-1 text-xs text-ink/45;
   }
 
   /* ---------- Empty states ---------- */
@@ -312,16 +328,16 @@ textarea:focus {
   }
 
   .rf-empty-icon {
-    @apply flex h-14 w-14 items-center justify-center rounded-2xl
-      bg-slate-100 text-slate-400;
+    @apply flex h-14 w-14 items-center justify-center rounded-xl
+      border border-ink/10 bg-paper-warm/50 text-ink/40;
   }
 
   .rf-empty-title {
-    @apply mt-4 text-base font-semibold text-slate-800;
+    @apply mt-4 text-base font-semibold tracking-[-0.01em] text-ink;
   }
 
   .rf-empty-text {
-    @apply mt-1 max-w-sm text-sm text-slate-500;
+    @apply mt-1 max-w-sm text-sm leading-relaxed text-ink/50;
   }
 }
 
@@ -331,26 +347,26 @@ textarea:focus {
    glance whether the last scan landed, even on mute. */
 @keyframes rf-scan-ok {
   0% {
-    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55);
+    box-shadow: 0 0 0 0 rgb(5 150 105 / 0.55);
   }
   40% {
-    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.45);
+    box-shadow: 0 0 0 4px rgb(5 150 105 / 0.45);
   }
   100% {
-    box-shadow: 0 0 0 6px rgb(16 185 129 / 0);
+    box-shadow: 0 0 0 6px rgb(5 150 105 / 0);
   }
 }
 
 @keyframes rf-scan-error {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(239 68 68 / 0);
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0);
   }
   25% {
-    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.5);
+    box-shadow: 0 0 0 4px rgb(220 38 38 / 0.5);
   }
   60% {
-    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.3);
+    box-shadow: 0 0 0 4px rgb(220 38 38 / 0.3);
   }
 }
 

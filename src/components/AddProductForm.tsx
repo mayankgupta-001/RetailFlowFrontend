@@ -72,7 +72,7 @@ export default function AddProductForm({
       className="space-y-6"
     >
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -136,7 +136,7 @@ export default function AddProductForm({
           </label>
 
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink/45">
               â‚¹
             </span>
 
@@ -172,7 +172,7 @@ export default function AddProductForm({
           </label>
 
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink/45">
               â‚¹
             </span>
 
@@ -293,7 +293,7 @@ export default function AddProductForm({
         </div>
       </div>
 
-      <div className="flex justify-end border-t border-slate-200 pt-5">
+      <div className="flex justify-end border-t border-ink/10 pt-5">
         <button
           type="submit"
           disabled={submitting}

@@ -62,31 +62,31 @@ const paymentMeta: Record<
 > = {
   CASH: {
     label: "Cash",
-    color: "#10b981",
+    color: "#047857",
     icon: Banknote,
-    tint: "bg-emerald-50 text-emerald-600",
+    tint: "bg-emerald-700/10 text-emerald-800",
   },
   UPI: {
     label: "UPI",
-    color: "#6366f1",
+    color: "#4338ca",
     icon: Smartphone,
-    tint: "bg-indigo-50 text-indigo-600",
+    tint: "bg-indigo-700/10 text-indigo-800",
   },
   CARD: {
     label: "Card",
-    color: "#f59e0b",
+    color: "#e8b44a",
     icon: CreditCard,
-    tint: "bg-amber-50 text-amber-600",
+    tint: "bg-amber-400/20 text-amber-900",
   },
 };
 
 const categoryColors = [
-  "#4f46e5",
-  "#10b981",
-  "#f59e0b",
-  "#0ea5e9",
-  "#f43f5e",
-  "#8b5cf6",
+  "#4338ca",
+  "#047857",
+  "#e8b44a",
+  "#b45309",
+  "#be123c",
+  "#6b665a",
 ];
 
 interface MetricCardProps {
@@ -133,7 +133,7 @@ function MetricCard({
     return (
       <Link
         to={to}
-        className="rf-stat group transition hover:border-indigo-300 hover:shadow-sm"
+        className="rf-stat group transition hover:border-indigo-700/40 hover:shadow-sm"
       >
         {body}
       </Link>
@@ -296,17 +296,17 @@ export default function DashboardPage({ products }: DashboardPageProps) {
         subtitle={`${store?.shopName ?? "Your store"} · ${rangeLabel}`}
         actions={
           <>
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-ink/10 bg-paper-light p-1">
               {dashboardRanges.map((option) => (
                 <button
                   key={option.key}
                   type="button"
                   onClick={() => setRange(option.key)}
                   aria-pressed={range === option.key}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-md px-3 py-1.5 font-label text-[10px] font-medium uppercase tracking-[0.1em] transition ${
                     range === option.key
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-ink text-paper"
+                      : "text-ink/55 hover:bg-ink/[0.05] hover:text-ink"
                   }`}
                 >
                   {option.shortLabel}
@@ -333,7 +333,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
       />
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           <p>{error}</p>
 
           <button
@@ -352,21 +352,21 @@ export default function DashboardPage({ products }: DashboardPageProps) {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
               <div key={item} className="rf-stat animate-pulse space-y-3">
-                <div className="h-3 w-24 rounded bg-slate-200" />
-                <div className="h-7 w-32 rounded bg-slate-100" />
-                <div className="h-3 w-20 rounded bg-slate-100" />
+                <div className="h-3 w-24 rounded bg-ink/10" />
+                <div className="h-7 w-32 rounded bg-ink/[0.05]" />
+                <div className="h-3 w-20 rounded bg-ink/[0.05]" />
               </div>
             ))}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rf-card h-80 animate-pulse bg-slate-50 lg:col-span-2" />
-            <div className="rf-card h-80 animate-pulse bg-slate-50" />
+            <div className="rf-card h-80 animate-pulse bg-paper lg:col-span-2" />
+            <div className="rf-card h-80 animate-pulse bg-paper" />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rf-card h-64 animate-pulse bg-slate-50 lg:col-span-2" />
-            <div className="rf-card h-64 animate-pulse bg-slate-50" />
+            <div className="rf-card h-64 animate-pulse bg-paper lg:col-span-2" />
+            <div className="rf-card h-64 animate-pulse bg-paper" />
           </div>
         </div>
         )
@@ -382,7 +382,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               label="Net revenue"
               value={formatCurrency(dashboard.revenue)}
               icon={IndianRupee}
-              tint="bg-indigo-50 text-indigo-600"
+              tint="bg-indigo-700/10 text-indigo-800"
               badge={<DeltaBadge value={dashboard.revenueDelta} />}
               note={`incl. ${formatCurrency(dashboard.taxCollected)} GST`}
               to="/reports"
@@ -392,7 +392,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               label="Net profit"
               value={formatCurrency(dashboard.profit)}
               icon={TrendingUp}
-              tint="bg-emerald-50 text-emerald-600"
+              tint="bg-emerald-700/10 text-emerald-800"
               badge={<DeltaBadge value={dashboard.profitDelta} />}
               note={
                 dashboard.marginPct === null
@@ -410,7 +410,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               label="Orders"
               value={formatNumber(dashboard.orders)}
               icon={Receipt}
-              tint="bg-slate-100 text-slate-600"
+              tint="bg-ink/[0.05] text-ink/70"
               badge={<DeltaBadge value={dashboard.ordersDelta} />}
               note={`${formatCurrency(
                 dashboard.averageBasket
@@ -422,7 +422,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               label="Refunds"
               value={formatCurrency(dashboard.refundTotal)}
               icon={RotateCcw}
-              tint="bg-rose-50 text-rose-600"
+              tint="bg-rose-600/10 text-rose-700"
               badge={<DeltaBadge value={dashboard.refundDelta} invert />}
               note={
                 dashboard.pendingReturns > 0
@@ -474,7 +474,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
               <div className="p-5">
                 {dashboard.orders === 0 ? (
-                  <p className="py-10 text-center text-sm text-slate-500">
+                  <p className="py-10 text-center text-sm text-ink/55">
                     No payments recorded in this range.
                   </p>
                 ) : (
@@ -499,7 +499,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                 <Link
                   to="/analytics"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                 >
                   Analytics
                   <ArrowRight size={13} />
@@ -508,7 +508,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
               <div className="p-5">
                 {dashboard.topProducts.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-sm text-ink/55">
                     Nothing sold in this range.
                   </p>
                 ) : (
@@ -516,18 +516,18 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                     {dashboard.topProducts.map((product) => (
                       <div key={product.productId}>
                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                          <span className="truncate font-medium text-slate-700">
+                          <span className="truncate font-medium text-ink/80">
                             {product.name}
                           </span>
 
-                          <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                          <span className="shrink-0 text-xs tabular-nums text-ink/55">
                             {formatNumber(product.units)} sold
                           </span>
                         </div>
 
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                           <div
-                            className="h-full rounded-full bg-indigo-500"
+                            className="h-full rounded-full bg-indigo-700"
                             style={{
                               width: `${Math.round(
                                 (product.units / topUnits) * 100
@@ -536,7 +536,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                           />
                         </div>
 
-                        <p className="mt-1 text-[11px] tabular-nums text-slate-400">
+                        <p className="mt-1 text-[11px] tabular-nums text-ink/45">
                           {formatCurrency(product.revenue)}
                         </p>
                       </div>
@@ -591,7 +591,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                 <Link
                   to="/returns-report"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                 >
                   Report
                   <ArrowRight size={13} />
@@ -600,44 +600,44 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
               <div className="space-y-5 p-5">
                 <div>
-                  <p className="text-2xl font-bold tracking-tight tabular-nums text-slate-900">
+                  <p className="text-2xl font-bold tracking-tight tabular-nums text-ink">
                     {formatCurrency(dashboard.refundTotal)}
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/45">
                     refunded
                     <DeltaBadge value={dashboard.refundDelta} invert />
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="rounded-xl bg-paper p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">
                       Return rate
                     </p>
-                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-800">
+                    <p className="mt-1 text-lg font-bold tabular-nums text-ink/90">
                       {dashboard.returnRatePct === null
                         ? "—"
                         : `${dashboard.returnRatePct.toFixed(1)}%`}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-amber-50 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-600/70">
+                  <div className="rounded-xl border border-amber-500/25 bg-amber-400/15 p-3">
+                    <p className="font-label text-[9px] font-medium uppercase tracking-[0.12em] text-amber-900/60">
                       Damaged cost
                     </p>
-                    <p className="mt-1 text-lg font-bold tabular-nums text-amber-700">
+                    <p className="mt-1 text-lg font-bold tabular-nums text-amber-900">
                       {formatCurrency(dashboard.damagedCost)}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="mb-2 font-label text-[9px] font-medium uppercase tracking-[0.14em] text-ink/45">
                     Top reasons
                   </p>
 
                   {dashboard.reasons.length === 0 ? (
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-ink/55">
                       No returns recorded in this range.
                     </p>
                   ) : (
@@ -645,15 +645,15 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                       {dashboard.reasons.map((reason) => (
                         <div key={reason.reason}>
                           <div className="flex items-baseline justify-between gap-3 text-xs">
-                            <span className="truncate text-slate-600">
+                            <span className="truncate text-ink/70">
                               {reason.reason}
                             </span>
-                            <span className="shrink-0 tabular-nums font-semibold text-slate-700">
+                            <span className="shrink-0 tabular-nums font-semibold text-ink/80">
                               {formatCurrency(reason.refundAmount)}
                             </span>
                           </div>
 
-                          <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
+                          <div className="mt-1 h-1 overflow-hidden rounded-full bg-ink/[0.05]">
                             <div
                               className="h-full rounded-full bg-rose-400"
                               style={{
@@ -675,7 +675,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                 {dashboard.pendingReturns > 0 && (
                   <Link
                     to="/returns"
-                    className="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
+                    className="flex items-center justify-between rounded-lg border border-amber-500/25 bg-amber-400/15 px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-400/25"
                   >
                     {dashboard.pendingReturns} return
                     {dashboard.pendingReturns === 1 ? "" : "s"} awaiting
@@ -698,7 +698,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                 <Link
                   to="/invoices"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                 >
                   View all
                   <ArrowRight size={13} />
@@ -712,14 +712,14 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                   message="Completed checkouts will show up here as they happen."
                 />
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-ink/[0.07]">
                   {dashboard.recentSales.slice(0, 6).map((sale) => (
                     <div
                       key={sale.id}
                       className="flex items-center justify-between gap-4 px-5 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-800">
+                        <p className="truncate text-sm font-medium text-ink/90">
                           {sale.items
                             .map(
                               (item) => `${item.productName} × ${item.quantity}`
@@ -727,7 +727,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                             .join(", ")}
                         </p>
 
-                        <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink/45">
                           <span className="font-mono">
                             {sale.invoiceNumber}
                           </span>
@@ -754,7 +754,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                         </p>
                       </div>
 
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
                         {formatCurrency(netSaleTotal(sale))}
                       </span>
                     </div>
@@ -776,7 +776,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
               <div className="p-5">
                 {categoryDonut.length === 0 || categoryRevenue === 0 ? (
-                  <p className="py-10 text-center text-sm text-slate-500">
+                  <p className="py-10 text-center text-sm text-ink/55">
                     No categorised sales in this range.
                   </p>
                 ) : (
@@ -801,7 +801,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                 <Link
                   to="/inventory"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                 >
                   Manage
                   <ArrowRight size={13} />
@@ -815,9 +815,9 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                   message="Every product is above its minimum threshold."
                 />
               ) : (
-                <div className="divide-y divide-slate-100">
-                  <div className="flex items-center justify-between px-5 py-3 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600">
+                <div className="divide-y divide-ink/[0.07]">
+                  <div className="flex items-center justify-between px-5 py-3 text-xs text-ink/55">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700">
                       <TriangleAlert size={13} />
                       {lowStock.length} below minimum
                     </span>
@@ -830,10 +830,10 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                       className="flex items-center justify-between gap-4 px-5 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-800">
+                        <p className="truncate text-sm font-medium text-ink/90">
                           {product.name}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-ink/45">
                           Minimum {product.minStock}
                         </p>
                       </div>
@@ -853,7 +853,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                   ))}
 
                   {lowStock.length > 5 && (
-                    <p className="px-5 py-3 text-xs text-slate-400">
+                    <p className="px-5 py-3 text-xs text-ink/45">
                       +{lowStock.length - 5} more below minimum
                     </p>
                   )}
@@ -870,7 +870,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                 <Link
                   to="/discounts"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 transition hover:text-indigo-800"
                 >
                   Manage
                   <ArrowRight size={13} />
@@ -879,23 +879,23 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
               {activePromotions.length === 0 ? (
                 <div className="px-5 py-8 text-center">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-ink/[0.05] text-ink/45">
                     <Percent size={18} />
                   </div>
 
-                  <p className="mt-3 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-ink/55">
                     No promotions are running.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-ink/[0.07]">
                   {activePromotions.slice(0, 4).map((promotion) => (
                     <div key={promotion.id} className="px-5 py-3">
-                      <p className="truncate text-sm font-medium text-slate-800">
+                      <p className="truncate text-sm font-medium text-ink/90">
                         {promotion.name}
                       </p>
 
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-ink/45">
                         {promotion.type === "PERCENTAGE"
                           ? `${promotion.value}% off`
                           : `${formatCurrency(promotion.value)} off`}{" "}

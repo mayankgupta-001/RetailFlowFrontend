@@ -191,7 +191,7 @@ function isCostedSale(sale: SaleResponse): boolean {
   return (
     sale.items.length > 0 &&
     sale.items.every(
-      (item) => item.costPrice !== null && item.taxableAmount !== null
+      (item) => item.costPrice != null && item.taxableAmount != null
     )
   );
 }

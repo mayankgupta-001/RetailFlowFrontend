@@ -12,27 +12,31 @@ export default function LowStockBanner({ products }: LowStockBannerProps) {
   if (lowStock.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+    <div className="rounded-xl border border-amber-500/30 bg-amber-400/10 p-4">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ochre text-ink">
           <TriangleAlert size={17} />
         </div>
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-amber-900">
+          <p className="font-label text-[9px] font-medium uppercase tracking-[0.16em] text-amber-900/60">
+            Stock watch
+          </p>
+
+          <p className="mt-0.5 text-sm font-semibold text-ink">
             {lowStock.length} product{lowStock.length > 1 ? "s" : ""} running
             low on stock
           </p>
 
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {lowStock.map((p) => (
               <span
                 key={p.id}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-amber-800"
+                className="inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-paper-light px-2.5 py-1 text-xs font-medium text-ink/80"
               >
                 {p.name}
 
-                <span className="tabular-nums text-amber-500">
+                <span className="font-label text-[10px] tabular-nums text-amber-800">
                   {p.stock} left
                 </span>
               </span>

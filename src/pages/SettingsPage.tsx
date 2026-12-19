@@ -202,7 +202,7 @@ export default function SettingsPage() {
       />
 
       {loadError && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           <p>{loadError}</p>
 
           <button
@@ -217,10 +217,10 @@ export default function SettingsPage() {
 
       {loading && (
         <div className="rf-card animate-pulse space-y-4 p-6">
-          <div className="h-4 w-40 rounded bg-slate-200" />
-          <div className="h-10 w-full rounded bg-slate-100" />
-          <div className="h-4 w-32 rounded bg-slate-200" />
-          <div className="h-10 w-full rounded bg-slate-100" />
+          <div className="h-4 w-40 rounded bg-ink/10" />
+          <div className="h-10 w-full rounded bg-ink/[0.05]" />
+          <div className="h-4 w-32 rounded bg-ink/10" />
+          <div className="h-10 w-full rounded bg-ink/[0.05]" />
         </div>
       )}
 
@@ -228,10 +228,10 @@ export default function SettingsPage() {
         <>
           {/* Invoice mode status */}
           <div
-            className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+            className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
               settings?.gstRegistered
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-amber-200 bg-amber-50 text-amber-800"
+                ? "border-emerald-700/25 bg-emerald-700/10 text-emerald-800"
+                : "border-amber-500/30 bg-amber-400/10 text-amber-800"
             }`}
           >
             {settings?.gstRegistered ? (
@@ -266,7 +266,7 @@ export default function SettingsPage() {
             className="rf-card space-y-5 p-6"
           >
             {formError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700">
                 {formError}
               </div>
             )}
@@ -381,13 +381,13 @@ export default function SettingsPage() {
               </p>
             </div>
 
-            <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+            <p className="rounded-xl bg-paper p-3 text-xs text-ink/55">
               Selling prices are tax-inclusive. The GST
               written on an issued invoice never changes,
               even if you edit a product's rate later.
             </p>
 
-            <div className="flex justify-end border-t border-slate-200 pt-5">
+            <div className="flex justify-end border-t border-ink/10 pt-5">
               <button
                 type="submit"
                 disabled={saving}

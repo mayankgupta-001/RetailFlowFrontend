@@ -270,19 +270,19 @@ export default function InventoryPage({
 
               <p className="rf-section-subtitle">
                 Update the inventory for{" "}
-                <span className="font-semibold text-slate-600">
+                <span className="font-semibold text-ink/70">
                   {selectedProduct.name}
                 </span>
                 .
               </p>
             </div>
 
-            <div className="mb-5 rounded-xl bg-slate-50 p-4">
-              <p className="text-xs text-slate-400">
+            <div className="mb-5 rounded-xl bg-paper p-4">
+              <p className="text-xs text-ink/45">
                 Current stock
               </p>
 
-              <p className="mt-1 text-3xl font-bold text-slate-900">
+              <p className="mt-1 text-3xl font-bold text-ink">
                 {
                   selectedProduct.stock
                 }
@@ -306,8 +306,8 @@ export default function InventoryPage({
                     className={`rounded-xl border px-2 py-3 text-xs font-semibold ${
                       type ===
                       "STOCK_IN"
-                        ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "border-emerald-500 bg-emerald-700/10 text-emerald-800"
+                        : "border-ink/10 text-ink/70 hover:bg-paper"
                     }`}
                   >
                     Stock in
@@ -323,8 +323,8 @@ export default function InventoryPage({
                     className={`rounded-xl border px-2 py-3 text-xs font-semibold ${
                       type ===
                       "STOCK_OUT"
-                        ? "border-red-500 bg-red-50 text-red-700"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "border-red-500 bg-red-600/10 text-red-700"
+                        : "border-ink/10 text-ink/70 hover:bg-paper"
                     }`}
                   >
                     Stock out
@@ -340,8 +340,8 @@ export default function InventoryPage({
                     className={`rounded-xl border px-2 py-3 text-xs font-semibold ${
                       type ===
                       "ADJUSTMENT"
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "border-indigo-700 bg-indigo-700/10 text-indigo-800"
+                        : "border-ink/10 text-ink/70 hover:bg-paper"
                     }`}
                   >
                     Correction
@@ -417,7 +417,7 @@ export default function InventoryPage({
 
               <RefreshCcw
                 size={18}
-                className="text-slate-400"
+                className="text-ink/45"
               />
             </div>
 
@@ -427,11 +427,11 @@ export default function InventoryPage({
                   (item) => (
                     <div
                       key={item}
-                      className="animate-pulse rounded-xl bg-slate-100 p-5"
+                      className="animate-pulse rounded-xl bg-ink/[0.05] p-5"
                     >
-                      <div className="h-4 w-32 rounded bg-slate-200" />
+                      <div className="h-4 w-32 rounded bg-ink/10" />
 
-                      <div className="mt-2 h-3 w-48 rounded bg-slate-200" />
+                      <div className="mt-2 h-3 w-48 rounded bg-ink/10" />
                     </div>
                   )
                 )}
@@ -443,7 +443,7 @@ export default function InventoryPage({
                 message="Adjustments you make here will appear in this history."
               />
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-ink/[0.07]">
                 {logs.map(
                   (log) => (
                     <div
@@ -455,14 +455,14 @@ export default function InventoryPage({
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                             log.type ===
                             "STOCK_IN"
-                              ? "bg-emerald-50 text-emerald-600"
+                              ? "bg-emerald-700/10 text-emerald-800"
                               : log.type ===
                                 "STOCK_OUT"
-                              ? "bg-red-50 text-red-600"
+                              ? "bg-red-600/10 text-red-700"
                               : log.type ===
                                 "DAMAGE"
-                              ? "bg-amber-50 text-amber-600"
-                              : "bg-indigo-50 text-indigo-600"
+                              ? "bg-amber-400/20 text-amber-900"
+                              : "bg-indigo-700/10 text-indigo-800"
                           }`}
                         >
                           {log.type ===
@@ -488,7 +488,7 @@ export default function InventoryPage({
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-semibold text-ink/90">
                             {
                               log.type
                             }{" "}
@@ -498,7 +498,7 @@ export default function InventoryPage({
                             }
                           </p>
 
-                          <p className="mt-1 truncate text-xs text-slate-500">
+                          <p className="mt-1 truncate text-xs text-ink/55">
                             {new Date(
                               log.createdAt
                             ).toLocaleString()}
@@ -508,7 +508,7 @@ export default function InventoryPage({
                         </div>
                       </div>
 
-                      <span className="shrink-0 text-sm font-semibold text-slate-600">
+                      <span className="shrink-0 text-sm font-semibold text-ink/70">
                         {
                           log.previousStock
                         }{" "}

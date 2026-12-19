@@ -144,13 +144,13 @@ export default function AdminUsersPage() {
           </div>
 
           {loadError && (
-            <div className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700">
+            <div className="border-b border-red-600/20 bg-red-600/10 px-5 py-3 text-sm text-red-700">
               <p>{loadError}</p>
 
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="mt-1 font-semibold underline"
+                className="mt-2 inline-flex items-center gap-1 rounded-md border border-red-600/25 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600/10"
               >
                 Try again
               </button>
@@ -158,20 +158,20 @@ export default function AdminUsersPage() {
           )}
 
           {loading && users.length === 0 ? (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-ink/[0.07]">
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
                   className="flex animate-pulse items-center gap-3 px-5 py-4"
                 >
-                  <div className="h-9 w-9 rounded-full bg-slate-200" />
+                  <div className="h-9 w-9 rounded-full bg-ink/10" />
 
                   <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-32 rounded bg-slate-200" />
-                    <div className="h-3 w-20 rounded bg-slate-100" />
+                    <div className="h-3.5 w-32 rounded bg-ink/10" />
+                    <div className="h-3 w-20 rounded bg-ink/[0.05]" />
                   </div>
 
-                  <div className="h-5 w-16 rounded-full bg-slate-100" />
+                  <div className="h-5 w-16 rounded-full bg-ink/[0.05]" />
                 </div>
               ))}
             </div>
@@ -184,7 +184,7 @@ export default function AdminUsersPage() {
               />
             )
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-ink/[0.07]">
               {users.map((entry) => {
                 const isAdmin = entry.role === "ADMIN";
                 const isSelf = entry.username === currentUser?.username;
@@ -192,26 +192,26 @@ export default function AdminUsersPage() {
                 return (
                   <div
                     key={entry.id}
-                    className="flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50/60"
+                    className="flex items-center gap-3 px-5 py-4 transition hover:bg-paper/60"
                   >
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                         isAdmin
-                          ? "bg-indigo-100 text-indigo-700"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-indigo-700/10 text-indigo-700"
+                          : "bg-ink/[0.05] text-ink/70"
                       }`}
                     >
                       {entry.username.charAt(0).toUpperCase()}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 truncate text-sm font-semibold text-slate-800">
+                      <p className="flex items-center gap-2 truncate text-sm font-semibold text-ink/90">
                         {entry.username}
 
                         {isSelf && <span className="rf-badge-info">You</span>}
                       </p>
 
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-ink/45">
                         Account #{entry.id}
                       </p>
                     </div>
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
               </p>
             </div>
 
-            <UserPlus size={18} className="text-slate-400" />
+            <UserPlus size={18} className="text-ink/45" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5 p-5">
@@ -287,20 +287,20 @@ export default function AdminUsersPage() {
                   onClick={() => setRole("CASHIER")}
                   className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                     role === "CASHIER"
-                      ? "border-indigo-500 bg-indigo-50"
-                      : "border-slate-200 hover:bg-slate-50"
+                      ? "border-indigo-700 bg-indigo-700/10"
+                      : "border-ink/10 hover:bg-paper"
                   }`}
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink/[0.05] text-ink/70">
                     <User size={18} />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-ink/90">
                       Cashier
                     </p>
 
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink/55">
                       Checkout and invoices
                     </p>
                   </div>
@@ -311,20 +311,20 @@ export default function AdminUsersPage() {
                   onClick={() => setRole("ADMIN")}
                   className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                     role === "ADMIN"
-                      ? "border-indigo-500 bg-indigo-50"
-                      : "border-slate-200 hover:bg-slate-50"
+                      ? "border-indigo-700 bg-indigo-700/10"
+                      : "border-ink/10 hover:bg-paper"
                   }`}
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700/10 text-indigo-800">
                     <Shield size={18} />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-ink/90">
                       Admin
                     </p>
 
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink/55">
                       Full access
                     </p>
                   </div>
@@ -332,7 +332,7 @@ export default function AdminUsersPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-4">
+            <div className="border-t border-ink/[0.07] pt-4">
               <button
                 type="submit"
                 disabled={submitting}

@@ -277,7 +277,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] lg:h-screen lg:overflow-hidden">
+    <div className="min-h-screen bg-paper font-body text-ink antialiased lg:h-screen lg:overflow-hidden">
       {/* Navigation (drawer on mobile, fixed rail on desktop) */}
       <Sidebar
         cartCount={cart.length}

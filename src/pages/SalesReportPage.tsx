@@ -209,7 +209,7 @@ export default function SalesReportPage({
         subtitle="Revenue, tax collected and individual invoices for the selected period."
         actions={
           <>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+            <div className="inline-flex rounded-xl border border-ink/10 bg-paper-light p-1">
               {presets.map((option) => (
                 <button
                   key={option.value}
@@ -217,8 +217,8 @@ export default function SalesReportPage({
                   onClick={() => setPreset(option.value)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     preset === option.value
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-500 hover:bg-slate-50"
+                      ? "bg-ink text-white"
+                      : "text-ink/55 hover:bg-paper"
                   }`}
                 >
                   {option.label}
@@ -266,7 +266,7 @@ export default function SalesReportPage({
       )}
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -275,8 +275,8 @@ export default function SalesReportPage({
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((item) => (
             <div key={item} className="rf-stat animate-pulse space-y-3">
-              <div className="h-3 w-20 rounded bg-slate-200" />
-              <div className="h-7 w-28 rounded bg-slate-100" />
+              <div className="h-3 w-20 rounded bg-ink/10" />
+              <div className="h-7 w-28 rounded bg-ink/[0.05]" />
             </div>
           ))}
         </div>
@@ -337,7 +337,7 @@ export default function SalesReportPage({
 
               <div className="p-5">
                 {topProducts.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-slate-500">
+                  <p className="py-6 text-center text-sm text-ink/55">
                     No sales in this period.
                   </p>
                 ) : (
@@ -345,18 +345,18 @@ export default function SalesReportPage({
                     {topProducts.map(([name, qty]) => (
                       <div key={name}>
                         <div className="flex items-baseline justify-between gap-4 text-sm">
-                          <span className="truncate font-medium text-slate-700">
+                          <span className="truncate font-medium text-ink/80">
                             {name}
                           </span>
 
-                          <span className="shrink-0 tabular-nums text-slate-500">
+                          <span className="shrink-0 tabular-nums text-ink/55">
                             {qty} sold
                           </span>
                         </div>
 
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.05]">
                           <div
-                            className="h-full rounded-full bg-indigo-500"
+                            className="h-full rounded-full bg-indigo-700"
                             style={{
                               width: `${Math.round((qty / topQuantity) * 100)}%`,
                             }}
@@ -380,14 +380,14 @@ export default function SalesReportPage({
                   </p>
                 </div>
 
-                <Receipt size={18} className="text-slate-400" />
+                <Receipt size={18} className="text-ink/45" />
               </div>
 
               <div className="p-5">
                 <div className="relative">
                   <Search
                     size={18}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/45"
                   />
 
                   <input
@@ -399,25 +399,25 @@ export default function SalesReportPage({
                 </div>
 
                 {invoiceQuery && (
-                  <div className="mt-3 max-h-60 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
+                  <div className="mt-3 max-h-60 divide-y divide-ink/[0.07] overflow-y-auto rounded-xl border border-ink/10">
                     {filteredForSearch.length === 0 ? (
-                      <p className="p-4 text-sm text-slate-500">
+                      <p className="p-4 text-sm text-ink/55">
                         No matching invoices
                       </p>
                     ) : (
                       filteredForSearch.map((sale) => (
                         <div key={sale.id} className="p-4">
                           <div className="flex items-center justify-between gap-3">
-                            <p className="font-mono text-xs text-slate-500">
+                            <p className="font-mono text-xs text-ink/55">
                               {sale.invoiceNumber}
                             </p>
 
-                            <p className="text-sm font-semibold tabular-nums text-slate-800">
+                            <p className="text-sm font-semibold tabular-nums text-ink/90">
                               ₹{netSaleTotal(sale).toFixed(2)}
                             </p>
                           </div>
 
-                          <p className="mt-1 truncate text-sm text-slate-700">
+                          <p className="mt-1 truncate text-sm text-ink/80">
                             {sale.items
                               .map(
                                 (item) => `${item.productName} × ${item.quantity}`
@@ -425,7 +425,7 @@ export default function SalesReportPage({
                               .join(", ")}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 text-xs text-ink/45">
                             {new Date(sale.createdAt).toLocaleString()} ·{" "}
                             {sale.paymentMethod}
                             {sale.voided && (
@@ -463,16 +463,16 @@ export default function SalesReportPage({
                 message="Pick a wider date range to see earlier invoices."
               />
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-ink/[0.07]">
                 {sales.map((sale) => (
                   <div
                     key={sale.id}
-                    className={`flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition hover:bg-slate-50/70 ${
+                    className={`flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition hover:bg-paper/70 ${
                       sale.voided ? "opacity-50" : ""
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-800">
+                      <p className="truncate text-sm font-medium text-ink/90">
                         {sale.items
                           .map(
                             (item) => `${item.productName} × ${item.quantity}`
@@ -480,11 +480,11 @@ export default function SalesReportPage({
                           .join(", ")}
                       </p>
 
-                      <p className="mt-1 truncate font-mono text-[11px] text-slate-400">
+                      <p className="mt-1 truncate font-mono text-[11px] text-ink/45">
                         {sale.invoiceNumber}
                       </p>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-ink/55">
                         {new Date(sale.createdAt).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -499,12 +499,12 @@ export default function SalesReportPage({
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="font-semibold tabular-nums text-slate-900">
+                      <span className="font-semibold tabular-nums text-ink">
                         ₹{netSaleTotal(sale).toFixed(2)}
                       </span>
 
                       {sale.taxAmount != null && (
-                        <span className="whitespace-nowrap text-xs text-slate-400">
+                        <span className="whitespace-nowrap text-xs text-ink/45">
                           incl. ₹{netSaleTax(sale).toFixed(2)} GST
                         </span>
                       )}
@@ -521,7 +521,7 @@ export default function SalesReportPage({
                             type="button"
                             onClick={() => setReturnTarget(sale)}
                             disabled={!hasReturnableItems(sale)}
-                            className="text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
+                            className="text-xs font-semibold text-indigo-700 transition hover:text-indigo-800 hover:underline disabled:cursor-not-allowed disabled:text-ink/30 disabled:no-underline"
                           >
                             Return
                           </button>

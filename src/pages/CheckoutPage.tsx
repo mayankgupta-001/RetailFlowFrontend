@@ -609,28 +609,28 @@ export default function CheckoutPage({
     return (
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-emerald-700/15 bg-emerald-700/10 text-emerald-800">
             <ShoppingCart size={26} />
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
+          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.035em] text-ink">
             Sale complete
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink/55">
             Invoice{" "}
-            <span className="font-mono font-semibold text-slate-700">
+            <span className="font-mono font-semibold text-ink/80">
               {receipt.invoiceNumber}
             </span>
           </p>
         </div>
 
         <div className="rf-card overflow-hidden">
-          <div className="rf-card-header bg-slate-50/70">
+          <div className="rf-card-header bg-paper/70">
             <h2 className="rf-section-title">Receipt</h2>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-ink/[0.07]">
             {receipt.items.map(
               (item) => (
                 <div
@@ -638,11 +638,11 @@ export default function CheckoutPage({
                   className="flex items-center justify-between gap-4 p-4"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-ink/90">
                       {item.productName}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-ink/45">
                       {item.quantity} × ₹
                       {(
                         item.subtotal /
@@ -651,7 +651,7 @@ export default function CheckoutPage({
                     </p>
                   </div>
 
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-ink">
                     ₹
                     {item.subtotal.toFixed(
                       2
@@ -662,13 +662,13 @@ export default function CheckoutPage({
             )}
           </div>
 
-          <div className="space-y-3 border-t border-slate-200 p-5">
+          <div className="space-y-3 border-t border-ink/10 p-5">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">
+              <span className="text-ink/55">
                 Subtotal
               </span>
 
-              <span className="font-medium text-slate-800">
+              <span className="font-medium text-ink/90">
                 ₹
                 {receipt.subtotal.toFixed(
                   2
@@ -677,7 +677,7 @@ export default function CheckoutPage({
             </div>
 
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">
+              <span className="text-ink/55">
                 Discount
               </span>
 
@@ -695,7 +695,7 @@ export default function CheckoutPage({
                   (group) => (
                     <div
                       key={group.rate}
-                      className="space-y-1 border-t border-dashed border-slate-200 pt-3 text-xs text-slate-500"
+                      className="space-y-1 border-t border-dashed border-ink/10 pt-3 text-xs text-ink/55"
                     >
                       <div className="flex justify-between">
                         <span>
@@ -743,12 +743,12 @@ export default function CheckoutPage({
               </>
             )}
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3">
-              <span className="font-semibold text-slate-700">
+            <div className="flex items-center justify-between border-t border-ink/10 pt-3">
+              <span className="font-semibold text-ink/80">
                 Total
               </span>
 
-              <span className="text-2xl font-bold text-slate-900">
+              <span className="text-2xl font-bold text-ink">
                 ₹
                 {receipt.total.toFixed(
                   2
@@ -756,22 +756,22 @@ export default function CheckoutPage({
               </span>
             </div>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink/55">
               Paid via{" "}
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-ink/80">
                 {receipt.paymentMethod}
               </span>
             </p>
           </div>
 
-          <div className="border-t border-slate-200 p-5">
+          <div className="border-t border-ink/10 p-5">
             <div className="flex items-center gap-2">
               <MessageCircle
                 size={17}
                 className="text-emerald-600"
               />
 
-              <h2 className="text-sm font-semibold text-slate-800">
+              <h2 className="text-sm font-semibold text-ink/90">
                 Send receipt on WhatsApp
               </h2>
             </div>
@@ -790,7 +790,7 @@ export default function CheckoutPage({
             </div>
           </div>
 
-          <div className="flex gap-3 border-t border-slate-200 bg-slate-50 p-5">
+          <div className="flex gap-3 border-t border-ink/10 bg-paper p-5">
             <button
               type="button"
               onClick={
@@ -812,7 +812,7 @@ export default function CheckoutPage({
             >
               <RotateCcw size={17} />
               New sale
-              <kbd className="ml-1 rounded bg-white/20 px-1 py-0.5 text-[10px] font-bold">
+              <kbd className="ml-1 rounded bg-paper-light/20 px-1 py-0.5 text-[10px] font-bold">
                 F4
               </kbd>
             </button>
@@ -847,11 +847,15 @@ export default function CheckoutPage({
           <div className="rf-card p-5">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-slate-900">
+                <p className="font-label text-[9px] font-medium uppercase tracking-[0.16em] text-ink/45">
+                  Barcode
+                </p>
+
+                <h2 className="mt-0.5 text-base font-semibold tracking-[-0.01em] text-ink">
                   Scan product
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-0.5 text-sm text-ink/55">
                   Scan a barcode or search
                   manually.
                 </p>
@@ -909,7 +913,7 @@ export default function CheckoutPage({
             </div>
 
             {cameraEnabled && (
-              <div className="mb-5 overflow-hidden rounded-xl border border-slate-200">
+              <div className="mb-5 overflow-hidden rounded-xl border border-ink/10">
                 <CameraScanner
                   enabled={
                     cameraEnabled
@@ -922,7 +926,7 @@ export default function CheckoutPage({
             )}
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 Barcode
               </label>
 
@@ -941,7 +945,7 @@ export default function CheckoutPage({
 
                 <ScanBarcode
                   size={19}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/45"
                 />
 
                 <input
@@ -973,24 +977,24 @@ export default function CheckoutPage({
                 className="mt-2 min-h-9"
               >
                 {scanError ? (
-                  <p className="rounded-lg bg-red-50 p-2 text-sm text-red-600">
+                  <p className="rounded-md border border-red-600/25 bg-red-600/10 px-2.5 py-1.5 text-sm text-red-700">
                     {scanError}
                   </p>
                 ) : scanNotice ? (
-                  <p className="rounded-lg bg-emerald-50 p-2 text-sm font-medium text-emerald-700">
+                  <p className="rounded-md border border-emerald-700/20 bg-emerald-700/10 px-2.5 py-1.5 text-sm font-medium text-emerald-800">
                     {scanNotice}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-400">
-                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                  <p className="text-xs text-ink/45">
+                    <kbd className="rounded border border-ink/10 bg-paper px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink/55">
                       F2
                     </kbd>{" "}
                     scan ·{" "}
-                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                    <kbd className="rounded border border-ink/10 bg-paper px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink/55">
                       F4
                     </kbd>{" "}
                     pay ·{" "}
-                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                    <kbd className="rounded border border-ink/10 bg-paper px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink/55">
                       Esc
                     </kbd>{" "}
                     clear
@@ -1000,17 +1004,17 @@ export default function CheckoutPage({
             </div>
 
             <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-200" />
+              <div className="h-px flex-1 bg-ink/10" />
 
-              <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              <span className="text-xs font-medium uppercase tracking-wide text-ink/45">
                 or
               </span>
 
-              <div className="h-px flex-1 bg-slate-200" />
+              <div className="h-px flex-1 bg-ink/10" />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="rf-label">
                 Search products
               </label>
 
@@ -1021,7 +1025,7 @@ export default function CheckoutPage({
               />
 
               {searchQuery && (
-                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="mt-2 overflow-hidden rounded-xl border border-ink/10 bg-paper-light">
                   {products
                     .filter(
                       (product) =>
@@ -1067,28 +1071,28 @@ export default function CheckoutPage({
                           product.stock ===
                           0
                         }
-                        className="flex w-full items-center justify-between gap-4 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 disabled:opacity-40"
+                        className="flex w-full items-center justify-between gap-4 border-b border-ink/[0.07] px-4 py-3 text-left transition last:border-b-0 hover:bg-paper disabled:opacity-40"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-800">
+                          <p className="truncate text-sm font-semibold text-ink/90">
                             {product.name}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 text-xs text-ink/45">
                             {product.category ||
                               "Uncategorized"}
                           </p>
                         </div>
 
                         <div className="shrink-0 text-right">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-semibold text-ink/90">
                             ₹
                             {product.sellingPrice.toFixed(
                               2
                             )}
                           </p>
 
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-ink/45">
                             {product.stock}{" "}
                             available
                           </p>
@@ -1117,7 +1121,7 @@ export default function CheckoutPage({
 
               <ShoppingCart
                 size={20}
-                className="text-indigo-500"
+                className="text-indigo-700"
               />
             </div>
 
@@ -1128,7 +1132,7 @@ export default function CheckoutPage({
                 message="Scan a product or search for one to begin."
               />
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-ink/[0.07]">
                 {cart.map((item) => (
                   <div
                     key={
@@ -1138,14 +1142,14 @@ export default function CheckoutPage({
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-slate-800">
+                        <h3 className="font-semibold text-ink/90">
                           {
                             item.product
                               .name
                           }
                         </h3>
 
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-ink/45">
                           ₹
                           {item.product.sellingPrice.toFixed(
                             2
@@ -1154,7 +1158,7 @@ export default function CheckoutPage({
                         </p>
 
                         {item.product.taxRate > 0 && (
-                          <span className="mt-1 inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                          <span className="mt-1 inline-flex rounded bg-ink/[0.05] px-1.5 py-0.5 text-[10px] font-semibold text-ink/55">
                             Incl.{" "}
                             {formatTaxRate(
                               item.product.taxRate
@@ -1164,7 +1168,7 @@ export default function CheckoutPage({
                         )}
                       </div>
 
-                      <p className="font-bold text-slate-900">
+                      <p className="font-semibold tabular-nums text-ink">
                         ₹
                         {(
                           item.product
@@ -1196,7 +1200,7 @@ export default function CheckoutPage({
                           )
                         }
                         disabled={submitting}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 disabled:opacity-40"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 disabled:opacity-40"
                       >
                         <Trash2
                           size={14}
@@ -1207,7 +1211,7 @@ export default function CheckoutPage({
 
                     {item.quantity >
                       item.product.stock && (
-                      <p className="mt-3 text-xs font-semibold text-amber-600">
+                      <p className="mt-3 text-xs font-semibold text-amber-700">
                         Only{" "}
                         {item.product.stock}{" "}
                         in stock
@@ -1234,12 +1238,12 @@ export default function CheckoutPage({
             {/* Discount */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-sm font-semibold text-slate-700">
+                <label className="text-sm font-semibold text-ink/80">
                   Discount
                 </label>
 
                 {applicableDiscounts.length > 0 && (
-                  <div className="flex rounded-lg border border-slate-200 text-xs font-semibold">
+                  <div className="flex rounded-lg border border-ink/10 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => {
@@ -1248,8 +1252,8 @@ export default function CheckoutPage({
                       }}
                       className={`px-2.5 py-1 transition ${
                         discountMode === "manual"
-                          ? "bg-indigo-600 text-white"
-                          : "text-slate-500 hover:bg-slate-50"
+                          ? "bg-indigo-700 text-white"
+                          : "text-ink/55 hover:bg-paper"
                       }`}
                     >
                       Manual
@@ -1263,8 +1267,8 @@ export default function CheckoutPage({
                       }}
                       className={`px-2.5 py-1 transition ${
                         discountMode === "scheduled"
-                          ? "bg-indigo-600 text-white"
-                          : "text-slate-500 hover:bg-slate-50"
+                          ? "bg-indigo-700 text-white"
+                          : "text-ink/55 hover:bg-paper"
                       }`}
                     >
                       Scheduled
@@ -1275,7 +1279,7 @@ export default function CheckoutPage({
 
               {discountMode === "scheduled" ? (
                 applicableDiscounts.length === 0 ? (
-                  <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-500">
+                  <p className="rounded-lg bg-paper p-2 text-xs text-ink/55">
                     No scheduled discounts are running right now.
                   </p>
                 ) : (
@@ -1292,8 +1296,8 @@ export default function CheckoutPage({
                         disabled={submitting}
                         className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition disabled:opacity-50 ${
                           selectedDiscountId === d.id
-                            ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            ? "border-indigo-700 bg-indigo-700/10 text-indigo-800"
+                            : "border-ink/10 bg-paper-light text-ink/70 hover:bg-paper"
                         }`}
                       >
                         <Tag size={15} className="shrink-0" />
@@ -1303,7 +1307,7 @@ export default function CheckoutPage({
                             {d.name}
                           </span>
 
-                          <span className="block text-xs text-slate-400">
+                          <span className="block text-xs text-ink/45">
                             {d.type === "PERCENTAGE"
                               ? `${d.value}% off`
                               : `₹${d.value.toFixed(2)} off`}
@@ -1315,7 +1319,7 @@ export default function CheckoutPage({
                 )
               ) : (
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink/45">
                     ₹
                   </span>
 
@@ -1343,7 +1347,7 @@ export default function CheckoutPage({
 
             {/* Payment */}
             <div>
-              <p className="mb-2 text-sm font-semibold text-slate-700">
+              <p className="mb-2 text-sm font-semibold text-ink/80">
                 Payment method
               </p>
 
@@ -1377,8 +1381,8 @@ export default function CheckoutPage({
                       className={`rounded-xl border px-3 py-3 text-sm font-semibold transition disabled:opacity-50 ${
                         paymentMethod ===
                         value
-                          ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                          ? "border-indigo-700 bg-indigo-700/10 text-indigo-800"
+                          : "border-ink/10 bg-paper-light text-ink/70 hover:bg-paper"
                       }`}
                     >
                       {label}
@@ -1389,13 +1393,13 @@ export default function CheckoutPage({
             </div>
 
             {/* Totals */}
-            <div className="space-y-3 border-t border-slate-200 pt-5">
+            <div className="space-y-3 border-t border-ink/10 pt-5">
               <div className="flex justify-between text-sm">
-                <span className="text-slate-500">
+                <span className="text-ink/55">
                   Subtotal
                 </span>
 
-                <span className="font-medium text-slate-800">
+                <span className="font-medium text-ink/90">
                   ₹
                   {subtotal.toFixed(
                     2
@@ -1404,7 +1408,7 @@ export default function CheckoutPage({
               </div>
 
               <div className="flex justify-between text-sm">
-                <span className="text-slate-500">
+                <span className="text-ink/55">
                   Discount
                 </span>
 
@@ -1416,12 +1420,12 @@ export default function CheckoutPage({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                <span className="text-sm font-semibold text-slate-600">
+              <div className="flex items-center justify-between border-t border-ink/10 pt-4">
+                <span className="text-sm font-semibold text-ink/70">
                   Total payable
                 </span>
 
-                <span className="text-3xl font-bold tracking-tight text-slate-900">
+                <span className="text-3xl font-semibold tracking-[-0.04em] tabular-nums text-ink">
                   ₹
                   {total.toFixed(
                     2
@@ -1429,14 +1433,14 @@ export default function CheckoutPage({
                 </span>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink/45">
                 Prices include GST — the tax
                 breakup is on the receipt.
               </p>
             </div>
 
             {checkoutError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700">
                 {checkoutError}
               </div>
             )}
@@ -1451,7 +1455,7 @@ export default function CheckoutPage({
                 submitting
               }
               title="Complete sale (F4)"
-              className="flex w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:bg-slate-300 disabled:shadow-none"
+              className="rf-button-primary w-full py-3.5"
             >
               {submitting ? (
                 "Processing…"
@@ -1462,7 +1466,7 @@ export default function CheckoutPage({
                     {total.toFixed(2)}
                   </span>
 
-                  <kbd className="ml-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">
+                  <kbd className="ml-2 rounded bg-paper-light/20 px-1.5 py-0.5 text-[10px] font-bold">
                     F4
                   </kbd>
                 </>
