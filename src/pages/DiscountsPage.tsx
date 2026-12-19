@@ -72,7 +72,7 @@ function discountState(discount: Discount): {
   className: string;
 } {
   if (!discount.active) {
-    return { label: "Disabled", className: "bg-slate-100 text-slate-500" };
+    return { label: "Disabled", className: "bg-ink/[0.05] text-ink/55" };
   }
 
   const now = new Date();
@@ -80,14 +80,14 @@ function discountState(discount: Discount): {
   const end = new Date(discount.endAt);
 
   if (now < start) {
-    return { label: "Scheduled", className: "bg-blue-50 text-blue-600" };
+    return { label: "Scheduled", className: "bg-indigo-700/10 text-indigo-800" };
   }
 
   if (now > end) {
-    return { label: "Expired", className: "bg-orange-50 text-orange-600" };
+    return { label: "Expired", className: "bg-amber-400/20 text-amber-900" };
   }
 
-  return { label: "Active", className: "bg-emerald-50 text-emerald-600" };
+  return { label: "Active", className: "bg-emerald-700/10 text-emerald-800" };
 }
 
 function formatValue(discount: Discount): string {
@@ -293,14 +293,14 @@ export default function DiscountsPage() {
 
       {loading && (
         <div className="rf-card animate-pulse space-y-4 p-5">
-          <div className="h-4 w-40 rounded bg-slate-200" />
-          <div className="h-3 w-64 rounded bg-slate-100" />
-          <div className="h-3 w-52 rounded bg-slate-100" />
+          <div className="h-4 w-40 rounded bg-ink/10" />
+          <div className="h-3 w-64 rounded bg-ink/[0.05]" />
+          <div className="h-3 w-52 rounded bg-ink/[0.05]" />
         </div>
       )}
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -326,18 +326,18 @@ export default function DiscountsPage() {
 
       {!loading && !error && discounts.length > 0 && (
         <>
-          <div className="rf-card divide-y divide-slate-100 overflow-hidden">
+          <div className="rf-card divide-y divide-ink/[0.07] overflow-hidden">
             {discounts.map((discount) => {
             const state = discountState(discount);
 
             return (
               <div
                 key={discount.id}
-                className="flex items-start justify-between gap-4 px-5 py-4 transition hover:bg-slate-50/60"
+                className="flex items-start justify-between gap-4 px-5 py-4 transition hover:bg-paper/60"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-slate-800">
+                    <p className="font-semibold text-ink/90">
                       {discount.name}
                     </p>
 
@@ -348,17 +348,17 @@ export default function DiscountsPage() {
                     </span>
                   </div>
 
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-ink/70">
                     {formatValue(discount)}
                     {discount.type === "PERCENTAGE" && (
-                      <span className="text-slate-400">
+                      <span className="text-ink/45">
                         {" "}
                         (capped at checkout)
                       </span>
                     )}
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-400 font-mono">
+                  <p className="mt-1 text-xs text-ink/45 font-mono">
                     {formatWindow(discount)}
                   </p>
                 </div>
@@ -370,8 +370,8 @@ export default function DiscountsPage() {
                     title={discount.active ? "Disable" : "Enable"}
                     className={`rounded-lg p-2 transition ${
                       discount.active
-                        ? "text-emerald-600 hover:bg-emerald-50"
-                        : "text-slate-400 hover:bg-slate-50"
+                        ? "text-emerald-600 hover:bg-emerald-700/10"
+                        : "text-ink/45 hover:bg-paper"
                     }`}
                   >
                     <Power size={16} />
@@ -381,7 +381,7 @@ export default function DiscountsPage() {
                     type="button"
                     onClick={() => startEdit(discount)}
                     title="Edit"
-                    className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-50"
+                    className="rounded-lg p-2 text-ink/55 transition hover:bg-paper"
                   >
                     <Pencil size={16} />
                   </button>
@@ -390,7 +390,7 @@ export default function DiscountsPage() {
                     type="button"
                     onClick={() => setDeleteTargetId(discount.id)}
                     title="Delete"
-                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-600/10"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -414,22 +414,22 @@ export default function DiscountsPage() {
       {/* Create / edit form */}
       {form && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setForm(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-ink/15 bg-paper-light shadow-[6px_6px_0_0_rgba(22,23,19,0.12)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-ink/[0.07] px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700/10 text-indigo-800">
                   <Percent size={17} />
                 </div>
 
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-ink">
                   {form.id === null ? "New discount" : "Edit discount"}
                 </h3>
               </div>
@@ -446,7 +446,7 @@ export default function DiscountsPage() {
 
             <div className="space-y-4 px-6 py-5">
               <div>
-                <label className="mb-1 block text-sm font-semibold text-slate-700">
+                <label className="mb-1 block text-sm font-semibold text-ink/80">
                   Name
                 </label>
 
@@ -462,7 +462,7 @@ export default function DiscountsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label className="mb-1 block text-sm font-semibold text-ink/80">
                     Type
                   </label>
 
@@ -482,7 +482,7 @@ export default function DiscountsPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label className="mb-1 block text-sm font-semibold text-ink/80">
                     {form.type === "PERCENTAGE" ? "Percent" : "Amount (₹)"}
                   </label>
 
@@ -503,7 +503,7 @@ export default function DiscountsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label className="mb-1 block text-sm font-semibold text-ink/80">
                     Starts at
                   </label>
 
@@ -518,7 +518,7 @@ export default function DiscountsPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label className="mb-1 block text-sm font-semibold text-ink/80">
                     Ends at
                   </label>
 
@@ -533,25 +533,25 @@ export default function DiscountsPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <label className="flex items-center gap-2 text-sm font-medium text-ink/80">
                 <input
                   type="checkbox"
                   checked={form.active}
                   onChange={(e) =>
                     setForm({ ...form, active: e.target.checked })
                   }
-                  className="h-4 w-4 rounded border-slate-300"
+                  className="h-4 w-4 rounded border-ink/20"
                 />
                 Enabled (applicable only during its window)
               </label>
 
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700">
                   {formError}
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex justify-end gap-2 border-t border-ink/[0.07] pt-4">
                 <button
                   type="button"
                   onClick={() => setForm(null)}

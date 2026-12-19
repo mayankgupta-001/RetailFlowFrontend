@@ -47,15 +47,15 @@ export default function ProductList({
         return (
           <article
             key={product.id}
-            className="rf-card flex flex-col p-5 transition hover:border-slate-300"
+            className="rf-card flex flex-col p-5 transition hover:border-ink/20"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="truncate font-semibold text-slate-900">
+                <h3 className="truncate font-semibold text-ink">
                   {product.name}
                 </h3>
 
-                <p className="mt-0.5 truncate text-xs text-slate-400">
+                <p className="mt-0.5 truncate text-xs text-ink/45">
                   {product.category ?? "Uncategorized"}
                 </p>
               </div>
@@ -69,21 +69,21 @@ export default function ProductList({
               )}
             </div>
 
-            <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+            <div className="mt-4 rounded-lg border border-dashed border-ink/15 bg-paper-light p-3">
               <img
                 src={`${BASE_URL}/api/products/${product.id}/barcode-image`}
                 alt={`Barcode ${product.barcode}`}
                 loading="lazy"
-                className="h-auto w-full rounded bg-white"
+                className="h-auto w-full rounded-sm"
               />
             </div>
 
-            <p className="mt-2 truncate text-center font-mono text-[11px] tracking-wide text-slate-400">
+            <p className="mt-2 truncate text-center font-mono text-[11px] tracking-wide text-ink/45">
               {product.barcode}
             </p>
 
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="text-lg font-bold tabular-nums text-slate-900">
+              <span className="text-[19px] font-semibold tracking-[-0.02em] tabular-nums text-ink">
                 ₹{product.sellingPrice.toFixed(2)}
               </span>
 
@@ -94,28 +94,28 @@ export default function ProductList({
               )}
             </div>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55">
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     outOfStock
-                      ? "bg-red-500"
+                      ? "bg-red-600"
                       : lowStock
-                        ? "bg-amber-500"
-                        : "bg-emerald-500"
+                        ? "bg-ochre"
+                        : "bg-emerald-600"
                   }`}
                 />
                 {product.stock} in stock
               </span>
 
               {product.hsnCode && (
-                <span className="font-mono text-slate-400">
+                <span className="font-mono text-ink/45">
                   HSN {product.hsnCode}
                 </span>
               )}
             </div>
 
-            <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-4">
+            <div className="mt-4 flex items-center gap-1.5 border-t border-ink/[0.07] pt-4">
               <button
                 type="button"
                 onClick={() => onAddToCart(product)}
@@ -154,7 +154,7 @@ export default function ProductList({
                 <button
                   type="button"
                   onClick={() => onDelete(product.id)}
-                  className="rf-icon-button hover:bg-red-50 hover:text-red-600"
+                  className="rf-icon-button hover:bg-red-600/10 hover:text-red-600"
                   title="Delete product"
                   aria-label={`Delete ${product.name}`}
                 >

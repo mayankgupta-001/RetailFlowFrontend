@@ -39,15 +39,15 @@ export default function ProductList({
   if (products.length === 0) {
     return (
       <div className="rf-card flex flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-700/10 text-indigo-800">
           <PackageOpen size={26} />
         </div>
 
-        <h3 className="font-semibold text-slate-900">
+        <h3 className="font-semibold text-ink">
           No products found
         </h3>
 
-        <p className="mt-1 max-w-sm text-sm text-slate-500">
+        <p className="mt-1 max-w-sm text-sm text-ink/55">
           Try changing your search or
           category filter.
         </p>
@@ -67,18 +67,18 @@ export default function ProductList({
         return (
           <div
             key={product.id}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper-light shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             {/* Product info */}
             <div className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink/45">
                     {product.category ||
                       "Uncategorized"}
                   </p>
 
-                  <h3 className="truncate text-lg font-bold text-slate-900">
+                  <h3 className="truncate text-lg font-bold text-ink">
                     {product.name}
                   </h3>
                 </div>
@@ -101,11 +101,11 @@ export default function ProductList({
               {/* Price / stock */}
               <div className="mt-6 flex items-end justify-between">
                 <div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-ink/45">
                     Selling price
                   </p>
 
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">
                     ₹
                     {product.sellingPrice.toFixed(
                       2
@@ -114,7 +114,7 @@ export default function ProductList({
                 </div>
 
                 <div className="text-right">
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-ink/45">
                     Available
                   </p>
 
@@ -122,7 +122,7 @@ export default function ProductList({
                     className={`mt-1 text-lg font-bold ${
                       lowStock
                         ? "text-amber-600"
-                        : "text-slate-700"
+                        : "text-ink/80"
                     }`}
                   >
                     {product.stock}
@@ -132,14 +132,14 @@ export default function ProductList({
             </div>
 
             {/* Barcode */}
-            <div className="border-y border-slate-100 bg-slate-50 p-4">
+            <div className="border-y border-ink/[0.07] bg-paper p-4">
               <img
                 src={`${BASE_URL}/api/products/${product.id}/barcode-image`}
                 alt={`Barcode ${product.barcode}`}
                 className="h-20 w-full object-contain"
               />
 
-              <p className="mt-2 text-center font-mono text-xs text-slate-400">
+              <p className="mt-2 text-center font-mono text-xs text-ink/45">
                 {product.barcode}
               </p>
             </div>

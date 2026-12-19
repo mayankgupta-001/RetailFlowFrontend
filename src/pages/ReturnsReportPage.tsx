@@ -33,10 +33,10 @@ const presets: { value: RangePreset; label: string }[] = [
 ];
 
 const refundMethodMeta: Record<RefundMethod, { label: string; tint: string }> = {
-  CASH: { label: "Cash", tint: "bg-emerald-50 text-emerald-700" },
-  UPI: { label: "UPI", tint: "bg-indigo-50 text-indigo-700" },
-  CARD: { label: "Card", tint: "bg-amber-50 text-amber-700" },
-  ORIGINAL: { label: "Original method", tint: "bg-slate-100 text-slate-600" },
+  CASH: { label: "Cash", tint: "bg-emerald-700/10 text-emerald-800" },
+  UPI: { label: "UPI", tint: "bg-indigo-700/10 text-indigo-800" },
+  CARD: { label: "Card", tint: "bg-amber-400/20 text-amber-900" },
+  ORIGINAL: { label: "Original method", tint: "bg-ink/[0.05] text-ink/70" },
 };
 
 /* ---------- date helpers ---------- */
@@ -327,11 +327,11 @@ export default function ReturnsReportPage() {
             </p>
           </div>
 
-          <CalendarDays size={18} className="text-slate-400" />
+          <CalendarDays size={18} className="text-ink/45" />
         </div>
 
         <div className="grid gap-4 p-5 lg:grid-cols-[auto_1fr] lg:items-end">
-          <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5">
+          <div className="flex items-center gap-0.5 rounded-full border border-ink/10 bg-paper-light p-0.5">
             {presets.map((entry) => (
               <button
                 key={entry.value}
@@ -339,8 +339,8 @@ export default function ReturnsReportPage() {
                 onClick={() => setPreset(entry.value)}
                 className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   entry.value === preset
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                    ? "bg-ink text-white"
+                    : "text-ink/55 hover:bg-ink/[0.05] hover:text-ink/80"
                 }`}
               >
                 {entry.label}
@@ -353,7 +353,7 @@ export default function ReturnsReportPage() {
               <div>
                 <label
                   htmlFor="returns-from"
-                  className="text-[11px] font-medium text-slate-500"
+                  className="text-[11px] font-medium text-ink/55"
                 >
                   From
                 </label>
@@ -371,7 +371,7 @@ export default function ReturnsReportPage() {
               <div>
                 <label
                   htmlFor="returns-to"
-                  className="text-[11px] font-medium text-slate-500"
+                  className="text-[11px] font-medium text-ink/55"
                 >
                   To
                 </label>
@@ -397,13 +397,13 @@ export default function ReturnsReportPage() {
       </section>
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           <p>{error}</p>
 
           <button
             type="button"
             onClick={handleRefresh}
-            className="mt-2 font-semibold underline"
+            className="mt-2.5 inline-flex items-center gap-1 rounded-md border border-red-600/25 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600/10"
           >
             Try again
           </button>
@@ -415,14 +415,14 @@ export default function ReturnsReportPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
               <div key={item} className="rf-stat animate-pulse space-y-3">
-                <div className="h-3 w-24 rounded bg-slate-200" />
-                <div className="h-7 w-32 rounded bg-slate-100" />
-                <div className="h-3 w-20 rounded bg-slate-100" />
+                <div className="h-3 w-24 rounded bg-ink/10" />
+                <div className="h-7 w-32 rounded bg-ink/[0.05]" />
+                <div className="h-3 w-20 rounded bg-ink/[0.05]" />
               </div>
             ))}
           </div>
 
-          <div className="rf-card h-72 animate-pulse bg-slate-50" />
+          <div className="rf-card h-72 animate-pulse bg-paper" />
         </>
       ) : (
         !error &&
@@ -435,7 +435,7 @@ export default function ReturnsReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Refunded in window</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800">
                     <IndianRupee size={16} />
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export default function ReturnsReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Returns</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink/[0.05] text-ink/70">
                     <RotateCcw size={16} />
                   </div>
                 </div>
@@ -472,7 +472,7 @@ export default function ReturnsReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Return rate</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700/10 text-emerald-800">
                     <Package size={16} />
                   </div>
                 </div>
@@ -491,7 +491,7 @@ export default function ReturnsReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Damaged margin impact</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600/10 text-red-700">
                     <TriangleAlert size={16} />
                   </div>
                 </div>
@@ -537,7 +537,7 @@ export default function ReturnsReportPage() {
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                         <th className="px-5 py-2.5">Method</th>
                         <th className="px-3 py-2.5 text-right">Returns</th>
                         <th className="px-3 py-2.5 text-right">Units</th>
@@ -552,7 +552,7 @@ export default function ReturnsReportPage() {
                         return (
                           <tr
                             key={entry.method}
-                            className="border-b border-slate-50 last:border-0"
+                            className="border-b border-ink/[0.06] last:border-0"
                           >
                             <td className="px-5 py-2.5">
                               <span
@@ -562,15 +562,15 @@ export default function ReturnsReportPage() {
                               </span>
                             </td>
 
-                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                            <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                               {entry.returns}
                             </td>
 
-                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                            <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                               {entry.units}
                             </td>
 
-                            <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                            <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">
                               {formatCurrency(entry.refundAmount)}
                             </td>
                           </tr>
@@ -601,7 +601,7 @@ export default function ReturnsReportPage() {
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                         <th className="px-5 py-2.5">Reason</th>
                         <th className="px-3 py-2.5 text-right">Returns</th>
                         <th className="px-3 py-2.5 text-right">Units</th>
@@ -613,21 +613,21 @@ export default function ReturnsReportPage() {
                       {report.byReason.map((entry) => (
                         <tr
                           key={entry.reason}
-                          className="border-b border-slate-50 last:border-0"
+                          className="border-b border-ink/[0.06] last:border-0"
                         >
-                          <td className="max-w-48 truncate px-5 py-2.5 font-medium text-slate-700">
+                          <td className="max-w-48 truncate px-5 py-2.5 font-medium text-ink/80">
                             {entry.reason}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.returns}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.units}
                           </td>
 
-                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">
                             {formatCurrency(entry.refundAmount)}
                           </td>
                         </tr>
@@ -665,7 +665,7 @@ export default function ReturnsReportPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                         <th className="px-5 py-2.5">Product</th>
                         <th className="px-3 py-2.5 text-right">Returned</th>
                         <th className="px-3 py-2.5 text-right">Sold</th>
@@ -680,25 +680,25 @@ export default function ReturnsReportPage() {
                       {report.byProduct.map((entry) => (
                         <tr
                           key={`${entry.productId ?? "unknown"}-${entry.productName}`}
-                          className="border-b border-slate-50 last:border-0"
+                          className="border-b border-ink/[0.06] last:border-0"
                         >
-                          <td className="max-w-56 truncate px-5 py-2.5 font-medium text-slate-700">
+                          <td className="max-w-56 truncate px-5 py-2.5 font-medium text-ink/80">
                             {entry.productName}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.returnedUnits}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.soldUnits}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {formatRate(entry.returnRatePct)}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.damagedUnits > 0 ? entry.damagedUnits : "—"}
                           </td>
 
@@ -706,7 +706,7 @@ export default function ReturnsReportPage() {
                             className={`px-3 py-2.5 text-right tabular-nums ${
                               entry.damagedCost > 0
                                 ? "text-red-600"
-                                : "text-slate-400"
+                                : "text-ink/45"
                             }`}
                           >
                             {entry.damagedCost > 0
@@ -714,7 +714,7 @@ export default function ReturnsReportPage() {
                               : "—"}
                           </td>
 
-                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">
                             {formatCurrency(entry.refundAmount)}
                           </td>
                         </tr>
@@ -747,7 +747,7 @@ export default function ReturnsReportPage() {
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                         <th className="px-5 py-2.5">Cashier</th>
                         <th className="px-3 py-2.5 text-right">Total</th>
                         <th className="px-3 py-2.5 text-right">Approved</th>
@@ -760,13 +760,13 @@ export default function ReturnsReportPage() {
                       {report.byCashier.map((entry) => (
                         <tr
                           key={entry.cashier}
-                          className="border-b border-slate-50 last:border-0"
+                          className="border-b border-ink/[0.06] last:border-0"
                         >
-                          <td className="max-w-40 truncate px-5 py-2.5 font-medium text-slate-700">
+                          <td className="max-w-40 truncate px-5 py-2.5 font-medium text-ink/80">
                             {entry.cashier}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.returns}
                           </td>
 
@@ -778,7 +778,7 @@ export default function ReturnsReportPage() {
                             {entry.pendingReturns}
                           </td>
 
-                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">
                             {formatCurrency(entry.refundAmount)}
                           </td>
                         </tr>
@@ -808,7 +808,7 @@ export default function ReturnsReportPage() {
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-ink/[0.07] text-left text-[11px] font-semibold uppercase tracking-wide text-ink/45">
                         <th className="px-5 py-2.5">Day</th>
                         <th className="px-3 py-2.5 text-right">Returns</th>
                         <th className="px-3 py-2.5 text-right">Units</th>
@@ -820,21 +820,21 @@ export default function ReturnsReportPage() {
                       {report.byDay.map((entry) => (
                         <tr
                           key={entry.date}
-                          className="border-b border-slate-50 last:border-0"
+                          className="border-b border-ink/[0.06] last:border-0"
                         >
-                          <td className="px-5 py-2.5 font-medium text-slate-700">
+                          <td className="px-5 py-2.5 font-medium text-ink/80">
                             {formatDay(entry.date)}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.returns}
                           </td>
 
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink/70">
                             {entry.units}
                           </td>
 
-                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                          <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">
                             {formatCurrency(entry.refundAmount)}
                           </td>
                         </tr>
@@ -856,7 +856,7 @@ export default function ReturnsReportPage() {
                   </p>
                 </div>
 
-                <Download size={18} className="text-slate-400" />
+                <Download size={18} className="text-ink/45" />
               </div>
 
               <div className="p-5">
@@ -864,7 +864,7 @@ export default function ReturnsReportPage() {
                   <div>
                     <label
                       htmlFor="export-status"
-                      className="text-[11px] font-medium text-slate-500"
+                      className="text-[11px] font-medium text-ink/55"
                     >
                       Status
                     </label>

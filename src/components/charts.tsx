@@ -146,13 +146,13 @@ export function TrendChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
+      <div className="flex flex-wrap items-center gap-4 font-label text-[10px] font-medium uppercase tracking-[0.12em] text-ink/55">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+          <span className="h-2 w-2 rounded-full bg-indigo-700" />
           Revenue
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="h-2 w-2 rounded-full bg-emerald-700" />
           Gross profit
         </span>
       </div>
@@ -168,13 +168,6 @@ export function TrendChart({
               role="img"
               aria-label="Revenue and gross profit trend"
             >
-              <defs>
-                <linearGradient id="rf-revenue-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity="0.01" />
-                </linearGradient>
-              </defs>
-
               {ticks.map((tick) => {
                 const y = yFor(axisMax * tick);
                 return (
@@ -184,7 +177,7 @@ export function TrendChart({
                       x2={width - padRight}
                       y1={y}
                       y2={y}
-                      stroke="#eef2f7"
+                      stroke="#e5dfd2"
                       strokeWidth={1}
                     />
                     <text
@@ -192,7 +185,7 @@ export function TrendChart({
                       y={y + 3}
                       textAnchor="end"
                       fontSize={10}
-                      fill="#94a3b8"
+                      fill="#7c7565"
                     >
                       {formatAxis(axisMax * tick)}
                     </text>
@@ -200,7 +193,9 @@ export function TrendChart({
                 );
               })}
 
-              {revenueArea && <path d={revenueArea} fill="url(#rf-revenue-area)" />}
+              {revenueArea && (
+                <path d={revenueArea} fill="#4338ca" fillOpacity={0.08} />
+              )}
 
               {data.length === 1 && (
                 <>
@@ -208,13 +203,13 @@ export function TrendChart({
                     cx={xFor(0)}
                     cy={yFor(data[0].revenue)}
                     r={4}
-                    fill="#4f46e5"
+                    fill="#4338ca"
                   />
                   <circle
                     cx={xFor(0)}
                     cy={yFor(data[0].profit)}
                     r={4}
-                    fill="#10b981"
+                    fill="#047857"
                   />
                 </>
               )}
@@ -222,7 +217,7 @@ export function TrendChart({
               <path
                 d={profitLine}
                 fill="none"
-                stroke="#10b981"
+                stroke="#047857"
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -230,7 +225,7 @@ export function TrendChart({
               <path
                 d={revenueLine}
                 fill="none"
-                stroke="#4f46e5"
+                stroke="#4338ca"
                 strokeWidth={2.5}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -244,7 +239,7 @@ export function TrendChart({
                     y={height - 6}
                     textAnchor="middle"
                     fontSize={10}
-                    fill="#94a3b8"
+                    fill="#7c7565"
                   >
                     {point.label}
                   </text>
@@ -258,7 +253,7 @@ export function TrendChart({
                     x2={xFor(hover)}
                     y1={padTop}
                     y2={bottom}
-                    stroke="#cbd5e1"
+                    stroke="#bcb4a3"
                     strokeWidth={1}
                     strokeDasharray="3 3"
                   />
@@ -266,16 +261,16 @@ export function TrendChart({
                     cx={xFor(hover)}
                     cy={yFor(data[hover].revenue)}
                     r={4}
-                    fill="#4f46e5"
-                    stroke="#fff"
+                    fill="#4338ca"
+                    stroke="#fffdf7"
                     strokeWidth={2}
                   />
                   <circle
                     cx={xFor(hover)}
                     cy={yFor(data[hover].profit)}
                     r={4}
-                    fill="#10b981"
-                    stroke="#fff"
+                    fill="#047857"
+                    stroke="#fffdf7"
                     strokeWidth={2}
                   />
                 </>
@@ -284,16 +279,16 @@ export function TrendChart({
 
             {hoveredPoint && (
               <div
-                className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[11px] shadow-lg backdrop-blur"
+                className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink/15 bg-paper-light px-2.5 py-1.5 text-[11px] shadow-[4px_4px_0_0_rgba(22,23,19,0.08)]"
                 style={{ left: tooltipLeft }}
               >
-                <p className="font-semibold text-slate-700">
+                <p className="font-semibold text-ink">
                   {hoveredPoint.label}
                 </p>
-                <p className="mt-0.5 tabular-nums text-indigo-600">
+                <p className="mt-0.5 tabular-nums text-indigo-700">
                   Revenue {formatValue(hoveredPoint.revenue)}
                 </p>
-                <p className="tabular-nums text-emerald-600">
+                <p className="tabular-nums text-emerald-700">
                   Profit {formatValue(hoveredPoint.profit)}
                 </p>
               </div>
@@ -323,7 +318,7 @@ interface BarChartProps {
 export function BarChart({
   data,
   height = 190,
-  color = "#6366f1",
+  color = "#4338ca",
   formatValue,
   formatAxis,
   highlightMax = true,
@@ -363,14 +358,14 @@ export function BarChart({
                   x2={width - padRight}
                   y1={y}
                   y2={y}
-                  stroke="#eef2f7"
+                  stroke="#e5dfd2"
                 />
                 <text
                   x={padLeft - 6}
                   y={y + 3}
                   textAnchor="end"
                   fontSize={9}
-                  fill="#94a3b8"
+                  fill="#7c7565"
                 >
                   {tick === 0
                     ? "0"
@@ -401,7 +396,7 @@ export function BarChart({
                   width={barWidth}
                   height={barHeight}
                   rx={Math.min(barWidth / 2, 3)}
-                  fill={highlighted ? color : "#c7d2fe"}
+                  fill={highlighted ? color : "#dcd5c5"}
                   onPointerEnter={() => setHover(index)}
                   onPointerLeave={() => setHover(null)}
                 >
@@ -414,7 +409,7 @@ export function BarChart({
                     y={height - 6}
                     textAnchor="middle"
                     fontSize={9}
-                    fill="#94a3b8"
+                    fill="#7c7565"
                   >
                     {datum.label}
                   </text>
@@ -427,7 +422,7 @@ export function BarChart({
 
       {hover !== null && data[hover] && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-slate-700 shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink/15 bg-paper-light px-2.5 py-1.5 font-label text-[10px] font-medium text-ink shadow-[4px_4px_0_0_rgba(22,23,19,0.08)]"
           style={{
             left: Math.min(
               Math.max(padLeft + slot * hover + slot / 2, 50),
@@ -483,7 +478,7 @@ export function DonutChart({
             cy={60}
             r={radius}
             fill="none"
-            stroke="#eef2f7"
+            stroke="#e7e1d5"
             strokeWidth={14}
           />
 
@@ -516,10 +511,10 @@ export function DonutChart({
         </svg>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="text-lg font-bold tracking-tight tabular-nums text-slate-900">
+          <p className="text-lg font-semibold tracking-[-0.02em] tabular-nums text-ink">
             {centerValue}
           </p>
-          <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="mt-0.5 font-label text-[9px] font-medium uppercase tracking-[0.14em] text-ink/45">
             {centerLabel}
           </p>
         </div>
@@ -531,14 +526,14 @@ export function DonutChart({
             key={datum.label}
             className="flex items-center justify-between gap-3 text-xs"
           >
-            <span className="flex items-center gap-2 text-slate-600">
+            <span className="flex items-center gap-2 text-ink/65">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: datum.color }}
               />
               {datum.label}
             </span>
-            <span className="tabular-nums font-semibold text-slate-700">
+            <span className="font-semibold tabular-nums text-ink/80">
               {total > 0 ? `${((datum.value / total) * 100).toFixed(0)}%` : "—"}
             </span>
           </div>

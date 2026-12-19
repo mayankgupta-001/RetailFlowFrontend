@@ -51,7 +51,7 @@ export default function EditProductModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Edit product"
@@ -60,15 +60,15 @@ export default function EditProductModal({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-ink/15 bg-paper-light shadow-[6px_6px_0_0_rgba(22,23,19,0.12)]"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/[0.07] px-6 py-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-ink">
               Edit product
             </h3>
 
-            <p className="mt-0.5 truncate text-xs text-slate-400">
+            <p className="mt-0.5 truncate text-xs text-ink/45">
               {product.name}
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function EditProductModal({
 
         <div className="space-y-4 px-6 py-5">
           {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <p className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700">
               {error}
             </p>
           )}
@@ -208,14 +208,14 @@ export default function EditProductModal({
             </div>
           </div>
 
-          <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+          <p className="rounded-xl bg-paper p-3 text-xs leading-relaxed text-ink/55">
             Barcode and current stock can't be changed here — the barcode is
             fixed at creation, and stock only moves through sales or inventory
             adjustments.
           </p>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+        <div className="flex justify-end gap-2 border-t border-ink/[0.07] bg-paper/60 px-6 py-4">
           <button type="button" onClick={onClose} className="rf-button-secondary">
             Cancel
           </button>

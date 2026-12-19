@@ -104,28 +104,28 @@ export default function BarcodeLabelModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Print barcode labels"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-ink/15 bg-paper-light shadow-[6px_6px_0_0_rgba(22,23,19,0.12)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/[0.07] px-6 py-4">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700/10 text-indigo-800">
               <Barcode size={18} />
             </span>
 
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-semibold text-ink">
                 Print barcode labels
               </h3>
 
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink/55">
                 Choose products and how many copies of each label you
                 need.
               </p>
@@ -142,11 +142,11 @@ export default function BarcodeLabelModal({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-6 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-ink/[0.07] px-6 py-3">
           <div className="relative min-w-0 flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/45"
             />
 
             <input
@@ -159,7 +159,7 @@ export default function BarcodeLabelModal({
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+          <label className="flex items-center gap-2 text-xs font-medium text-ink/70">
             Copies
             <input
               type="number"
@@ -204,7 +204,7 @@ export default function BarcodeLabelModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
           {filtered.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-slate-500">
+            <p className="px-3 py-8 text-center text-sm text-ink/55">
               No products match that search.
             </p>
           ) : (
@@ -217,23 +217,23 @@ export default function BarcodeLabelModal({
                     <label
                       className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 transition ${
                         checked
-                          ? "bg-blue-50/70"
-                          : "hover:bg-slate-50"
+                          ? "bg-indigo-700/10"
+                          : "hover:bg-paper"
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(product.id)}
-                        className="h-4 w-4 accent-blue-600"
+                        className="h-4 w-4 accent-indigo-700"
                       />
 
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-slate-800">
+                        <span className="block truncate text-sm font-medium text-ink/90">
                           {product.name}
                         </span>
 
-                        <span className="block truncate font-mono text-[11px] text-slate-400">
+                        <span className="block truncate font-mono text-[11px] text-ink/45">
                           {product.barcode}
                           {product.category
                             ? ` · ${product.category}`
@@ -241,7 +241,7 @@ export default function BarcodeLabelModal({
                         </span>
                       </span>
 
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-ink/80">
                         ₹{product.sellingPrice.toFixed(2)}
                       </span>
                     </label>
@@ -252,18 +252,18 @@ export default function BarcodeLabelModal({
           )}
         </div>
 
-        <div className="border-t border-slate-100 px-6 py-4">
+        <div className="border-t border-ink/[0.07] px-6 py-4">
           {error && (
             <p
               role="alert"
-              className="mb-3 rounded-lg bg-red-50 p-2 text-xs text-red-600"
+              className="mb-3 rounded-lg bg-red-600/10 p-2 text-xs text-red-600"
             >
               {error}
             </p>
           )}
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink/55">
               {selected.size} product
               {selected.size === 1 ? "" : "s"} selected ·{" "}
               {selected.size * copies} label

@@ -361,18 +361,18 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
 /* ---------- presentation ---------- */
 
 const RATE_COLORS: Record<string, string> = {
-  "0": "bg-slate-300",
-  "5": "bg-emerald-500",
-  "12": "bg-amber-500",
-  "18": "bg-indigo-500",
+  "0": "bg-ink/20",
+  "5": "bg-emerald-700",
+  "12": "bg-ochre",
+  "18": "bg-indigo-700",
   "28": "bg-rose-500",
 };
 
 const FALLBACK_COLORS = [
-  "bg-sky-500",
-  "bg-violet-500",
-  "bg-teal-500",
-  "bg-orange-500",
+  "bg-indigo-400",
+  "bg-amber-600",
+  "bg-emerald-500",
+  "bg-rose-400",
 ];
 
 function rateColor(rate: number, index: number): string {
@@ -685,7 +685,7 @@ export default function GstReportPage() {
       {/* Period controls + registration status */}
       <section className="rf-card flex flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+          <div className="inline-flex rounded-xl border border-ink/10 bg-paper-light p-1">
             {(["month", "custom"] as const).map((option) => (
               <button
                 key={option}
@@ -693,8 +693,8 @@ export default function GstReportPage() {
                 onClick={() => handleModeChange(option)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   mode === option
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-500 hover:bg-slate-50"
+                    ? "bg-ink text-white"
+                    : "text-ink/55 hover:bg-paper"
                 }`}
               >
                 {option === "month" ? "Month" : "Custom range"}
@@ -743,7 +743,7 @@ export default function GstReportPage() {
                 className="rf-input w-auto py-1.5 [color-scheme:light]"
               />
 
-              <span className="text-xs font-medium text-slate-400">to</span>
+              <span className="text-xs font-medium text-ink/45">to</span>
 
               <input
                 type="date"
@@ -781,7 +781,7 @@ export default function GstReportPage() {
       </section>
 
       {!settingsLoaded ? null : settings && !settings.gstRegistered ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-400/10 p-4 text-sm text-amber-800">
           <TriangleAlert size={18} className="mt-0.5 shrink-0" />
 
           <div>
@@ -797,7 +797,7 @@ export default function GstReportPage() {
       ) : null}
 
       {!period && !loading && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-400/10 p-4 text-sm text-amber-800">
           <TriangleAlert size={18} className="mt-0.5 shrink-0" />
 
           <p>
@@ -808,13 +808,13 @@ export default function GstReportPage() {
       )}
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           <p>{error}</p>
 
           <button
             type="button"
             onClick={handleRefresh}
-            className="mt-2 font-semibold underline"
+            className="mt-2.5 inline-flex items-center gap-1 rounded-md border border-red-600/25 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600/10"
           >
             Try again
           </button>
@@ -826,14 +826,14 @@ export default function GstReportPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
               <div key={item} className="rf-stat animate-pulse space-y-3">
-                <div className="h-3 w-24 rounded bg-slate-200" />
-                <div className="h-7 w-32 rounded bg-slate-100" />
-                <div className="h-3 w-20 rounded bg-slate-100" />
+                <div className="h-3 w-24 rounded bg-ink/10" />
+                <div className="h-7 w-32 rounded bg-ink/[0.05]" />
+                <div className="h-3 w-20 rounded bg-ink/[0.05]" />
               </div>
             ))}
           </div>
 
-          <div className="rf-card h-72 animate-pulse bg-slate-50" />
+          <div className="rf-card h-72 animate-pulse bg-paper" />
         </>
       ) : (
         !error &&
@@ -844,7 +844,7 @@ export default function GstReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Taxable value</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800">
                     <Sigma size={16} />
                   </div>
                 </div>
@@ -862,7 +862,7 @@ export default function GstReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">GST collected</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700/10 text-emerald-800">
                     <Landmark size={16} />
                   </div>
                 </div>
@@ -881,7 +881,7 @@ export default function GstReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Tax invoices</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/20 text-amber-900">
                     <Receipt size={16} />
                   </div>
                 </div>
@@ -900,7 +900,7 @@ export default function GstReportPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="rf-stat-label">Gross sales</p>
 
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink/[0.05] text-ink/70">
                     <IndianRupee size={16} />
                   </div>
                 </div>
@@ -918,13 +918,13 @@ export default function GstReportPage() {
             </div>
 
             {summary.untaxed.count > 0 && (
-              <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500">
-                <Info size={14} className="mt-0.5 shrink-0 text-slate-400" />
+              <div className="flex items-start gap-2 rounded-xl border border-ink/10 bg-paper-light px-4 py-3 text-xs text-ink/55">
+                <Info size={14} className="mt-0.5 shrink-0 text-ink/45" />
 
                 <p>
                   {summary.untaxed.count} invoice
                   {summary.untaxed.count === 1 ? "" : "s"} worth{" "}
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-ink/80">
                     {formatCurrency(summary.untaxed.total)}
                   </span>{" "}
                   {summary.untaxed.count === 1 ? "was" : "were"} recorded
@@ -963,7 +963,7 @@ export default function GstReportPage() {
                   </div>
 
                   <div className="px-5 pt-5">
-                    <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className="flex h-2.5 overflow-hidden rounded-full bg-ink/[0.05]">
                       {rateSegments.map((row) => (
                         <div
                           key={row.rate}
@@ -980,13 +980,13 @@ export default function GstReportPage() {
                       {rateSegments.map((row) => (
                         <span
                           key={row.rate}
-                          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink/55"
                         >
                           <span
                             className={`h-2 w-2 rounded-full ${row.color}`}
                           />
                           {formatTaxRate(row.rate)}%
-                          <span className="tabular-nums text-slate-400">
+                          <span className="tabular-nums text-ink/45">
                             {row.share.toFixed(0)}%
                           </span>
                         </span>
@@ -997,7 +997,7 @@ export default function GstReportPage() {
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-y border-slate-100 text-[11px] uppercase tracking-wider text-slate-400">
+                        <tr className="border-y border-ink/[0.07] text-[11px] uppercase tracking-wider text-ink/45">
                           <th scope="col" className="py-2.5 pl-5 pr-3 text-left font-semibold">
                             Rate
                           </th>
@@ -1024,11 +1024,11 @@ export default function GstReportPage() {
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-ink/5">
                         {rateSegments.map((row) => (
-                          <tr key={row.rate} className="transition hover:bg-slate-50/60">
+                          <tr key={row.rate} className="transition hover:bg-paper/60">
                             <td className="py-3 pl-5 pr-3">
-                              <span className="inline-flex items-center gap-2 font-semibold text-slate-700">
+                              <span className="inline-flex items-center gap-2 font-semibold text-ink/80">
                                 <span
                                   className={`h-2 w-2 rounded-full ${row.color}`}
                                 />
@@ -1036,29 +1036,29 @@ export default function GstReportPage() {
                               </span>
 
                               {row.rate === 0 && (
-                                <span className="ml-2 text-[11px] text-slate-400">
+                                <span className="ml-2 text-[11px] text-ink/45">
                                   nil rated
                                 </span>
                               )}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/80">
                               {formatCurrency(row.taxable)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.cgst)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.sgst)}
                             </td>
 
-                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-800">
+                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-ink/90">
                               {formatCurrency(row.tax)}
                             </td>
 
-                            <td className="py-3 pl-3 pr-5 text-right tabular-nums text-slate-500">
+                            <td className="py-3 pl-3 pr-5 text-right tabular-nums text-ink/55">
                               {row.invoices}
                             </td>
                           </tr>
@@ -1066,7 +1066,7 @@ export default function GstReportPage() {
                       </tbody>
 
                       <tfoot>
-                        <tr className="border-t border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-800">
+                        <tr className="border-t border-ink/10 bg-paper/70 text-sm font-semibold text-ink/90">
                           <td className="py-3 pl-5 pr-3">Total</td>
 
                           <td className="px-3 py-3 text-right tabular-nums">
@@ -1122,50 +1122,50 @@ export default function GstReportPage() {
                   <div className="max-h-[420px] overflow-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400">
-                          <th scope="col" className="sticky top-0 z-10 bg-white py-2.5 pl-5 pr-3 text-left font-semibold">
+                        <tr className="border-b border-ink/[0.07] text-[11px] uppercase tracking-wider text-ink/45">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light py-2.5 pl-5 pr-3 text-left font-semibold">
                             HSN
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-left font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-left font-semibold">
                             Products
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Rate
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Qty
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Taxable
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             CGST
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             SGST
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white py-2.5 pl-3 pr-5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light py-2.5 pl-3 pr-5 text-right font-semibold">
                             Total tax
                           </th>
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-ink/5">
                         {summary.hsnRows.map((row) => (
                           <tr
                             key={`${row.hsn}|${row.rate}`}
-                            className="transition hover:bg-slate-50/60"
+                            className="transition hover:bg-paper/60"
                           >
                             <td className="py-3 pl-5 pr-3">
                               {row.hsn ? (
-                                <span className="font-mono text-xs font-semibold text-slate-700">
+                                <span className="font-mono text-xs font-semibold text-ink/80">
                                   {row.hsn}
                                 </span>
                               ) : (
@@ -1178,7 +1178,7 @@ export default function GstReportPage() {
 
                             <td className="max-w-56 px-3 py-3">
                               <span
-                                className="block truncate text-slate-600"
+                                className="block truncate text-ink/70"
                                 title={row.names.join(", ")}
                               >
                                 {row.names[0] ?? "—"}
@@ -1188,27 +1188,27 @@ export default function GstReportPage() {
                               </span>
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatTaxRate(row.rate)}%
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {row.quantity}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/80">
                               {formatCurrency(row.taxable)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.cgst)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.sgst)}
                             </td>
 
-                            <td className="py-3 pl-3 pr-5 text-right font-semibold tabular-nums text-slate-800">
+                            <td className="py-3 pl-3 pr-5 text-right font-semibold tabular-nums text-ink/90">
                               {formatCurrency(row.tax)}
                             </td>
                           </tr>
@@ -1218,7 +1218,7 @@ export default function GstReportPage() {
                   </div>
 
                   {summary.missingHsnLines > 0 && (
-                    <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
+                    <p className="border-t border-ink/[0.07] px-5 py-3 text-xs text-ink/45">
                       Add an HSN code to those products so the summary
                       matches your filing.
                     </p>
@@ -1246,78 +1246,78 @@ export default function GstReportPage() {
                   <div className="max-h-[440px] overflow-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400">
-                          <th scope="col" className="sticky top-0 z-10 bg-white py-2.5 pl-5 pr-3 text-left font-semibold">
+                        <tr className="border-b border-ink/[0.07] text-[11px] uppercase tracking-wider text-ink/45">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light py-2.5 pl-5 pr-3 text-left font-semibold">
                             Invoice
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-left font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-left font-semibold">
                             Date
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Taxable
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             CGST
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             SGST
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Total tax
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white px-3 py-2.5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light px-3 py-2.5 text-right font-semibold">
                             Gross
                           </th>
 
-                          <th scope="col" className="sticky top-0 z-10 bg-white py-2.5 pl-3 pr-5 text-right font-semibold">
+                          <th scope="col" className="sticky top-0 z-10 bg-paper-light py-2.5 pl-3 pr-5 text-right font-semibold">
                             Payment
                           </th>
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-ink/5">
                         {summary.invoices.map((row) => (
                           <tr
                             key={row.id}
-                            className="transition hover:bg-slate-50/60"
+                            className="transition hover:bg-paper/60"
                           >
                             <td className="py-3 pl-5 pr-3">
-                              <span className="whitespace-nowrap font-mono text-xs font-semibold text-slate-700">
+                              <span className="whitespace-nowrap font-mono text-xs font-semibold text-ink/80">
                                 {row.invoiceNumber}
                               </span>
                             </td>
 
-                            <td className="whitespace-nowrap px-3 py-3 text-slate-500">
+                            <td className="whitespace-nowrap px-3 py-3 text-ink/55">
                               {formatDay(new Date(row.createdAt))}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/80">
                               {formatCurrency(row.taxable)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.cgst)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/55">
                               {formatCurrency(row.sgst)}
                             </td>
 
-                            <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-3 py-3 text-right tabular-nums text-ink/80">
                               {formatCurrency(row.tax)}
                             </td>
 
-                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-800">
+                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-ink/90">
                               {formatCurrency(row.total)}
                             </td>
 
-                            <td className="py-3 pl-3 pr-5 text-right text-xs font-medium uppercase tracking-wide text-slate-400">
+                            <td className="py-3 pl-3 pr-5 text-right text-xs font-medium uppercase tracking-wide text-ink/45">
                               {row.paymentMethod}
                             </td>
                           </tr>
@@ -1338,25 +1338,25 @@ export default function GstReportPage() {
                       </p>
                     </div>
 
-                    <FileDown size={18} className="text-slate-400" />
+                    <FileDown size={18} className="text-ink/45" />
                   </div>
 
                   <div className="grid gap-3 p-5 lg:grid-cols-3">
                     <button
                       type="button"
                       onClick={handleExportRateWise}
-                      className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                      className="flex items-start gap-3 rounded-xl border border-ink/10 p-4 text-left transition hover:border-indigo-700/40 hover:bg-indigo-700/[0.04]"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800">
                         <Landmark size={16} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800">
+                        <p className="text-sm font-semibold text-ink/90">
                           Rate-wise · GSTR-1 §7
                         </p>
 
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink/45">
                           Place of supply, taxable value, CGST and SGST for
                           each rate.
                         </p>
@@ -1366,18 +1366,18 @@ export default function GstReportPage() {
                     <button
                       type="button"
                       onClick={handleExportHsn}
-                      className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                      className="flex items-start gap-3 rounded-xl border border-ink/10 p-4 text-left transition hover:border-indigo-700/40 hover:bg-indigo-700/[0.04]"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700/10 text-emerald-800">
                         <Sigma size={16} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800">
+                        <p className="text-sm font-semibold text-ink/90">
                           HSN summary · Table 12
                         </p>
 
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink/45">
                           Quantity, taxable value and tax per HSN and rate.
                         </p>
                       </div>
@@ -1386,18 +1386,18 @@ export default function GstReportPage() {
                     <button
                       type="button"
                       onClick={handleExportInvoices}
-                      className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                      className="flex items-start gap-3 rounded-xl border border-ink/10 p-4 text-left transition hover:border-indigo-700/40 hover:bg-indigo-700/[0.04]"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/20 text-amber-900">
                         <Receipt size={16} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800">
+                        <p className="text-sm font-semibold text-ink/90">
                           Invoice register
                         </p>
 
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink/45">
                           Every tax invoice with its tax split, for
                           reconciliation.
                         </p>
@@ -1405,7 +1405,7 @@ export default function GstReportPage() {
                     </button>
                   </div>
 
-                  <p className="border-t border-slate-100 px-5 py-3 text-xs leading-relaxed text-slate-400">
+                  <p className="border-t border-ink/[0.07] px-5 py-3 text-xs leading-relaxed text-ink/45">
                     Place of supply and GSTIN come from Settings. These are
                     working sheets — review the totals before uploading them
                     to the GST portal.

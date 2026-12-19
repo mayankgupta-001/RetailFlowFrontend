@@ -16,6 +16,8 @@ const pageTitles: Record<string, string> = {
   "/discounts": "Discounts",
   "/analytics": "Analytics",
   "/reports": "Sales Report",
+  "/returns": "Returns",
+  "/returns-report": "Returns Report",
   "/gst": "GST Report",
   "/users": "Users",
   "/settings": "Settings",
@@ -34,7 +36,7 @@ export default function Topbar({ onMenuClick, cartCount = 0 }: TopbarProps) {
   });
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-ink/10 bg-paper/90 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -49,48 +51,48 @@ export default function Topbar({ onMenuClick, cartCount = 0 }: TopbarProps) {
             already renders an h1, and duplicating it wasted a third of
             the bar. */}
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          <p className="font-label text-[9px] font-medium uppercase tracking-[0.18em] text-ink/40">
             RetailFlow
           </p>
 
-          <p className="truncate text-sm font-semibold text-slate-800">
+          <p className="truncate text-[13px] font-semibold tracking-[-0.01em] text-ink">
             {title}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 md:inline-flex">
-          <CalendarDays size={14} className="text-slate-400" />
+        <span className="hidden items-center gap-1.5 rounded-md border border-ink/15 bg-paper-light px-2.5 py-1.5 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-ink/55 md:inline-flex">
+          <CalendarDays size={13} className="text-ink/40" />
           {today}
         </span>
 
         <Link
           to="/checkout"
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-paper-light text-ink/60 transition hover:border-ink/35 hover:bg-white hover:text-ink"
           aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
         >
-          <ShoppingCart size={18} />
+          <ShoppingCart size={17} />
 
           {cartCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-md bg-ochre px-1 font-label text-[9px] font-medium text-ink ring-2 ring-paper">
               {cartCount}
             </span>
           )}
         </Link>
 
-        <div className="hidden items-center gap-2.5 border-l border-slate-200 pl-3 sm:flex">
+        <div className="hidden items-center gap-2.5 border-l border-ink/10 pl-3 sm:flex">
           <div className="text-right">
-            <p className="text-sm font-semibold leading-tight text-slate-800">
+            <p className="text-[13px] font-semibold leading-tight text-ink">
               {user?.username}
             </p>
 
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="font-label text-[9px] font-medium uppercase tracking-[0.14em] text-ink/40">
               {user?.role}
             </p>
           </div>
 
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-xs font-semibold text-paper">
             {user?.username?.charAt(0).toUpperCase() || "U"}
           </div>
         </div>

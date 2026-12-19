@@ -200,7 +200,7 @@ export default function ProductsPage({
       )}
 
       {displayError && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           {displayError}
         </div>
       )}
@@ -209,10 +209,10 @@ export default function ProductsPage({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((item) => (
             <div key={item} className="rf-card animate-pulse space-y-4 p-5">
-              <div className="h-4 w-32 rounded bg-slate-200" />
-              <div className="h-16 w-full rounded-xl bg-slate-100" />
-              <div className="h-4 w-24 rounded bg-slate-200" />
-              <div className="h-9 w-full rounded-xl bg-slate-100" />
+              <div className="h-4 w-32 rounded bg-ink/10" />
+              <div className="h-16 w-full rounded-xl bg-ink/[0.05]" />
+              <div className="h-4 w-24 rounded bg-ink/10" />
+              <div className="h-9 w-full rounded-xl bg-ink/[0.05]" />
             </div>
           ))}
         </div>
@@ -221,7 +221,7 @@ export default function ProductsPage({
           <>
             <LowStockBanner products={products} />
 
-            <div className="space-y-3">
+            <div className="rf-card space-y-3 p-4">
               <ProductSearchBar
                 value={searchQuery}
                 onChange={handleSearchChange}
@@ -246,7 +246,7 @@ export default function ProductsPage({
                 </div>
               )}
 
-              <p className="text-xs text-slate-400">
+              <p className="font-label text-[10px] uppercase tracking-[0.1em] text-ink/45">
                 {totalElements === 0
                   ? "No products match your filters."
                   : `Showing ${firstVisible}–${lastVisible} of ${totalElements}`}

@@ -22,18 +22,18 @@ const toastStyles: Record<
 > = {
   success: {
     icon: CircleCheck,
-    className: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    iconClassName: "text-emerald-600",
+    className: "border-emerald-700/25 bg-paper-light text-ink",
+    iconClassName: "text-emerald-700",
   },
   error: {
     icon: CircleAlert,
-    className: "border-red-200 bg-red-50 text-red-900",
+    className: "border-red-600/25 bg-paper-light text-ink",
     iconClassName: "text-red-600",
   },
   info: {
     icon: Info,
-    className: "border-slate-200 bg-white text-slate-800",
-    iconClassName: "text-indigo-600",
+    className: "border-indigo-700/25 bg-paper-light text-ink",
+    iconClassName: "text-indigo-700",
   },
 };
 
@@ -68,7 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg shadow-slate-900/5 ${style.className}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-[4px_4px_0_0_rgba(22,23,19,0.08)] ${style.className}`}
             >
               <Icon size={18} className={`mt-0.5 shrink-0 ${style.iconClassName}`} />
 
@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="shrink-0 rounded p-0.5 opacity-50 transition hover:opacity-100"
+                className="shrink-0 rounded p-0.5 text-ink/45 transition hover:text-ink"
                 aria-label="Dismiss notification"
               >
                 <X size={14} />

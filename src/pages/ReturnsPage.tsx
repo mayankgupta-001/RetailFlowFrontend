@@ -44,9 +44,9 @@ const filters: { value: StatusFilter; label: string }[] = [
 ];
 
 const statusStyles: Record<SaleReturnStatus, string> = {
-  PENDING: "bg-amber-50 text-amber-700",
-  APPROVED: "bg-emerald-50 text-emerald-700",
-  REJECTED: "bg-red-50 text-red-600",
+  PENDING: "bg-amber-400/20 text-amber-900",
+  APPROVED: "bg-emerald-700/10 text-emerald-800",
+  REJECTED: "bg-red-600/10 text-red-700",
 };
 
 function formatCurrency(value: number): string {
@@ -203,7 +203,7 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
         subtitle="Review cashier requests. Stock and money only move when a return is approved."
         actions={
           <>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+            <div className="inline-flex rounded-xl border border-ink/10 bg-paper-light p-1">
               {filters.map((filter) => (
                 <button
                   key={filter.value}
@@ -214,8 +214,8 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                   }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     statusFilter === filter.value
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-500 hover:bg-slate-50"
+                      ? "bg-ink text-white"
+                      : "text-ink/55 hover:bg-paper"
                   }`}
                 >
                   {filter.label}
@@ -244,7 +244,7 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
         <div className="relative">
           <Search
             size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/45"
           />
 
           <input
@@ -259,14 +259,14 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
           />
         </div>
 
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-ink/45">
           {totalElements} return{totalElements === 1 ? "" : "s"} match this
           filter.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-600/25 bg-red-600/10 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -275,9 +275,9 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
         <div className="space-y-4">
           {[1, 2, 3].map((item) => (
             <div key={item} className="rf-card animate-pulse space-y-3 p-5">
-              <div className="h-4 w-48 rounded bg-slate-200" />
-              <div className="h-3 w-32 rounded bg-slate-100" />
-              <div className="h-3 w-64 rounded bg-slate-100" />
+              <div className="h-4 w-48 rounded bg-ink/10" />
+              <div className="h-3 w-32 rounded bg-ink/[0.05]" />
+              <div className="h-3 w-64 rounded bg-ink/[0.05]" />
             </div>
           ))}
         </div>
@@ -308,7 +308,7 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-mono text-sm font-semibold text-slate-800">
+                        <p className="font-mono text-sm font-semibold text-ink/90">
                           {saleReturn.returnNumber}
                         </p>
 
@@ -328,13 +328,13 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                         </span>
 
                         {saleReturn.creditNoteNumber && (
-                          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[10px] font-semibold text-slate-600">
+                          <span className="inline-flex rounded-full bg-ink/[0.05] px-2.5 py-1 font-mono text-[10px] font-semibold text-ink/70">
                             {saleReturn.creditNoteNumber}
                           </span>
                         )}
                       </div>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-ink/55">
                         Invoice{" "}
                         <span className="font-mono">
                           {saleReturn.invoiceNumber}
@@ -347,20 +347,20 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                     </div>
 
                     <div className="text-right">
-                      <p className="text-lg font-bold tabular-nums text-slate-900">
+                      <p className="text-lg font-bold tabular-nums text-ink">
                         {formatCurrency(saleReturn.refundAmount)}
                       </p>
 
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink/55">
                         {saleReturn.refundMethod} ·{" "}
                         {saleReturn.restocked ? "restocked" : "not restocked"}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+                  <div className="mt-4 overflow-hidden rounded-xl border border-ink/10">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-slate-200 bg-slate-50">
+                      <thead className="border-b border-ink/10 bg-paper">
                         <tr>
                           <th className="rf-th">Item</th>
                           <th className="rf-th text-right">Qty</th>
@@ -368,18 +368,18 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-ink/[0.07]">
                         {saleReturn.items.map((item) => (
                           <tr key={item.id}>
-                            <td className="px-4 py-2 text-slate-700">
+                            <td className="px-4 py-2 text-ink/80">
                               {item.productName}
                             </td>
 
-                            <td className="px-4 py-2 text-right tabular-nums text-slate-600">
+                            <td className="px-4 py-2 text-right tabular-nums text-ink/70">
                               {item.quantity}
                             </td>
 
-                            <td className="px-4 py-2 text-right tabular-nums text-slate-800">
+                            <td className="px-4 py-2 text-right tabular-nums text-ink/90">
                               {formatCurrency(item.refundAmount)}
                             </td>
                           </tr>
@@ -389,11 +389,11 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                    <div className="space-y-1 text-xs text-slate-500">
+                    <div className="space-y-1 text-xs text-ink/55">
                       {saleReturn.reason && (
                         <p>
                           Reason:{" "}
-                          <span className="text-slate-700">
+                          <span className="text-ink/80">
                             {saleReturn.reason}
                           </span>
                         </p>
@@ -465,8 +465,8 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
           )}
 
           {totalElements > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-paper-light px-4 py-3">
+              <p className="text-xs text-ink/55">
                 Page {page + 1} of {Math.max(totalPages, 1)} ·{" "}
                 {totalElements} return{totalElements === 1 ? "" : "s"}
               </p>
@@ -503,7 +503,7 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
 
       {rejectTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Reject return"
@@ -511,15 +511,15 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-ink/15 bg-paper-light shadow-[6px_6px_0_0_rgba(22,23,19,0.12)]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-ink/[0.07] px-6 py-4">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-ink">
                   Reject return
                 </h3>
 
-                <p className="mt-0.5 font-mono text-xs text-slate-400">
+                <p className="mt-0.5 font-mono text-xs text-ink/45">
                   {rejectTarget.returnNumber}
                 </p>
               </div>
@@ -549,13 +549,13 @@ export default function ReturnsPage({ onStockChanged }: ReturnsPageProps) {
                 className="rf-input resize-none"
               />
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink/55">
                 Rejecting releases the reserved quantity so the item can be
                 returned again or the sale can be voided.
               </p>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+            <div className="flex justify-end gap-2 border-t border-ink/[0.07] bg-paper/60 px-6 py-4">
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}

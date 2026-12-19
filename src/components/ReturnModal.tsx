@@ -194,7 +194,7 @@ export default function ReturnModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Create return"
@@ -203,15 +203,15 @@ export default function ReturnModal({
       <form
         onSubmit={handleSubmit}
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink/15 bg-paper-light shadow-[6px_6px_0_0_rgba(22,23,19,0.12)]"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/[0.07] px-6 py-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-ink">
               Return items
             </h3>
 
-            <p className="mt-0.5 font-mono text-xs text-slate-400">
+            <p className="mt-0.5 font-mono text-xs text-ink/45">
               {sale.invoiceNumber} · {formatCurrency(sale.total)}
             </p>
           </div>
@@ -230,7 +230,7 @@ export default function ReturnModal({
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-xl border border-red-600/25 bg-red-600/10 p-3 text-sm text-red-700"
             >
               {error}
             </p>
@@ -239,7 +239,7 @@ export default function ReturnModal({
           <div>
             <p className="rf-label">Items to return</p>
 
-            <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
+            <div className="divide-y divide-ink/[0.07] overflow-hidden rounded-xl border border-ink/10">
               {sale.items.map((item) => {
                 const remaining = returnableQuantity(item);
                 const selected = quantities[item.id] ?? 0;
@@ -249,15 +249,15 @@ export default function ReturnModal({
                   <div
                     key={item.id}
                     className={`flex flex-wrap items-center gap-3 p-3 ${
-                      remaining === 0 ? "bg-slate-50/70 opacity-60" : ""
+                      remaining === 0 ? "bg-paper/70 opacity-60" : ""
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-800">
+                      <p className="truncate text-sm font-medium text-ink/90">
                         {item.productName}
                       </p>
 
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-ink/55">
                         Sold {item.quantity}
                         {(item.returnedQuantity ?? 0) > 0 &&
                           ` · returned ${item.returnedQuantity}`}
@@ -283,7 +283,7 @@ export default function ReturnModal({
                         className="rf-input w-20 text-center tabular-nums"
                       />
 
-                      <span className="w-24 text-right text-sm tabular-nums text-slate-600">
+                      <span className="w-24 text-right text-sm tabular-nums text-ink/70">
                         {formatCurrency(refund)}
                       </span>
                     </div>
@@ -331,42 +331,42 @@ export default function ReturnModal({
             </div>
           </div>
 
-          <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-3">
+          <label className="flex items-start gap-3 rounded-xl border border-ink/10 p-3">
             <input
               type="checkbox"
               checked={restocked}
               onChange={(event) => setRestocked(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300"
+              className="mt-0.5 h-4 w-4 rounded border-ink/20"
             />
 
             <span>
-              <span className="block text-sm font-medium text-slate-800">
+              <span className="block text-sm font-medium text-ink/90">
                 Restock these items
               </span>
 
-              <span className="mt-0.5 block text-xs text-slate-500">
+              <span className="mt-0.5 block text-xs text-ink/55">
                 Turn this off for damaged goods: the customer is still refunded,
                 but the units are not put back on the shelf.
               </span>
             </span>
           </label>
 
-          <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+          <p className="rounded-xl bg-paper p-3 text-xs leading-relaxed text-ink/55">
             {isAdmin
               ? "As an admin, this return is approved immediately: stock and money move now."
               : "This request waits for an admin to approve it. Stock and money only move after approval."}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.07] bg-paper/60 px-6 py-4">
           <div className="text-sm">
-            <span className="text-slate-500">Refund preview: </span>
+            <span className="text-ink/55">Refund preview: </span>
 
-            <span className="font-semibold tabular-nums text-slate-900">
+            <span className="font-semibold tabular-nums text-ink">
               {formatCurrency(refundTotal)}
             </span>
 
-            <span className="ml-1 text-xs text-slate-400">
+            <span className="ml-1 text-xs text-ink/45">
               ({totalQuantity} item{totalQuantity === 1 ? "" : "s"})
             </span>
           </div>

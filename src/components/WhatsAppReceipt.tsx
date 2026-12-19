@@ -132,7 +132,7 @@ export default function WhatsAppReceipt({
       {error ? (
         <p
           role="alert"
-          className="rounded-lg bg-red-50 p-2 text-xs text-red-600"
+          className="rounded-lg bg-red-600/10 p-2 text-xs text-red-600"
         >
           {error}
         </p>

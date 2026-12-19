@@ -28,11 +28,11 @@ export default function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-x-5 gap-y-4 border-b border-ink/10 pb-5">
       <div className="min-w-0">
         {eyebrow && (
           <div className="rf-eyebrow">
-            {Icon && <Icon size={14} />}
+            {Icon && <Icon size={13} />}
             {eyebrow}
           </div>
         )}

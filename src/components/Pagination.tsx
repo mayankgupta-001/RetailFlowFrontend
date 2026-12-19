@@ -26,10 +26,10 @@ export default function Pagination({
     <div
       className={
         className ??
-        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3"
+        "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-paper-light px-4 py-3"
       }
     >
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink/55">
         Page {page + 1} of {Math.max(totalPages, 1)} · {totalElements}{" "}
         {itemLabel}
         {totalElements === 1 ? "" : "s"}

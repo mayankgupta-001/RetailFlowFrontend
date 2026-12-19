@@ -15,7 +15,7 @@ export default function ProductSearchBar({
     <div className="relative">
       <Search
         size={18}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/45"
       />
 
       <input
