@@ -6,6 +6,7 @@ import {
 
 import {
   Camera,
+  Check,
   ScanBarcode,
   ShoppingCart,
   Trash2,
@@ -82,6 +83,16 @@ function createIdempotencyKey(): string {
   return `ck-${Date.now().toString(36)}-${Math.random()
     .toString(36)
     .slice(2, 10)}`;
+}
+
+function formatReceiptDate(value: string): string {
+  return new Date(value).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export default function CheckoutPage({
@@ -606,169 +617,245 @@ export default function CheckoutPage({
   /* ---------------- Receipt ---------------- */
 
   if (receipt) {
+    const shopName = store?.shopName?.trim() || "RetailFlow";
+    const contactLine = [
+      store?.phone,
+      store?.stateCode ? `State ${store.stateCode}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const isTaxInvoice =
+      receipt.taxAmount != null && Boolean(store?.gstRegistered);
+    const taxGroups =
+      receipt.taxAmount != null
+        ? groupTaxByRate(receipt.items)
+        : [];
+
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-emerald-700/15 bg-emerald-700/10 text-emerald-800">
-            <ShoppingCart size={26} />
+        <div className="mb-7 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-700/20 bg-emerald-700/10 text-emerald-800">
+            <Check size={22} strokeWidth={2.25} />
           </div>
 
-          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.035em] text-ink">
+          <p className="mt-4 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-ink/45">
+            {isTaxInvoice ? "Tax invoice" : "Invoice"} ·{" "}
+            {receipt.invoiceNumber}
+          </p>
+
+          <h1 className="mt-1.5 font-display text-4xl italic leading-tight tracking-[-0.02em] text-ink">
             Sale complete
           </h1>
 
-          <p className="mt-1 text-sm text-ink/55">
-            Invoice{" "}
-            <span className="font-mono font-semibold text-ink/80">
-              {receipt.invoiceNumber}
+          <p className="mt-2 text-sm text-ink/55">
+            Payment received via{" "}
+            <span className="font-semibold text-ink/80">
+              {receipt.paymentMethod}
             </span>
+            .
           </p>
         </div>
 
-        <div className="rf-card overflow-hidden">
-          <div className="rf-card-header bg-paper/70">
-            <h2 className="rf-section-title">Receipt</h2>
-          </div>
+        {/* Torn receipt paper */}
+        <div className="mx-auto max-w-[420px] drop-shadow-[0_18px_24px_rgba(21,23,19,0.14)]">
+          <article className="rf-receipt bg-paper-light px-6 pb-12 pt-7 font-label text-[11px] leading-[1.75] text-ink sm:px-8">
+            <header className="text-center">
+              <p className="text-[9px] font-medium uppercase tracking-[0.22em] text-ink/45">
+                Store receipt
+              </p>
 
-          <div className="divide-y divide-ink/[0.07]">
-            {receipt.items.map(
-              (item) => (
+              <h2 className="mt-1.5 font-display text-3xl italic leading-none tracking-[-0.02em]">
+                {shopName}
+              </h2>
+
+              {store?.address && (
+                <p className="mx-auto mt-2 max-w-[62mm] whitespace-pre-line text-[10px] leading-relaxed text-ink/55">
+                  {store.address}
+                </p>
+              )}
+
+              {contactLine && (
+                <p className="mt-0.5 text-[10px] text-ink/55">
+                  {contactLine}
+                </p>
+              )}
+
+              {store?.gstin && (
+                <p className="mt-0.5 text-[10px] text-ink/55">
+                  GSTIN {store.gstin}
+                </p>
+              )}
+            </header>
+
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink pt-2.5 text-[9px] font-semibold uppercase tracking-[0.14em]">
+              <span>{isTaxInvoice ? "Tax invoice" : "Invoice"}</span>
+              <span className="font-medium tracking-[0.08em] text-ink/50">
+                Original
+              </span>
+            </div>
+
+            {receipt.voided && (
+              <p className="mt-2 border border-ink bg-ink px-2 py-1 text-center text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-light">
+                Voided — not a valid receipt
+              </p>
+            )}
+
+            <dl className="mt-3 space-y-1 text-[10px]">
+              <div className="flex justify-between gap-3">
+                <dt className="uppercase tracking-[0.08em] text-ink/50">
+                  Invoice
+                </dt>
+                <dd className="font-semibold">
+                  {receipt.invoiceNumber}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-3">
+                <dt className="uppercase tracking-[0.08em] text-ink/50">
+                  Date
+                </dt>
+                <dd className="text-right font-semibold">
+                  {formatReceiptDate(receipt.createdAt)}
+                </dd>
+              </div>
+
+              {receipt.soldBy && (
+                <div className="flex justify-between gap-3">
+                  <dt className="uppercase tracking-[0.08em] text-ink/50">
+                    Served by
+                  </dt>
+                  <dd className="font-semibold">{receipt.soldBy}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="my-4 border-t border-dashed border-ink/20" />
+
+            <ul className="space-y-2.5">
+              {receipt.items.map((item) => {
+                const unitPrice =
+                  item.quantity > 0
+                    ? item.subtotal / item.quantity
+                    : item.subtotal;
+                const meta = [
+                  item.hsnCode ? `HSN ${item.hsnCode}` : "",
+                  item.taxRate
+                    ? `GST ${formatTaxRate(item.taxRate)}%`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+
+                return (
+                  <li
+                    key={item.id}
+                    className="flex items-start justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-body text-[13px] font-semibold leading-snug text-ink">
+                        {item.productName}
+                      </p>
+
+                      <p className="mt-0.5 text-[10px] text-ink/50">
+                        {item.quantity} × ₹{unitPrice.toFixed(2)}
+                        {meta ? ` · ${meta}` : ""}
+                      </p>
+                    </div>
+
+                    <p className="shrink-0 font-semibold tabular-nums text-ink">
+                      ₹{item.subtotal.toFixed(2)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="my-4 border-t border-dashed border-ink/20" />
+
+            <div className="space-y-1 tabular-nums text-[11px]">
+              <div className="flex justify-between gap-3 text-ink/60">
+                <span>Subtotal</span>
+                <span>₹{receipt.subtotal.toFixed(2)}</span>
+              </div>
+
+              {receipt.discount > 0 && (
+                <div className="flex justify-between gap-3 text-indigo-700">
+                  <span>Discount</span>
+                  <span>−₹{receipt.discount.toFixed(2)}</span>
+                </div>
+              )}
+
+              {taxGroups.map((group) => (
                 <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 p-4"
+                  key={group.rate}
+                  className="space-y-1 border-t border-dashed border-ink/20 pt-2"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-ink/90">
-                      {item.productName}
-                    </p>
-
-                    <p className="mt-1 text-xs text-ink/45">
-                      {item.quantity} × ₹
-                      {(
-                        item.subtotal /
-                        item.quantity
-                      ).toFixed(2)}
-                    </p>
+                  <div className="flex justify-between gap-3 font-medium text-ink/80">
+                    <span>
+                      GST {formatTaxRate(group.rate)}% included
+                    </span>
+                    <span>₹{group.taxAmount.toFixed(2)}</span>
                   </div>
 
-                  <p className="font-semibold text-ink">
-                    ₹
-                    {item.subtotal.toFixed(
-                      2
-                    )}
-                  </p>
+                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
+                    <span>Taxable value</span>
+                    <span>₹{group.taxableAmount.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
+                    <span>
+                      CGST {formatTaxRate(group.rate / 2)}%
+                    </span>
+                    <span>₹{group.cgstAmount.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
+                    <span>
+                      SGST {formatTaxRate(group.rate / 2)}%
+                    </span>
+                    <span>₹{group.sgstAmount.toFixed(2)}</span>
+                  </div>
                 </div>
-              )
-            )}
-          </div>
+              ))}
 
-          <div className="space-y-3 border-t border-ink/10 p-5">
-            <div className="flex justify-between text-sm">
-              <span className="text-ink/55">
-                Subtotal
-              </span>
-
-              <span className="font-medium text-ink/90">
-                ₹
-                {receipt.subtotal.toFixed(
-                  2
-                )}
-              </span>
+              <div className="mt-2 flex items-baseline justify-between gap-3 border-t-2 border-ink pt-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                  Total
+                </span>
+                <span className="font-body text-2xl font-bold tracking-[-0.02em] tabular-nums">
+                  ₹{receipt.total.toFixed(2)}
+                </span>
+              </div>
             </div>
 
-            <div className="flex justify-between text-sm">
-              <span className="text-ink/55">
-                Discount
-              </span>
-
-              <span className="font-medium text-emerald-600">
-                -₹
-                {receipt.discount.toFixed(
-                  2
-                )}
-              </span>
-            </div>
-
-            {receipt.taxAmount != null && (
-              <>
-                {groupTaxByRate(receipt.items).map(
-                  (group) => (
-                    <div
-                      key={group.rate}
-                      className="space-y-1 border-t border-dashed border-ink/10 pt-3 text-xs text-ink/55"
-                    >
-                      <div className="flex justify-between">
-                        <span>
-                          Taxable value (
-                          {formatTaxRate(group.rate)}
-                          %)
-                        </span>
-
-                        <span>
-                          ₹
-                          {group.taxableAmount.toFixed(
-                            2
-                          )}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span>
-                          CGST{" "}
-                          {formatTaxRate(group.rate / 2)}
-                          %
-                        </span>
-
-                        <span>
-                          ₹
-                          {group.cgstAmount.toFixed(2)}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span>
-                          SGST{" "}
-                          {formatTaxRate(group.rate / 2)}
-                          %
-                        </span>
-
-                        <span>
-                          ₹
-                          {group.sgstAmount.toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                )}
-              </>
-            )}
-
-            <div className="flex items-center justify-between border-t border-ink/10 pt-3">
-              <span className="font-semibold text-ink/80">
-                Total
-              </span>
-
-              <span className="text-2xl font-bold text-ink">
-                ₹
-                {receipt.total.toFixed(
-                  2
-                )}
-              </span>
-            </div>
-
-            <p className="text-sm text-ink/55">
-              Paid via{" "}
-              <span className="font-semibold text-ink/80">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-ink/20 pt-3 text-[9px] uppercase tracking-[0.1em]">
+              <span className="text-ink/50">Paid via</span>
+              <span className="rounded-full border border-ink px-2.5 py-0.5 font-semibold tracking-[0.1em]">
                 {receipt.paymentMethod}
               </span>
-            </p>
-          </div>
+            </div>
 
-          <div className="border-t border-ink/10 p-5">
+            <footer className="mt-6 text-center">
+              <p className="font-display text-xl italic leading-none">
+                Thank you
+              </p>
+              <p className="mt-1.5 text-[9px] text-ink/50">
+                Keep this receipt for returns
+              </p>
+              <p className="mt-3 text-[9px] uppercase tracking-[0.24em] text-ink/45">
+                {receipt.invoiceNumber}
+              </p>
+            </footer>
+          </article>
+        </div>
+
+        {/* Actions sit outside the receipt paper */}
+        <div className="mx-auto mt-6 max-w-[420px] space-y-4">
+          <div className="rf-card p-5">
             <div className="flex items-center gap-2">
               <MessageCircle
                 size={17}
-                className="text-emerald-600"
+                className="text-emerald-700"
               />
 
               <h2 className="text-sm font-semibold text-ink/90">
@@ -790,12 +877,10 @@ export default function CheckoutPage({
             </div>
           </div>
 
-          <div className="flex gap-3 border-t border-ink/10 bg-paper p-5">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={
-                handlePrintReceipt
-              }
+              onClick={handlePrintReceipt}
               className="rf-button-secondary flex-1"
             >
               <Printer size={17} />
@@ -804,9 +889,7 @@ export default function CheckoutPage({
 
             <button
               type="button"
-              onClick={() =>
-                setReceipt(null)
-              }
+              onClick={() => setReceipt(null)}
               title="Start a new sale (F4)"
               className="rf-button-primary flex-1"
             >
