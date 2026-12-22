@@ -17,6 +17,8 @@ const emptyForm: CreateProductRequest = {
   minStock: 0,
   category: "",
   taxRate: 0,
+  purchaseTaxRate: 0,
+  itcEligible: false,
   hsnCode: "",
 };
 
@@ -132,12 +134,12 @@ export default function AddProductForm({
 
         <div>
           <label className="rf-label">
-            Selling price
+            Selling price (incl. GST)
           </label>
 
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink/45">
-              â‚¹
+              ₹
             </span>
 
             <input
@@ -162,18 +164,18 @@ export default function AddProductForm({
           </div>
 
           <p className="rf-hint">
-            Include GST — the customer pays this amount.
+            MRP — GST is included in this amount; the customer pays this.
           </p>
         </div>
 
         <div>
           <label className="rf-label">
-            Cost price
+            Cost price (incl. GST)
           </label>
 
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink/45">
-              â‚¹
+              ₹
             </span>
 
             <input
@@ -196,6 +198,10 @@ export default function AddProductForm({
               className="rf-input pl-8"
             />
           </div>
+
+          <p className="rf-hint">
+            Supplier price including purchase GST.
+          </p>
         </div>
 
         <div>
@@ -247,7 +253,7 @@ export default function AddProductForm({
         </div>
         <div>
           <label className="rf-label">
-            GST rate (%)
+            Selling GST rate (%)
           </label>
 
           <input
@@ -267,7 +273,33 @@ export default function AddProductForm({
           />
 
           <p className="rf-hint">
-            Common slabs: 0, 5, 12, 18, 28.
+            GST included in the selling price. Common slabs: 0, 5, 12, 18, 28.
+          </p>
+        </div>
+
+        <div>
+          <label className="rf-label">
+            Purchase GST rate (%)
+          </label>
+
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            placeholder="0"
+            value={form.purchaseTaxRate ?? 0}
+            onChange={(e) =>
+              updateForm({
+                purchaseTaxRate:
+                  parseFloat(e.target.value) || 0,
+              })
+            }
+            className="rf-input"
+          />
+
+          <p className="rf-hint">
+            GST included in the cost price; may differ from selling GST.
           </p>
         </div>
 
@@ -291,6 +323,31 @@ export default function AddProductForm({
             className="rf-input font-mono"
           />
         </div>
+
+        <label className="flex items-start gap-3 rounded-xl border border-ink/10 p-3 md:col-span-2">
+          <input
+            type="checkbox"
+            checked={form.itcEligible ?? false}
+            onChange={(e) =>
+              updateForm({
+                itcEligible: e.target.checked,
+              })
+            }
+            className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-indigo-700"
+          />
+
+          <span>
+            <span className="block text-sm font-medium text-ink/90">
+              Input tax credit (ITC) eligible
+            </span>
+
+            <span className="mt-0.5 block text-xs text-ink/55">
+              When eligible, purchase GST is recoverable and cost of goods
+              sold uses the GST-exclusive cost. Otherwise the full
+              GST-inclusive cost is used.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="flex justify-end border-t border-ink/10 pt-5">

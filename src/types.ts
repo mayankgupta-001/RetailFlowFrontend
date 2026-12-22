@@ -10,6 +10,12 @@ export interface Product {
   // GST rate baked into the tax-inclusive sellingPrice, plus the HSN
   // code printed on tax invoices. Rates default to 0 (no GST).
   taxRate: number;
+  // GST rate baked into the tax-inclusive costPrice. It is independent
+  // of the selling-side rate.
+  purchaseTaxRate: number;
+  // Whether purchase GST is recoverable as input tax credit. When true,
+  // COGS uses the GST-exclusive cost; otherwise the full inclusive cost.
+  itcEligible: boolean;
   hsnCode: string | null;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +30,8 @@ export interface CreateProductRequest {
   minStock: number;
   category?: string;
   taxRate?: number;
+  purchaseTaxRate?: number;
+  itcEligible?: boolean;
   hsnCode?: string;
 }
 
@@ -44,6 +52,11 @@ export interface SaleItemResponse {
   // recorded before margin tracking existed, and on cashier-facing
   // invoice reads (the admin report is the only caller that gets it).
   costPrice: number | null;
+  // Purchase-side GST snapshot, same admin-only exposure as costPrice.
+  // purchaseTaxRate is the rate baked into costPrice, and itcEligible
+  // says whether that input GST was recoverable for this sale.
+  purchaseTaxRate: number | null;
+  itcEligible: boolean | null;
   quantity: number;
   subtotal: number;
   // Snapshot taken at checkout. Null on sales recorded before GST
@@ -267,6 +280,9 @@ export interface UpdateProductRequest {
   // Omitting taxRate keeps the stored rate on the backend, so an older
   // client can't silently zero a product's GST.
   taxRate?: number;
+  // Same null-keeps-stored-value rule for purchase GST and ITC.
+  purchaseTaxRate?: number;
+  itcEligible?: boolean;
   hsnCode?: string;
 }
 

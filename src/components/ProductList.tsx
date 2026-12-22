@@ -87,12 +87,42 @@ export default function ProductList({
                 ₹{product.sellingPrice.toFixed(2)}
               </span>
 
-              {product.taxRate > 0 && (
+              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-ink/45">
+                incl. GST
+              </span>
+            </div>
+
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className="rf-badge-neutral">
+                Selling GST {formatTaxRate(product.taxRate)}%
+              </span>
+
+              {isAdmin && (
                 <span className="rf-badge-neutral">
-                  GST {formatTaxRate(product.taxRate)}%
+                  Purchase GST {formatTaxRate(product.purchaseTaxRate)}%
                 </span>
               )}
             </div>
+
+            {isAdmin && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/55">
+                <span>
+                  {product.costPrice != null
+                    ? `Cost incl. GST ₹${product.costPrice.toFixed(2)}`
+                    : "No cost price set"}
+                </span>
+
+                <span
+                  className={
+                    product.itcEligible
+                      ? "font-medium text-emerald-700"
+                      : "text-ink/45"
+                  }
+                >
+                  {product.itcEligible ? "ITC eligible" : "ITC not eligible"}
+                </span>
+              </div>
+            )}
 
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55">
               <span className="inline-flex items-center gap-1.5">
