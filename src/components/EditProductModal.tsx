@@ -26,6 +26,8 @@ export default function EditProductModal({
       minStock: product.minStock,
       category: product.category ?? "",
       taxRate: product.taxRate ?? 0,
+      purchaseTaxRate: product.purchaseTaxRate ?? 0,
+      itcEligible: product.itcEligible ?? false,
       hsnCode: product.hsnCode ?? "",
     });
   }
@@ -103,7 +105,7 @@ export default function EditProductModal({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="rf-label">Selling price</label>
+              <label className="rf-label">Selling price (incl. GST)</label>
 
               <input
                 required
@@ -116,10 +118,14 @@ export default function EditProductModal({
                 }
                 className="rf-input tabular-nums"
               />
+
+              <p className="rf-hint">
+                GST-inclusive amount the customer pays.
+              </p>
             </div>
 
             <div>
-              <label className="rf-label">Cost price</label>
+              <label className="rf-label">Cost price (incl. GST)</label>
 
               <input
                 type="number"
@@ -137,6 +143,10 @@ export default function EditProductModal({
                 }
                 className="rf-input tabular-nums"
               />
+
+              <p className="rf-hint">
+                Supplier price including purchase GST.
+              </p>
             </div>
           </div>
 
@@ -172,7 +182,7 @@ export default function EditProductModal({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="rf-label">GST rate (%)</label>
+              <label className="rf-label">Selling GST rate (%)</label>
 
               <input
                 type="number"
@@ -188,25 +198,73 @@ export default function EditProductModal({
                 }
                 className="rf-input tabular-nums"
               />
+
+              <p className="rf-hint">GST included in the selling price.</p>
             </div>
 
             <div>
-              <label className="rf-label">HSN code</label>
+              <label className="rf-label">Purchase GST rate (%)</label>
 
               <input
-                maxLength={8}
-                placeholder="Optional"
-                value={form.hsnCode ?? ""}
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={form.purchaseTaxRate ?? 0}
                 onChange={(e) =>
                   setForm({
                     ...form,
-                    hsnCode: e.target.value.replace(/\s/g, ""),
+                    purchaseTaxRate: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="rf-input font-mono"
+                className="rf-input tabular-nums"
               />
+
+              <p className="rf-hint">
+                GST included in the cost price; independent of selling GST.
+              </p>
             </div>
           </div>
+
+          <div>
+            <label className="rf-label">HSN code</label>
+
+            <input
+              maxLength={8}
+              placeholder="Optional"
+              value={form.hsnCode ?? ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  hsnCode: e.target.value.replace(/\s/g, ""),
+                })
+              }
+              className="rf-input font-mono"
+            />
+          </div>
+
+          <label className="flex items-start gap-3 rounded-xl border border-ink/10 p-3">
+            <input
+              type="checkbox"
+              checked={form.itcEligible ?? false}
+              onChange={(e) =>
+                setForm({ ...form, itcEligible: e.target.checked })
+              }
+              className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-indigo-700"
+            />
+
+            <span>
+              <span className="block text-sm font-medium text-ink/90">
+                Input tax credit (ITC) eligible
+              </span>
+
+              <span className="mt-0.5 block text-xs text-ink/55">
+                When eligible, purchase GST is recoverable and cost of goods
+                sold uses the GST-exclusive cost. Otherwise the full
+                GST-inclusive cost is used.
+              </span>
+            </span>
+          </label>
 
           <p className="rounded-xl bg-paper p-3 text-xs leading-relaxed text-ink/55">
             Barcode and current stock can't be changed here — the barcode is

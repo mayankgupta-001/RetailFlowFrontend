@@ -184,6 +184,8 @@ export default function ProductsPage({
 
               <p className="rf-section-subtitle">
                 Selling price includes GST — that is what the customer pays.
+                Cost price is also GST-inclusive; purchase GST and ITC eligibility
+                are recorded separately for margin reporting.
               </p>
             </div>
           </div>

@@ -11,6 +11,7 @@ import {
   netSaleTaxable,
   netSaleTotal,
 } from "./returns";
+import { costBasis } from "./margin";
 
 /*
  * The dashboard deliberately reuses the existing admin endpoints instead
@@ -197,13 +198,25 @@ function isCostedSale(sale: SaleResponse): boolean {
 }
 
 function saleCost(sale: SaleResponse): number {
-  return sale.items.reduce(
-    (sum, item) => sum + (item.costPrice ?? 0) * netItemQuantity(item),
-    0
-  );
+  return sale.items.reduce((sum, item) => {
+    // ITC-aware cost basis, matching the backend: GST-exclusive cost
+    // when input tax credit is claimable, otherwise the full
+    // GST-inclusive cost. Applied to net quantity after approved returns.
+    const lineCost = costBasis(
+      item.costPrice,
+      netItemQuantity(item),
+      item.purchaseTaxRate,
+      item.itcEligible
+    );
+
+    return sum + (lineCost ?? 0);
+  }, 0);
 }
 
 function saleProfit(sale: SaleResponse): number {
+  // Both sides are now on the same basis: netSaleTaxable is ex-GST,
+  // and saleCost is ex-GST when ITC is eligible. When ITC is not
+  // eligible the full GST-inclusive purchase cost is the expense.
   return netSaleTaxable(sale) - saleCost(sale);
 }
 

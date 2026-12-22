@@ -379,12 +379,12 @@ export default function DashboardPage({ products }: DashboardPageProps) {
           {/* Headline numbers */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              label="Net revenue"
+              label="Net revenue (incl. GST)"
               value={formatCurrency(dashboard.revenue)}
               icon={IndianRupee}
               tint="bg-indigo-700/10 text-indigo-800"
               badge={<DeltaBadge value={dashboard.revenueDelta} />}
-              note={`incl. ${formatCurrency(dashboard.taxCollected)} GST`}
+              note={`includes ${formatCurrency(dashboard.taxCollected)} GST`}
               to="/reports"
             />
 
@@ -396,12 +396,12 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               badge={<DeltaBadge value={dashboard.profitDelta} />}
               note={
                 dashboard.marginPct === null
-                  ? "Cost snapshots unavailable"
+                  ? "ITC-aware cost snapshots unavailable"
                   : `${dashboard.marginPct.toFixed(
                       1
                     )}% margin · ${dashboard.costCoveragePct.toFixed(
                       0
-                    )}% costed`
+                    )}% costed · ITC-aware COGS`
               }
               to="/analytics"
             />
@@ -445,7 +445,8 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                       : dashboard.window.bucket === "week"
                         ? "Weekly totals"
                         : "Daily totals"}{" "}
-                    · {dashboard.window.compareLabel}
+                    · {dashboard.window.compareLabel} · Revenue incl. GST ·
+                    Profit uses ITC-aware cost
                   </p>
                 </div>
 
@@ -494,7 +495,9 @@ export default function DashboardPage({ products }: DashboardPageProps) {
               <div className="rf-card-header">
                 <div>
                   <h2 className="rf-section-title">Top products</h2>
-                  <p className="rf-section-subtitle">By net units sold</p>
+                  <p className="rf-section-subtitle">
+                    By net units sold · GST-inclusive revenue
+                  </p>
                 </div>
 
                 <Link
@@ -623,7 +626,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
 
                   <div className="rounded-xl border border-amber-500/25 bg-amber-400/15 p-3">
                     <p className="font-label text-[9px] font-medium uppercase tracking-[0.12em] text-amber-900/60">
-                      Damaged cost
+                      Damaged cost (ITC-aware)
                     </p>
                     <p className="mt-1 text-lg font-bold tabular-nums text-amber-900">
                       {formatCurrency(dashboard.damagedCost)}

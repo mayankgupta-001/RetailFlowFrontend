@@ -27,6 +27,7 @@ import type {
 
 import { getReturnsReport, getSalesBetween } from "../api";
 import { downloadCsv, toCsv } from "../utils/csv";
+import { costBasis } from "../utils/margin";
 import {
   netItemQuantity,
   netItemSubtotal,
@@ -51,15 +52,18 @@ interface ProductSummary {
   id: number;
   name: string;
   units: number;
+  // GST-inclusive net line revenue (after returns, before invoice discount).
   revenue: number;
   invoices: number;
   // Margin data, accumulated only from lines that carry both a cost
-  // snapshot and the GST split. costedUnits tells us how much of the
-  // product's volume those figures actually cover.
+  // snapshot and the GST split. cost is ITC-aware: GST-exclusive when
+  // input tax credit is claimable, otherwise the full GST-inclusive cost.
+  // profitRevenue is the ex-GST taxable value. costedUnits tells us how
+  // much of the product's volume those figures actually cover.
   cost: number;
   profitRevenue: number;
   costedUnits: number;
-  // Month key (YYYY-MM) -> units and line revenue sold that month.
+  // Month key (YYYY-MM) -> units and GST-inclusive line revenue.
   months: Map<string, { units: number; revenue: number }>;
 }
 
@@ -224,11 +228,20 @@ function summariseProducts(sales: SaleResponse[]): ProductSummary[] {
 
       // Margin is only meaningful when the line knows its cost and its
       // post-discount taxable value. Older lines have neither, and are
-      // reported as uncovered instead of being guessed at.
+      // reported as uncovered instead of being guessed at. The cost
+      // basis is ITC-aware and applied to the net quantity.
       if (item.costPrice != null && item.taxableAmount != null) {
+        const lineCost =
+          costBasis(
+            item.costPrice,
+            quantity,
+            item.purchaseTaxRate,
+            item.itcEligible
+          ) ?? 0;
+
         entry.costedUnits += quantity;
         entry.profitRevenue += netItemTaxable(item);
-        entry.cost += item.costPrice * quantity;
+        entry.cost += lineCost;
       }
 
       const month = entry.months.get(key) ?? { units: 0, revenue: 0 };
@@ -258,8 +271,8 @@ function isFullyCosted(product: ProductSummary): boolean {
 }
 
 // Damaged returns are refunded but never put back on the shelf, so their
-// cost stays in COGS. The report supplies that cost per product; adding
-// it back is what turns gross profit into the margin actually kept.
+// ITC-aware cost stays in COGS. The backend reports that cost per product;
+// subtracting it is what turns gross profit into the margin actually kept.
 function productProfitWithDamage(
   product: ProductSummary,
   damagedCost: number
@@ -398,15 +411,23 @@ export default function AnalyticsPage() {
       if (sale.items.some((item) => item.costPrice == null)) continue;
 
       netSales += netSaleTaxable(sale);
-      cost += sale.items.reduce(
-        (sum, item) => sum + (item.costPrice ?? 0) * netItemQuantity(item),
-        0
-      );
+      cost += sale.items.reduce((sum, item) => {
+        const lineCost =
+          costBasis(
+            item.costPrice,
+            netItemQuantity(item),
+            item.purchaseTaxRate,
+            item.itcEligible
+          ) ?? 0;
+
+        return sum + lineCost;
+      }, 0);
       covered += 1;
     }
 
-    // Damaged returns never come back into stock, so their cost stays in
-    // COGS. Subtracting it here is what makes the headline margin honest.
+    // Damaged returns never come back into stock, so their ITC-aware
+    // cost stays in COGS. Subtracting it here is what makes the headline
+    // margin honest.
     const profit = netSales - cost - damagedCost;
 
     return {
@@ -614,12 +635,13 @@ export default function AnalyticsPage() {
           "Returned units",
           "Sold units (report)",
           "Return rate (%)",
-          "Revenue (INR)",
+          "Revenue incl. GST (INR)",
+          "Net sales ex-GST (INR)",
           "Invoices",
-          "Share of revenue (%)",
+          "Share of revenue incl. GST (%)",
           "Damaged units",
-          "Damaged cost (INR)",
-          "Cost of goods (INR)",
+          "Damaged cost ITC-aware (INR)",
+          "COGS ITC-aware (INR)",
           "Gross profit (INR)",
           "Margin (%)",
         ],
@@ -639,6 +661,7 @@ export default function AnalyticsPage() {
               ? ""
               : stats.returnRatePct.toFixed(2),
             row.revenue.toFixed(2),
+            fullyCosted ? row.profitRevenue.toFixed(2) : "",
             row.invoices,
             totalRevenue > 0
               ? ((row.revenue / totalRevenue) * 100).toFixed(1)
@@ -745,7 +768,7 @@ export default function AnalyticsPage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div className="rf-stat">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="rf-stat-label">Revenue in range</p>
+                  <p className="rf-stat-label">Revenue in range (incl. GST)</p>
 
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800">
                     <IndianRupee size={16} />
@@ -850,7 +873,7 @@ export default function AnalyticsPage() {
                   <h2 className="rf-section-title">Profit &amp; margin</h2>
 
                   <p className="rf-section-subtitle">
-                    Net of GST and discount · cost snapshotted at checkout
+                    Ex-GST net sales vs ITC-aware cost · snapshotted at checkout
                   </p>
                 </div>
 
@@ -880,24 +903,24 @@ export default function AnalyticsPage() {
                   </p>
 
                   <p className="rf-stat-note">
-                    After discount, before cost
+                    After discount · GST excluded
                   </p>
                 </div>
 
                 <div>
-                  <p className="rf-stat-label">Cost of goods sold</p>
+                  <p className="rf-stat-label">Cost of goods sold (ITC-aware)</p>
 
                   <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-ink">
                     {formatCurrency(margin.cost)}
                   </p>
 
                   <p className="rf-stat-note">
-                    Product cost at the time of sale
+                    GST-excl. if ITC eligible, else incl. GST
                   </p>
                 </div>
 
                 <div>
-                  <p className="rf-stat-label">Damaged stock cost</p>
+                  <p className="rf-stat-label">Damaged stock cost (ITC-aware)</p>
 
                   <p
                     className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
@@ -929,8 +952,8 @@ export default function AnalyticsPage() {
 
                   <p className="rf-stat-note">
                     {margin.marginPct === null
-                      ? "No net sales to measure margin against"
-                      : `${margin.marginPct.toFixed(1)}% of net sales`}
+                      ? "No ex-GST net sales to measure margin against"
+                      : `${margin.marginPct.toFixed(1)}% of ex-GST net sales`}
                   </p>
                 </div>
               </div>
@@ -957,11 +980,11 @@ export default function AnalyticsPage() {
                     ? "No invoice in this range has a cost price yet. Margin appears after the next sale recorded with one."
                     : `Based on ${margin.covered} of ${margin.invoices} invoice${
                         margin.invoices === 1 ? "" : "s"
-                      }. Sales recorded before margin tracking are excluded rather than estimated.${
+                      }. Sales recorded before margin tracking are excluded rather than estimated. Cost basis is GST-exclusive where ITC is eligible, otherwise the full GST-inclusive cost.${
                         margin.damagedCost > 0
                           ? ` Damaged returns subtract ${formatCurrency(
                               margin.damagedCost
-                            )} of cost that never came back into stock.`
+                            )} of ITC-aware cost that never came back into stock.`
                           : ""
                       }`}
                 </p>
@@ -1046,7 +1069,7 @@ export default function AnalyticsPage() {
                     </div>
 
                     <div>
-                      <p className="rf-stat-label">Damaged cost</p>
+                      <p className="rf-stat-label">Damaged cost (ITC-aware)</p>
 
                       <p
                         className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${
@@ -1065,7 +1088,7 @@ export default function AnalyticsPage() {
                               returnsReport.summary.damagedUnits -
                               returnsReport.summary.damagedCostedUnits
                             } damaged unit(s) have no cost snapshot`
-                          : "Cost snapshotted at checkout"}
+                          : "ITC-aware cost snapshotted at checkout"}
                       </p>
                     </div>
                   </div>
@@ -1085,7 +1108,7 @@ export default function AnalyticsPage() {
                             </th>
                             <th className="px-3 py-2.5 text-right">Damaged</th>
                             <th className="px-5 py-2.5 text-right">
-                              Damaged cost
+                              Damaged cost (ITC-aware)
                             </th>
                           </tr>
                         </thead>
@@ -1144,7 +1167,7 @@ export default function AnalyticsPage() {
               <section className="rf-card lg:col-span-2">
                 <div className="rf-card-header">
                   <div>
-                    <h2 className="rf-section-title">Revenue by month</h2>
+                    <h2 className="rf-section-title">Revenue by month (incl. GST)</h2>
 
                     <p className="rf-section-subtitle">
                       GST inclusive · voided sales excluded
@@ -1237,7 +1260,7 @@ export default function AnalyticsPage() {
                   <div>
                     <h2 className="rf-section-title">Payment mix</h2>
 
-                    <p className="rf-section-subtitle">Share of revenue</p>
+                    <p className="rf-section-subtitle">Share of GST-inclusive revenue</p>
                   </div>
                 </div>
 
@@ -1290,7 +1313,9 @@ export default function AnalyticsPage() {
               <section className="rf-card overflow-hidden lg:col-span-2">
                 <div className="rf-card-header">
                   <div>
-                    <h2 className="rf-section-title">Revenue by cashier</h2>
+                    <h2 className="rf-section-title">
+                      GST-inclusive revenue by cashier
+                    </h2>
 
                     <p className="rf-section-subtitle">
                       Click a name to see their best sellers
@@ -1356,7 +1381,7 @@ export default function AnalyticsPage() {
                                 {entry.invoices === 1 ? "" : "s"} ·{" "}
                                 {entry.units} unit
                                 {entry.units === 1 ? "" : "s"} ·{" "}
-                                {share.toFixed(0)}% of revenue
+                                {share.toFixed(0)}% of GST-inclusive revenue
                               </p>
                             </div>
 
@@ -1464,7 +1489,7 @@ export default function AnalyticsPage() {
                     <h2 className="rf-section-title">Top products</h2>
 
                     <p className="rf-section-subtitle">
-                      By units sold · profit where costed
+                      By units sold · ITC-aware profit where costed
                     </p>
                   </div>
                 </div>
@@ -1515,7 +1540,7 @@ export default function AnalyticsPage() {
                                       1
                                     )}% margin on ${formatCurrency(
                                       product.profitRevenue
-                                    )} net sales`}
+                                    )} ex-GST net sales`}
                                     className={`ml-1.5 ${
                                       profit >= 0
                                         ? "text-emerald-600"
@@ -1773,13 +1798,16 @@ export default function AnalyticsPage() {
                 </div>
 
                 <p className="rf-hint mt-4">
-                  Revenue is the line total before any invoice-level discount.
-                  Voided sales are excluded. Profit columns use the cost price
-                  snapshotted at checkout; products sold before margin tracking
-                  are left blank rather than estimated. Return-rate and
-                  damaged-cost columns come from approved returns in the same
-                  window, and damaged cost is already subtracted from gross
-                  profit.
+                  Revenue is the GST-inclusive line total before any
+                  invoice-level discount. Net sales is ex-GST after discount.
+                  Voided sales are excluded. COGS and damaged cost are
+                  ITC-aware: GST-exclusive purchase cost when ITC is eligible,
+                  otherwise the full GST-inclusive cost. Profit and margin
+                  columns use the cost snapshotted at checkout; products sold
+                  before margin tracking are left blank rather than estimated.
+                  Return-rate and damaged-cost columns come from approved
+                  returns in the same window, and damaged cost is already
+                  subtracted from gross profit.
                 </p>
               </div>
             </section>

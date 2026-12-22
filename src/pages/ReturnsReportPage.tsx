@@ -257,8 +257,8 @@ export default function ReturnsReportPage() {
           "Product",
           "Barcode",
           "Quantity",
-          "Line refund (INR)",
-          "Return refund (INR)",
+          "Line refund incl. GST (INR)",
+          "Return refund incl. GST (INR)",
           "Requested by",
           "Requested at",
           "Reviewed by",
@@ -302,7 +302,7 @@ export default function ReturnsReportPage() {
         icon={RotateCcw}
         eyebrow="Administration"
         title="Returns report"
-        subtitle="Refunds by method, reason, product, cashier and day, with damaged-stock margin impact."
+        subtitle="Refunds by method, reason, product, cashier and day, with ITC-aware damaged-stock margin impact."
         actions={
           <button
             type="button"
@@ -445,7 +445,7 @@ export default function ReturnsReportPage() {
                 </p>
 
                 <p className="rf-stat-note">
-                  {formatCurrency(summary.refundedTaxable)} taxable ·{" "}
+                  {formatCurrency(summary.refundedTaxable)} taxable value ·{" "}
                   {formatCurrency(summary.refundedTax)} GST
                 </p>
               </div>
@@ -489,7 +489,7 @@ export default function ReturnsReportPage() {
 
               <div className="rf-stat">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="rf-stat-label">Damaged margin impact</p>
+                  <p className="rf-stat-label">Damaged cost (ITC-aware)</p>
 
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600/10 text-red-700">
                     <TriangleAlert size={16} />
@@ -507,7 +507,7 @@ export default function ReturnsReportPage() {
                 <p className="rf-stat-note">
                   {summary.damagedUnits} unit
                   {summary.damagedUnits === 1 ? "" : "s"} refunded but not
-                  restocked
+                  restocked · ITC-aware cost
                   {summary.damagedCostedUnits < summary.damagedUnits
                     ? ` · ${summary.damagedUnits - summary.damagedCostedUnits} without cost`
                     : ""}
@@ -671,7 +671,9 @@ export default function ReturnsReportPage() {
                         <th className="px-3 py-2.5 text-right">Sold</th>
                         <th className="px-3 py-2.5 text-right">Return rate</th>
                         <th className="px-3 py-2.5 text-right">Damaged</th>
-                        <th className="px-3 py-2.5 text-right">Damaged cost</th>
+                        <th className="px-3 py-2.5 text-right">
+                          Damaged cost (ITC-aware)
+                        </th>
                         <th className="px-5 py-2.5 text-right">Refund</th>
                       </tr>
                     </thead>
