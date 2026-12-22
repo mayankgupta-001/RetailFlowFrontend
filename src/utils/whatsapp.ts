@@ -122,11 +122,7 @@ export function buildReceiptMessage(
     footer.push("GST included:");
     for (const group of taxGroups) {
       footer.push(
-        `  ${formatTaxRate(group.rate)}%: ₹${group.taxAmount.toFixed(
-          2
-        )} (CGST ₹${group.cgstAmount.toFixed(
-          2
-        )} + SGST ₹${group.sgstAmount.toFixed(2)})`
+        `  ${formatTaxRate(group.rate)}%: ₹${group.taxAmount.toFixed(2)}`
       );
     }
   } else if (sale.taxAmount != null) {

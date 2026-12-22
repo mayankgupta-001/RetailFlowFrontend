@@ -332,15 +332,6 @@ const RECEIPT_STYLES = `
     text-transform: uppercase;
   }
 
-  .tax-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding-left: 8px;
-    color: var(--muted);
-    font-size: 9px;
-  }
-
   .grand {
     display: flex;
     align-items: flex-end;
@@ -513,18 +504,6 @@ function taxBreakup(items: SaleResponse["items"]): string {
           <div class="tax-head">
             <span>GST ${formatTaxRate(group.rate)}% included</span>
             <span>${formatMoney(group.taxAmount)}</span>
-          </div>
-          <div class="tax-row">
-            <span>Taxable value</span>
-            <span>${formatMoney(group.taxableAmount)}</span>
-          </div>
-          <div class="tax-row">
-            <span>CGST ${formatTaxRate(group.rate / 2)}%</span>
-            <span>${formatMoney(group.cgstAmount)}</span>
-          </div>
-          <div class="tax-row">
-            <span>SGST ${formatTaxRate(group.rate / 2)}%</span>
-            <span>${formatMoney(group.sgstAmount)}</span>
           </div>
         </div>`
     )
@@ -783,12 +762,8 @@ export function openCreditNoteWindow(
           )}</span>
         </div>
         <div class="total-row">
-          <span class="total-label">CGST</span>
-          <span class="total-value">${formatMoney(saleReturn.cgstAmount)}</span>
-        </div>
-        <div class="total-row">
-          <span class="total-label">SGST</span>
-          <span class="total-value">${formatMoney(saleReturn.sgstAmount)}</span>
+          <span class="total-label">GST</span>
+          <span class="total-value">${formatMoney(saleReturn.taxAmount)}</span>
         </div>
         <div class="grand">
           <span class="grand-label">Refund</span>

@@ -788,33 +788,10 @@ export default function CheckoutPage({
               {taxGroups.map((group) => (
                 <div
                   key={group.rate}
-                  className="space-y-1 border-t border-dashed border-ink/20 pt-2"
+                  className="flex justify-between gap-3 border-t border-dashed border-ink/20 pt-2 font-medium text-ink/80"
                 >
-                  <div className="flex justify-between gap-3 font-medium text-ink/80">
-                    <span>
-                      GST {formatTaxRate(group.rate)}% included
-                    </span>
-                    <span>₹{group.taxAmount.toFixed(2)}</span>
-                  </div>
-
-                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
-                    <span>Taxable value</span>
-                    <span>₹{group.taxableAmount.toFixed(2)}</span>
-                  </div>
-
-                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
-                    <span>
-                      CGST {formatTaxRate(group.rate / 2)}%
-                    </span>
-                    <span>₹{group.cgstAmount.toFixed(2)}</span>
-                  </div>
-
-                  <div className="flex justify-between gap-3 pl-2 text-[10px] text-ink/50">
-                    <span>
-                      SGST {formatTaxRate(group.rate / 2)}%
-                    </span>
-                    <span>₹{group.sgstAmount.toFixed(2)}</span>
-                  </div>
+                  <span>GST {formatTaxRate(group.rate)}% included</span>
+                  <span>₹{group.taxAmount.toFixed(2)}</span>
                 </div>
               ))}
 
