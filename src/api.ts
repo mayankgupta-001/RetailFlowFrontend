@@ -18,6 +18,7 @@ import type {
   StoreSettings,
   UpdateProductRequest,
   UpdateStoreSettingsRequest,
+  UpdateUserRequest,
   UserSummary,
 } from "./types";
 import { clearSession, getToken } from "./auth/tokenStorage";
@@ -97,6 +98,21 @@ export async function register(request: RegisterRequest): Promise<void> {
 export async function getUsers(): Promise<UserSummary[]> {
   const res = await apiFetch("/api/users");
   return handleResponse<UserSummary[]>(res);
+}
+
+// ADMIN only. Updates an account's username, role and optionally its
+// password. A blank/omitted password keeps the existing hash. Returns the
+// updated account without any password material.
+export async function updateUser(
+  id: number,
+  request: UpdateUserRequest
+): Promise<UserSummary> {
+  const res = await apiFetch(`/api/users/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  return handleResponse<UserSummary>(res);
 }
 
 // ---- Store settings ----

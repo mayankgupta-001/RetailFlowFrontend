@@ -343,6 +343,15 @@ export interface UserSummary {
   role: Role;
 }
 
+// PUT /api/users/{id}. Username and role are required. Omitting the
+// password (or sending a blank value) keeps the stored password hash;
+// a non-blank password must be at least 6 characters.
+export interface UpdateUserRequest {
+  username: string;
+  role: Role;
+  password?: string;
+}
+
 // Store identity printed on receipts. gstRegistered is derived by the
 // backend from GSTIN presence, so the UI never re-implements that rule.
 export interface StoreSettings {

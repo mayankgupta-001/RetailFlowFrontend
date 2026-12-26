@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import {
+  Pencil,
   RefreshCw,
   Shield,
   User,
@@ -8,15 +11,16 @@ import {
   Users,
 } from "lucide-react";
 
-import type { Role, UserSummary } from "../types";
+import type { Role, UpdateUserRequest, UserSummary } from "../types";
 
-import { getUsers, register } from "../api";
+import { getUsers, register, updateUser } from "../api";
 
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 
 import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
+import EditUserModal from "../components/EditUserModal";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserSummary[]>([]);
@@ -28,9 +32,11 @@ export default function AdminUsersPage() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("CASHIER");
   const [submitting, setSubmitting] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserSummary | null>(null);
 
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, logout } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -101,6 +107,50 @@ export default function AdminUsersPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleUpdateUser(
+    id: number,
+    request: UpdateUserRequest
+  ): Promise<void> {
+    const target = editingUser;
+    const wasSelf =
+      target !== null && target.username === currentUser?.username;
+
+    const updated = await updateUser(id, request);
+
+    setEditingUser(null);
+
+    const identityOrRoleChanged =
+      target !== null &&
+      (updated.username !== target.username || updated.role !== target.role);
+
+    // The JWT still carries the old username and role until the next
+    // login. Sign out so the updated identity/role takes effect cleanly.
+    if (wasSelf && identityOrRoleChanged) {
+      showToast(
+        "Account updated. Sign in again with your new details.",
+        "info"
+      );
+      navigate("/login", { replace: true });
+      logout();
+      return;
+    }
+
+    const passwordChanged = request.password !== undefined;
+
+    showToast(
+      wasSelf && passwordChanged
+        ? "Account updated. Use your new password next time you sign in."
+        : "User updated",
+      "success"
+    );
+
+    // Refresh the list so the updated username, role, and self marker
+    // come from the backend without a page reload.
+    setLoading(true);
+    setLoadError(null);
+    setReloadKey((key) => key + 1);
   }
 
   const adminCount = users.filter((entry) => entry.role === "ADMIN").length;
@@ -228,6 +278,16 @@ export default function AdminUsersPage() {
                       {isAdmin ? <Shield size={11} /> : <User size={11} />}
                       {isAdmin ? "Admin" : "Cashier"}
                     </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setEditingUser(entry)}
+                      className="rf-icon-button"
+                      title={`Edit ${entry.username}`}
+                      aria-label={`Edit ${entry.username}`}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   </div>
                 );
               })}
@@ -350,6 +410,16 @@ export default function AdminUsersPage() {
           </form>
         </section>
       </div>
+
+      {editingUser && (
+        <EditUserModal
+          key={editingUser.id}
+          user={editingUser}
+          isSelf={editingUser.username === currentUser?.username}
+          onClose={() => setEditingUser(null)}
+          onSave={handleUpdateUser}
+        />
+      )}
     </div>
   );
 }
