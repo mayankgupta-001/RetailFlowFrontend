@@ -1,0 +1,70 @@
+name: Feature request
+description: Propose a new capability or improvement for the frontend
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. Check the [documentation](https://github.com/mayankgupta-001/RetailFlowFrontend/tree/main/docs) and existing issues first.
+
+        If this needs new backend data or endpoints, mention it below; backend-only work belongs in the [RetailFlow Backend](https://github.com/mayankgupta-001/RetailFlowBackend) repository.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard, missing, or error-prone today?
+      placeholder: Cashiers cannot see which discounted items are in the cart before checkout...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should the frontend do? Include screens, workflows, or fields if you have them in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you considered.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Authentication / users
+        - Products / barcode labels
+        - Checkout / POS
+        - Discounts
+        - Invoices / returns / receipts
+        - Inventory
+        - Dashboard / analytics
+        - Reports / GST / CSV exports
+        - Settings
+        - Styling / responsive UI
+        - Developer experience / tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, screenshots, links, constraints, or backend API changes this depends on.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and pull requests.
+          required: true
+        - label: I noted any backend API changes this feature would need.
+          required: false

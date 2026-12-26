@@ -38,13 +38,17 @@ cd RetailFlowFrontend
 npm install
 ```
 
-Create a `.env` file:
+Copy `.env.example` to `.env` and adjust the API URL if needed:
+
+```bash
+cp .env.example .env
+```
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-Start the development server:
+On Windows PowerShell, use `Copy-Item .env.example .env`. Start the development server:
 
 ```bash
 npm run dev
@@ -60,6 +64,12 @@ Open <http://localhost:5173> and sign in with the backend admin account (`ADMIN_
 | [Features](docs/FEATURES.md) | Feature guide by workflow, roles, and route access |
 | [Architecture](docs/ARCHITECTURE.md) | Tech stack, project layout, API/auth flow, GST and ITC math, receipts |
 | [Deployment](docs/DEPLOYMENT.md) | Vercel build and deploy, environment variables, SPA rewrites, CORS |
+| [Contributing](CONTRIBUTING.md) | Branch and commit conventions, code guidelines, checks, pull requests |
+| [Security policy](SECURITY.md) | How to report a vulnerability privately |
+| [Code of Conduct](CODE_OF_CONDUCT.md) | Community expectations |
+| [License](LICENSE) | MIT license terms |
+
+Issue forms and the pull request template live in `.github/`.
 
 ## Project layout
 
@@ -71,19 +81,16 @@ src/
   components/ pages/    Reusable UI components and route screens
   utils/                GST/ITC math, receipts, WhatsApp, CSV, labels, scan feedback
 public/                 Static assets
+docs/                   Setup, features, architecture, deployment guides
+.github/                Issue forms and pull request template
 vercel.json             SPA rewrite for Vercel
 ```
 
 See [Architecture](docs/ARCHITECTURE.md) for the full structure and module responsibilities.
 
-## Contributing
+## License
 
-- Open an issue or discuss larger changes before starting significant work.
-- Work on a branch created from `main`, keep changes focused, and follow existing component and utility patterns.
-- Run `npm run build` and confirm it passes before opening a pull request against `main`.
-- Include a short summary and screenshots for UI changes. For bugs, include steps to reproduce, expected and actual behavior, browser/OS, and relevant console or network errors. Never paste passwords, JWTs, or other secrets.
-
-`npm run lint` currently reports some pre-existing findings in untouched files; avoid introducing new ones.
+MIT - see [LICENSE](LICENSE).
 
 ## Related repositories
 
