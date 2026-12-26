@@ -9,7 +9,7 @@ The frontend is a static Vite build deployed on Vercel, calling the RetailFlow b
 ## Vercel setup
 
 1. Import the repository into Vercel. Vercel detects Vite and uses build command `npm run build` with output directory `dist`.
-2. Add `VITE_API_BASE_URL` for the Production environment, pointing at the backend URL (for example `https://retailflowbackend.onrender.com`). Optionally add the same variable for Preview environments if previews should use the same API.
+2. Add `VITE_API_BASE_URL` for the Production environment, pointing at your backend API URL. Optionally add the same variable for Preview environments if previews should use the same API.
 3. Deploy.
 
 `vercel.json` rewrites every path to `/index.html` so client-side routes such as `/checkout`, `/reports`, and `/settings` work on direct load and refresh.
