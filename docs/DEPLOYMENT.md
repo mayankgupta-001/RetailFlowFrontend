@@ -5,7 +5,6 @@ The frontend is a static Vite build deployed on Vercel, calling the RetailFlow b
 | | |
 |---|---|
 | **Live app** | <https://retailflow-frontend-drab.vercel.app> |
-| **Backend API** | <https://retailflowbackend.onrender.com> |
 
 ## Vercel setup
 
