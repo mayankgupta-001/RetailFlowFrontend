@@ -1,0 +1,81 @@
+# Features and Access
+
+User-facing feature guide for RetailFlow Frontend. For setup see [Setup](SETUP.md); for implementation details see [Architecture](ARCHITECTURE.md).
+
+## Point of sale
+
+- Search products or add them to the cart by barcode. Barcode entry works with keyboard-wedge scanners, manual typing, or a device camera (`html5-qrcode`; camera access needs HTTPS or `localhost` and browser permission).
+- Barcode and shortcut workflow: printable keys are routed to the barcode field even when focus has drifted, `F2` refocuses the barcode box, `F4` completes the sale (or starts a fresh sale from the receipt view), and `Escape` clears the current scan/search state. Scan feedback uses short tones and vibration where supported, with a sound toggle.
+- Cart supports quantity steps and line removal. Prices, stock checks, and totals are resolved by the backend at checkout.
+- Choose one discount mode: a manual cart discount, or an active scheduled discount whose window includes the current time. The two cannot be combined.
+- Payment methods: **Cash**, **UPI**, and **Card**.
+- An idempotency key is derived from the cart, discount, and payment state, so retries and double submits return the original sale instead of charging twice.
+- After checkout the receipt view offers printing and WhatsApp sharing, and the shared product catalogue refreshes stock immediately.
+
+## Products and barcode labels
+
+- Paginated catalogue (12 products per page) with text search, category chips, a low-stock banner, and out-of-stock / low-stock badges. Out-of-stock products cannot be added to the cart.
+- Admins can add, edit, and delete products. Cashiers can browse, search, add to cart, and print barcode labels.
+- Pricing fields: selling price is **GST-inclusive** (what the customer pays) with its selling GST rate. Admins also record a **GST-inclusive cost price**, a purchase GST rate, and whether input tax credit (ITC) is eligible; these are shown only to admins and are independent of the selling rate.
+- Label printing: from **Products -> Print labels**, pick products and copies to open a print-ready barcode label sheet. Products also show their barcode image.
+
+## Inventory (admin)
+
+- Adjust stock with **Stock in**, **Stock out**, or a correction (`ADJUSTMENT`).
+- Per-product inventory history is paginated (20 entries per page). It records manual adjustments plus automatic movements from checkout, voided sales, approved returns, and `DAMAGE` entries for returned goods that were not restocked.
+- Shows a low-stock count and updates product stock and dashboard figures without a page reload.
+
+## Discounts (admin)
+
+- Create, edit, enable/disable, and delete scheduled discounts that are either a fixed amount or a percentage, with a start and end window.
+- The admin list is paginated (20 per page).
+- Checkout loads every discount and offers only those that are active and inside their current window.
+
+## Invoices and returns
+
+- **Invoices**: search by full or partial invoice number, view items, tax, and totals, reprint a receipt (marked as a duplicate), share the receipt on WhatsApp, and start a return request. Voided invoices and invoices with pending returns are flagged.
+- **Return requests**: pick lines and quantities from an invoice, add an optional reason, choose a refund method (**Cash**, **UPI**, **Card**, or **Original method**), and leave **Restock** on unless the goods are damaged. Turning Restock off means the customer is still refunded, but stock is not increased and the returned cost stays an expense.
+- A cashier's return is created as `PENDING`; stock and money move only after an admin approves it. A return created by an admin is approved immediately.
+- **Returns queue (admin)**: filter by Pending / Approved / Rejected / All, search, paginate (10 per page), approve, reject with an optional reason, and print a credit note for approved returns. The sidebar shows a pending-return count badge.
+- Voiding an eligible sale is done from **Sales Report** (admin only) and restores the stock it consumed.
+
+## Reports and exports (admin)
+
+- **Dashboard**: Today, Last 7 days, Last 30 days, and Last 90 days views with revenue and profit, payment mix, top products, busiest hours, returns and damaged goods, recent sales, category mix, inventory alerts, and active promotions.
+- **Analytics**: 3, 6, or 12 month view with profit and margin, monthly revenue (GST-inclusive), payment mix, top products, and a product sales timeline. Export product performance as CSV for today, this month, or a custom range.
+- **Sales Report**: today, this month, or custom window with totals, top products, and the invoice list. Void a sale, request a return, or export the sales CSV.
+- **Returns Report**: refund summary, refunds by method and reason, returns by product, cashier, and day, return rate, and damaged cost. Export the full returns CSV for any status filter.
+- **GST Report**: monthly or custom period with rate-wise breakup, HSN summary, and invoice register. Export each view as a UTF-8 CSV.
+- CSV exports are RFC 4180 escaped and include a UTF-8 BOM so Excel and Sheets read currency and product names correctly.
+
+## Users and settings (admin)
+
+- **Users**: list existing accounts and create new `ADMIN` or `CASHIER` accounts.
+- **Settings**: store shop name, address, phone, two-digit state code, and GSTIN. The GSTIN is validated in the form and by the backend. Store details appear on printed receipts and credit notes; settings also determine whether invoices are labelled as tax invoices.
+
+## Authentication and session
+
+- Username/password login returns a JWT. The token and user summary are stored in `localStorage` and sent as `Authorization: Bearer <token>`.
+- Any `401` response clears the session and redirects to `/login`.
+- Unauthenticated visitors see the public landing page and `/login`; unknown paths redirect appropriately.
+- Frontend route guards and role-conditional navigation are convenience only. The backend remains the authority for every role and pricing rule.
+
+## Roles and routes
+
+| Route | Access | Purpose |
+|---|---|---|
+| `/` | Public | Landing page; signed-in users are redirected to `/dashboard` (admin) or `/products` (cashier) |
+| `/login` | Public | Sign in |
+| `/products` | Admin, Cashier | Product catalogue, search, cart; admins add/edit/delete; both roles print labels |
+| `/checkout` | Admin, Cashier | Point of sale, barcode/camera scanning, discounts, checkout, receipt |
+| `/invoices` | Admin, Cashier | Invoice lookup, reprint, WhatsApp share, return requests |
+| `/dashboard` | Admin | Business overview |
+| `/analytics` | Admin | Monthly profit, margin, product, and payment analytics |
+| `/inventory` | Admin | Stock adjustments and inventory history |
+| `/discounts` | Admin | Scheduled discount management |
+| `/returns` | Admin | Return approval queue and credit notes |
+| `/returns-report` | Admin | Refund and returns analytics |
+| `/reports` | Admin | Sales report, voiding, CSV export |
+| `/gst` | Admin | GST rate-wise, HSN, and invoice register reports |
+| `/users` | Admin | Staff accounts |
+| `/settings` | Admin | Store profile and GST details |
