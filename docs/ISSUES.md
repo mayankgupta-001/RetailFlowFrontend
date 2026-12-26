@@ -20,15 +20,15 @@ Anyone is welcome to open an issue - whether you found a bug, want to improve an
 
 ## Reporting a bug
 
-A good bug report lets someone else reproduce the problem without asking follow-up questions. Include:
+At a minimum, include a clear title plus what happened and what you expected. Add the details below when you have them; the supporting details are optional:
 
 - **Title**: a short summary, for example `Receipt preview is blank after applying a scheduled discount`.
 - **What happened** and **what you expected to happen**.
-- **Steps to reproduce**: the exact route or screen, your role (`ADMIN` or `CASHIER`), and the actions or inputs involved. A minimal reproduction is best.
-- **Environment**: browser and version, operating system, device, and whether you used the hosted app at <https://retailflow-frontend-drab.vercel.app> or local development. For local development, include the Node version.
-- **Frequency**: always, intermittently, or only on a specific device or browser.
-- **Evidence**: console errors, network errors, or screenshots/recordings when useful. Redact sensitive data first.
-- **Scope**: one bug per issue.
+- **Steps to reproduce** (optional): the exact route or screen, your role (`ADMIN` or `CASHIER`), and the actions or inputs involved. A minimal reproduction is best when available.
+- **Environment** (optional): browser and version, operating system, device, and whether you used the hosted app at <https://retailflow-frontend-drab.vercel.app> or local development. For local development, include the Node version.
+- **Frequency** (optional): always, intermittently, or only on a specific device or browser.
+- **Evidence** (optional): console errors, network errors, or screenshots/recordings when useful. Redact sensitive data first.
+- **Scope** (optional): note which screens, roles, or workflows are affected or any related issues. One bug per issue is preferred when practical.
 
 ### Keep secrets and personal data out
 
@@ -63,6 +63,6 @@ Maintainers may refine, split, postpone, or decline ideas depending on scope and
 
 - [ ] I searched existing issues and pull requests.
 - [ ] I picked the bug report or feature request template.
-- [ ] I described steps to reproduce and my environment (for bugs).
+- [ ] I included any helpful details I had, such as steps to reproduce, environment, frequency, scope, or evidence.
 - [ ] I removed tokens, passwords, and personal data.
 - [ ] I checked whether this is a backend or security issue.

@@ -23,7 +23,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: List the exact UI steps or route and actions.
+      description: Optional. List the exact UI steps or route and actions if you have a reliable sequence.
       placeholder: |
         1. Sign in as CASHIER
         2. Open /checkout
@@ -31,7 +31,7 @@ body:
         4. Click Print receipt
         5. Observe ...
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: expected
@@ -65,24 +65,46 @@ body:
     id: route
     attributes:
       label: Page or route
-      description: Which screen or URL were you on?
+      description: Optional. Which screen or URL were you on?
       placeholder: /checkout
+    validations:
+      required: false
 
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: Browser and version, operating system, device, and whether you used the hosted app or local development.
+      description: Optional. Browser and version, operating system, device, and whether you used the hosted app or local development.
       placeholder: Chrome 130, Windows 11, hosted app; or Firefox 132, Android, local dev with Node 22
     validations:
-      required: true
+      required: false
+
+  - type: input
+    id: frequency
+    attributes:
+      label: Frequency
+      description: Optional. How often does it happen? Always, intermittently, or only on a specific device or browser?
+      placeholder: Always / intermittently / once
+    validations:
+      required: false
 
   - type: textarea
     id: logs
     attributes:
-      label: Console or network errors
-      description: Paste relevant browser console or network errors with secrets removed.
+      label: Evidence (console or network errors)
+      description: Optional. Paste relevant browser console or network errors with secrets removed.
       render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Optional. Which screens, roles, or workflows are affected? Note any related issues.
+      placeholder: Affects checkout on Android only...
+    validations:
+      required: false
 
   - type: checkboxes
     id: checks
