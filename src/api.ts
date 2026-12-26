@@ -55,8 +55,20 @@ async function handleResponse<T>(response: Response): Promise<T> {
     }
     throw new Error(message);
   }
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  if (response.status === 204 || response.status === 205) {
+    return undefined as T;
+  }
+
+  // Several endpoints succeed with an empty body (for example the 201
+  // returned by /api/auth/register). Parsing those as JSON throws even
+  // though the request succeeded, so treat an empty body as no payload.
+  const text = await response.text();
+
+  if (!text.trim()) {
+    return undefined as T;
+  }
+
+  return JSON.parse(text) as T;
 }
 
 // ---- Auth ----
