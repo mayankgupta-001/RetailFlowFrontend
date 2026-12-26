@@ -88,6 +88,10 @@ export default function AdminUsersPage() {
       setRole("CASHIER");
 
       // The new account should appear in the list without a reload.
+      // Mark the list busy while it refreshes so the old rows are not
+      // presented as the completed result.
+      setLoading(true);
+      setLoadError(null);
       setReloadKey((key) => key + 1);
     } catch (err) {
       showToast(
