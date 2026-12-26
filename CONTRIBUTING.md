@@ -4,7 +4,7 @@ Thanks for taking the time to contribute. This project follows a small, conventi
 
 ## Before you start
 
-- Search existing issues and pull requests before opening a new one.
+- Search existing issues and pull requests before opening a new one, and read the [issue guidelines](docs/ISSUES.md) for what to include in bug reports, improvements, and ideas.
 - For significant UI or behavior changes, open an issue first so the approach can be agreed on.
 - Small fixes, styling polish, documentation updates, and clearly scoped bug fixes can go straight to a pull request.
 - Security problems must not be reported publicly - see [SECURITY.md](SECURITY.md).

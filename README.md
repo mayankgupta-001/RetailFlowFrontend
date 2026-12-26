@@ -64,6 +64,7 @@ Open <http://localhost:5173> and sign in with the backend admin account (`ADMIN_
 | [Features](docs/FEATURES.md) | Feature guide by workflow, roles, and route access |
 | [Architecture](docs/ARCHITECTURE.md) | Tech stack, project layout, API/auth flow, GST and ITC math, receipts |
 | [Deployment](docs/DEPLOYMENT.md) | Vercel build and deploy, environment variables, SPA rewrites, CORS |
+| [Issue guidelines](docs/ISSUES.md) | How to report a bug, suggest an improvement, or share an idea |
 | [Contributing](CONTRIBUTING.md) | Branch and commit conventions, code guidelines, checks, pull requests |
 | [Security policy](SECURITY.md) | How to report a vulnerability privately |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Community expectations |
@@ -81,12 +82,18 @@ src/
   components/ pages/    Reusable UI components and route screens
   utils/                GST/ITC math, receipts, WhatsApp, CSV, labels, scan feedback
 public/                 Static assets
-docs/                   Setup, features, architecture, deployment guides
+docs/                   Setup, features, architecture, deployment, and issue guides
 .github/                Issue forms and pull request template
 vercel.json             SPA rewrite for Vercel
 ```
 
 See [Architecture](docs/ARCHITECTURE.md) for the full structure and module responsibilities.
+
+## Issues and ideas
+
+Anyone can open an issue - whether you hit a bug, want to improve an existing workflow, or have an idea for something new. Read the [issue guidelines](docs/ISSUES.md) first, then open an issue with the [bug report](https://github.com/mayankgupta-001/RetailFlowFrontend/issues/new?template=bug_report.yml) or [feature request](https://github.com/mayankgupta-001/RetailFlowFrontend/issues/new?template=feature_request.yml) template.
+
+If you are not sure whether a problem belongs to the frontend or backend, open it here and describe what you saw. For security vulnerabilities, do not open a public issue - follow [SECURITY.md](SECURITY.md).
 
 ## License
 
