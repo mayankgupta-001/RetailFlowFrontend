@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/mayankgupta-001/RetailFlowFrontend/security/advisories/new
+    about: Report security issues privately, never as a public issue.
+  - name: Setup, feature, and architecture docs
+    url: https://github.com/mayankgupta-001/RetailFlowFrontend/tree/main/docs
+    about: Check the guides before opening an issue.
+  - name: Backend issues
+    url: https://github.com/mayankgupta-001/RetailFlowBackend/issues
+    about: Report API, database, or backend-only problems in the backend repository.

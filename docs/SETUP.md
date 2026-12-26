@@ -21,7 +21,13 @@ npm install
 
 ## 2. Configure environment
 
-Create a `.env` file in the project root:
+Copy the example environment file and adjust if needed:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env`. The default is:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080
