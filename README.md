@@ -5,7 +5,6 @@ Web interface for **RetailFlow**, a retail point-of-sale, inventory, and reporti
 | | |
 |---|---|
 | **Live app** | <https://retailflow-frontend-drab.vercel.app> |
-| **Backend API** | <https://retailflowbackend.onrender.com> |
 | **Backend repository** | <https://github.com/mayankgupta-001/RetailFlowBackend> |
 
 ## Highlights
