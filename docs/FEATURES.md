@@ -50,7 +50,7 @@ User-facing feature guide for RetailFlow Frontend. For setup see [Setup](SETUP.m
 
 ## Users and settings (admin)
 
-- **Users**: list existing accounts and create new `ADMIN` or `CASHIER` accounts.
+- **Users**: list existing accounts, create new `ADMIN` or `CASHIER` accounts, and edit an existing account's username, role, and optional password (leave the password blank to keep the current one). Editing your own username or role signs you out so you can sign in again with the updated details; changing only your own password keeps you signed in.
 - **Settings**: store shop name, address, phone, two-digit state code, and GSTIN. The GSTIN is validated in the form and by the backend. Store details appear on printed receipts and credit notes; settings also determine whether invoices are labelled as tax invoices.
 
 ## Authentication and session
