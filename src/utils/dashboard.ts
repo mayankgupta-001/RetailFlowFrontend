@@ -12,6 +12,10 @@ import {
   netSaleTotal,
 } from "./returns";
 import { costBasis } from "./margin";
+import {
+  allocateSalePayments,
+  PAYMENT_METHODS,
+} from "./payments";
 
 /*
  * The dashboard deliberately reuses the existing admin endpoints instead
@@ -399,8 +403,10 @@ export function buildDashboardMetrics({
 
   const payments = emptyPaymentSlices();
   for (const sale of activeSales) {
-    const slice = payments[sale.paymentMethod];
-    slice.value += netSaleTotal(sale);
+    const allocation = allocateSalePayments(sale);
+    for (const method of PAYMENT_METHODS) {
+      payments[method].value += allocation[method];
+    }
   }
   const paymentTotal = Object.values(payments).reduce(
     (sum, slice) => sum + slice.value,

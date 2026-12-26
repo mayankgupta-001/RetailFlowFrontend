@@ -47,6 +47,7 @@ import {
   type DashboardMetrics,
   type DashboardRangeKey,
 } from "../utils/dashboard";
+import { paymentBreakdownLabel } from "../utils/payments";
 
 import { BarChart, DonutChart, TrendChart } from "../components/charts";
 import EmptyState from "../components/EmptyState";
@@ -747,7 +748,7 @@ export default function DashboardPage({ products }: DashboardPageProps) {
                             )}
                           </span>
                           <span>·</span>
-                          <span>{paymentMeta[sale.paymentMethod].label}</span>
+                          <span>{paymentBreakdownLabel(sale)}</span>
                           {sale.soldBy && (
                             <>
                               <span>·</span>

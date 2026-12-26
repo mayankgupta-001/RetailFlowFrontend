@@ -131,6 +131,13 @@ export default function ReturnModal({
 
   if (!sale) return null;
 
+  // ORIGINAL resolves through the legacy single paymentMethod field.
+  // Split sales intentionally have null there, and the backend rejects
+  // ORIGINAL for them, so only offer a concrete refund method instead.
+  const availableRefundMethods = sale.paymentMethod
+    ? refundMethods
+    : refundMethods.filter((method) => method.value !== "ORIGINAL");
+
   const selectedLines = sale.items
     .map((item) => ({ item, quantity: quantities[item.id] ?? 0 }))
     .filter((line) => line.quantity > 0);
@@ -307,7 +314,7 @@ export default function ReturnModal({
                 }
                 className="rf-input"
               >
-                {refundMethods.map((method) => (
+                {availableRefundMethods.map((method) => (
                   <option key={method.value} value={method.value}>
                     {method.label}
                   </option>

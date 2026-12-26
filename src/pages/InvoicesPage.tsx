@@ -28,6 +28,10 @@ import {
 } from "../utils/receipt";
 
 import {
+  getPaymentBreakdown,
+} from "../utils/payments";
+
+import {
   hasReturnableItems,
   netSaleTax,
   netSaleTotal,
@@ -288,7 +292,11 @@ export default function InvoicesPage() {
 
                 <tbody className="divide-y divide-ink/[0.07]">
                   {sales.map(
-                    (sale) => (
+                    (sale) => {
+                      const paymentLines =
+                        getPaymentBreakdown(sale);
+
+                      return (
                       <tr
                         key={sale.id}
                         className={`transition hover:bg-paper ${
@@ -350,11 +358,35 @@ export default function InvoicesPage() {
                         </td>
 
                         <td className="px-4 py-3.5">
-                          <span className="inline-flex rounded-full bg-indigo-700/10 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-                            {
-                              sale.paymentMethod
-                            }
-                          </span>
+                          {paymentLines.length === 0 ? (
+                            <span className="text-xs text-ink/45">
+                              No payment
+                            </span>
+                          ) : paymentLines.length === 1 ? (
+                            <span className="inline-flex rounded-full bg-indigo-700/10 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                              {paymentLines[0].label}
+                            </span>
+                          ) : (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="inline-flex rounded-full bg-indigo-700/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-indigo-700">
+                                Split
+                              </span>
+
+                              {paymentLines.map(
+                                (line) => (
+                                  <span
+                                    key={line.method}
+                                    className="whitespace-nowrap text-[11px] font-medium text-ink/55"
+                                  >
+                                    {line.label} ₹
+                                    {line.amount.toFixed(
+                                      2
+                                    )}
+                                  </span>
+                                )
+                              )}
+                            </div>
+                          )}
                         </td>
 
                         <td className="whitespace-nowrap px-4 py-3.5 text-xs text-ink/55">
@@ -475,7 +507,8 @@ export default function InvoicesPage() {
                           </div>
                         </td>
                       </tr>
-                    )
+                      );
+                    }
                   )}
                 </tbody>
               </table>

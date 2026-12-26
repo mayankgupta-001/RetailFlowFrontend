@@ -4,6 +4,7 @@ import type {
   StoreSettings,
 } from "../types";
 import { formatTaxRate, groupTaxByRate } from "./tax";
+import { getPaymentBreakdown } from "./payments";
 
 function escapeHtml(value: string): string {
   return value
@@ -370,6 +371,35 @@ const RECEIPT_STYLES = `
     text-transform: uppercase;
   }
 
+  .payment-split {
+    display: block;
+  }
+
+  .payment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .payment-lines {
+    display: grid;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .payment-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .payment-line .pill {
+    min-width: 44px;
+    text-align: center;
+  }
+
   .pill {
     padding: 3px 8px;
     border: 1px solid var(--ink);
@@ -536,6 +566,39 @@ function saleItemRows(items: SaleResponse["items"]): string {
     .join("");
 }
 
+function receiptPaymentMarkup(sale: SaleResponse): string {
+  const breakdown = getPaymentBreakdown(sale);
+
+  if (breakdown.length <= 1) {
+    const label = breakdown[0]?.label ?? "No payment";
+
+    return `
+      <div class="payment">
+        <span>Paid via</span>
+        <span class="pill">${escapeHtml(label)}</span>
+      </div>`;
+  }
+
+  const lines = breakdown
+    .map(
+      (line) => `
+        <div class="payment-line">
+          <span class="pill">${escapeHtml(line.label)}</span>
+          <span>${formatMoney(line.amount)}</span>
+        </div>`
+    )
+    .join("");
+
+  return `
+    <div class="payment payment-split">
+      <div class="payment-row">
+        <span>Paid via</span>
+        <span>Split</span>
+      </div>
+      <div class="payment-lines">${lines}</div>
+    </div>`;
+}
+
 function returnItemRows(items: SaleReturnResponse["items"]): string {
   return items
     .map((item) => {
@@ -640,10 +703,7 @@ export function openReceiptWindow(
         </div>
       </div>
 
-      <div class="payment">
-        <span>Paid via</span>
-        <span class="pill">${escapeHtml(sale.paymentMethod)}</span>
-      </div>
+      ${receiptPaymentMarkup(sale)}
 
       <footer class="receipt-foot">
         <p class="thanks">Thank you</p>

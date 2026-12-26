@@ -9,11 +9,11 @@ Web interface for **RetailFlow**, a retail point-of-sale, inventory, and reporti
 
 ## Highlights
 
-- **Point of sale** - barcode scanning with keyboard-wedge scanners or a camera, cart, manual or scheduled discounts, Cash/UPI/Card payments, idempotent checkout, printed receipts, and WhatsApp sharing.
+- **Point of sale** - barcode scanning with keyboard-wedge scanners or a camera, cart, manual or scheduled discounts, single or split Cash/UPI/Card payments, idempotent checkout, printed receipts, and WhatsApp sharing.
 - **Products and labels** - paginated catalogue, search and category filters, low-stock alerts, barcode label sheets, GST-inclusive selling and cost prices with purchase GST rate and ITC eligibility.
 - **Inventory and discounts** - stock in/out/corrections with movement history; scheduled fixed or percentage discounts with active windows.
-- **Invoices and returns** - invoice lookup, duplicate-marked reprints, WhatsApp sharing, approval-based return requests, credit notes, and damaged-goods handling.
-- **Reports** - dashboard, analytics, sales, returns, and GST reports with UTF-8 CSV exports.
+- **Invoices and returns** - invoice lookup, duplicate-marked reprints with payment breakdowns, WhatsApp sharing, approval-based return requests, credit notes, and damaged-goods handling.
+- **Reports** - dashboard, analytics, sales, returns, and GST reports with split-aware payment mix and UTF-8 CSV exports.
 - **Access control** - JWT login with `ADMIN` and `CASHIER` roles; the backend remains the authority for every permission and business rule.
 
 ## Tech stack

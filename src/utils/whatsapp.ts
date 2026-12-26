@@ -10,6 +10,7 @@
 
 import type { SaleResponse, StoreSettings } from "../types";
 import { formatTaxRate, groupTaxByRate } from "./tax";
+import { getPaymentBreakdown } from "./payments";
 
 // wa.me links stop being reliable once they get very long, so a huge
 // basket is condensed instead of producing a link the browser refuses.
@@ -129,7 +130,18 @@ export function buildReceiptMessage(
     footer.push(`(includes GST ₹${sale.taxAmount.toFixed(2)})`);
   }
 
-  footer.push(`Paid via ${sale.paymentMethod}`);
+  const paymentBreakdown = getPaymentBreakdown(sale);
+
+  if (paymentBreakdown.length > 1) {
+    footer.push("Paid via split:");
+    for (const payment of paymentBreakdown) {
+      footer.push(`  ${payment.label}: ₹${payment.amount.toFixed(2)}`);
+    }
+  } else if (paymentBreakdown.length === 1) {
+    footer.push(`Paid via ${paymentBreakdown[0].label}`);
+  } else {
+    footer.push("No payment recorded");
+  }
 
   if (sale.voided) {
     footer.push("");

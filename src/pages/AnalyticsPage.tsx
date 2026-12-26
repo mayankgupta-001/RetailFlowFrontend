@@ -35,6 +35,10 @@ import {
   netSaleTaxable,
   netSaleTotal,
 } from "../utils/returns";
+import {
+  allocateSalePayments,
+  PAYMENT_METHODS,
+} from "../utils/payments";
 
 import { useToast } from "../contexts/ToastContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -526,11 +530,22 @@ export default function AnalyticsPage() {
     monthBuckets[0]
   );
 
+  const paymentTotals: Record<PaymentMethod, number> = {
+    CASH: 0,
+    UPI: 0,
+    CARD: 0,
+  };
+
+  for (const sale of rangeSales) {
+    const allocation = allocateSalePayments(sale);
+    for (const method of PAYMENT_METHODS) {
+      paymentTotals[method] += allocation[method];
+    }
+  }
+
   const paymentMix = (Object.keys(paymentMeta) as PaymentMethod[]).map(
     (method) => {
-      const total = rangeSales
-        .filter((sale) => sale.paymentMethod === method)
-        .reduce((sum, sale) => sum + netSaleTotal(sale), 0);
+      const total = paymentTotals[method];
 
       return {
         method,

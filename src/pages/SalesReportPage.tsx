@@ -8,6 +8,10 @@ import PageHeader from "../components/PageHeader";
 import EmptyState from "../components/EmptyState";
 import ReturnModal from "../components/ReturnModal";
 import {
+  paymentBreakdownCsv,
+  paymentBreakdownLabel,
+} from "../utils/payments";
+import {
   hasReturnableItems,
   netItemQuantity,
   netSaleCgst,
@@ -135,7 +139,7 @@ export default function SalesReportPage({
         "Tax",
         "Total",
         "Refunded",
-        "Payment Method",
+        "Payment Breakdown",
         "Voided",
       ],
       ...sales.map((s) => [
@@ -150,7 +154,7 @@ export default function SalesReportPage({
         s.taxAmount != null ? netSaleTax(s).toFixed(2) : "",
         netSaleTotal(s).toFixed(2),
         (s.returnedTotal ?? 0).toFixed(2),
-        s.paymentMethod,
+        paymentBreakdownCsv(s),
         s.voided ? "Yes" : "No",
       ]),
     ];
@@ -427,7 +431,7 @@ export default function SalesReportPage({
 
                           <p className="mt-1 text-xs text-ink/45">
                             {new Date(sale.createdAt).toLocaleString()} ·{" "}
-                            {sale.paymentMethod}
+                            {paymentBreakdownLabel(sale)}
                             {sale.voided && (
                               <span className="ml-1 font-semibold text-red-500">
                                 · VOIDED
@@ -489,7 +493,7 @@ export default function SalesReportPage({
                           hour: "2-digit",
                           minute: "2-digit",
                         })}{" "}
-                        · {sale.paymentMethod}
+                        · {paymentBreakdownLabel(sale)}
                         {sale.voided && (
                           <span className="ml-1 font-semibold text-red-500">
                             · VOIDED

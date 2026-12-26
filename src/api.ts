@@ -1,4 +1,5 @@
 import type {
+  CheckoutPaymentRequest,
   CreateProductRequest,
   CreateDiscountRequest,
   CreateReturnRequest,
@@ -343,7 +344,7 @@ export async function deleteDiscount(id: number): Promise<void> {
 export async function checkout(
   items: { productId: number; quantity: number }[],
   discount: number,
-  paymentMethod: PaymentMethod,
+  payment: PaymentMethod | CheckoutPaymentRequest[],
   discountId?: number,
   idempotencyKey?: string
 ): Promise<SaleResponse> {
@@ -353,8 +354,15 @@ export async function checkout(
   const body: Record<string, unknown> = {
     items,
     discount,
-    paymentMethod,
   };
+
+  // Explicit split entries are authoritative on the backend. Single
+  // payment keeps the legacy field so older workflows stay unchanged.
+  if (Array.isArray(payment)) {
+    body.payments = payment;
+  } else {
+    body.paymentMethod = payment;
+  }
 
   if (discountId !== undefined) {
     body.discountId = discountId;

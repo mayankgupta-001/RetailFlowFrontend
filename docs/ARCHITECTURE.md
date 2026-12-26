@@ -51,6 +51,7 @@ src/
     tax.ts                   # GST-inclusive split math
     margin.ts                # ITC-aware cost basis and profit math
     returns.ts               # Net-of-refund sale and item helpers
+    payments.ts              # Payment breakdown, split validation, net allocation
     receipt.ts               # Printable receipt and credit note HTML
     whatsapp.ts              # wa.me receipt message builder
     barcodeLabels.ts         # Barcode label sheet generation
@@ -66,7 +67,7 @@ vercel.json                  # SPA rewrite for Vercel
 - All network calls go through `src/api.ts`. It prefixes requests with `VITE_API_BASE_URL` and attaches the bearer token from `src/auth/tokenStorage.ts`.
 - `src/contexts/AuthContext.tsx` holds the signed-in user and role. `ProtectedRoute` enforces public/authenticated/admin access for routes; the sidebar hides admin sections from cashiers. The route map is listed in [Features](FEATURES.md#roles-and-routes).
 - Paginated endpoints are requested with `page` and `size`. Where a screen needs the full dataset (reports, active discounts), helpers walk every page and flatten the result.
-- Checkout and return creation send an `Idempotency-Key` header so retries are safe.
+- Checkout and return creation send an `Idempotency-Key` header so retries are safe. Split-payment checkouts send a `payments` array of `{ method, amount }` entries and include the sorted payment state in the client fingerprint; single-payment checkouts keep sending the legacy `paymentMethod` field.
 - `store_settings` values are fetched for receipts and fall back to the app name if settings cannot be loaded.
 
 ## Shared state
@@ -95,12 +96,13 @@ sgst    = tax - cgst
 
 ## Receipts, WhatsApp, and labels
 
-- Receipts and credit notes open a print-ready browser window generated as HTML in `src/utils/receipt.ts`; allowed pop-ups are required for printing. Receipts fall back to the app name if store settings cannot be loaded, and reprints are clearly marked as duplicates. The invoice header reads "Tax Invoice" only when the sale has a tax breakup and the store is GST-registered.
-- WhatsApp sharing uses a `wa.me` click-to-chat link with the receipt text prefilled (`src/utils/whatsapp.ts`). No WhatsApp API or keys are involved. Indian 10-digit numbers get the `91` country code automatically; prefix a number with `+` to send to another country, and very large orders are condensed so the link stays usable.
+- Receipts and credit notes open a print-ready browser window generated as HTML in `src/utils/receipt.ts`; allowed pop-ups are required for printing. Receipts fall back to the app name if store settings cannot be loaded, and reprints are clearly marked as duplicates. The invoice header reads "Tax Invoice" only when the sale has a tax breakup and the store is GST-registered. Single payments print one method pill; split payments print each method and amount. The on-screen receipt shows the same breakdown.
+- WhatsApp sharing uses a `wa.me` click-to-chat link with the receipt text prefilled (`src/utils/whatsapp.ts`). No WhatsApp API or keys are involved. Indian 10-digit numbers get the `91` country code automatically; prefix a number with `+` to send to another country, and very large orders are condensed so the link stays usable. Split payments list each method and amount in the footer, and legacy responses without payment rows fall back to `paymentMethod`.
 - Barcode label printing (`src/utils/barcodeLabels.ts`) opens a separate print window for the selected products and copy counts.
 
 ## Reporting utilities
 
 - `src/utils/returns.ts` computes net-of-refund quantities, taxable values, and totals from sale and return snapshots; reports and analytics build on those helpers instead of re-deriving refund math.
+- `src/utils/payments.ts` normalises sale payment rows and the nullable legacy `paymentMethod` summary into method/amount breakdowns for receipts, WhatsApp, reports, and CSV exports. `getSalePayments` synthesises one display row from `paymentMethod` when older responses have no stored rows, and `allocateSalePayments` distributes a sale's net-of-refund total proportionally across its recorded entries for dashboard and analytics payment mix. Split-entry grouping and validation (positive amounts, at most two decimals, exact paise sum) live in the same module.
 - `src/utils/csv.ts` handles RFC 4180 escaping and UTF-8 BOM downloads so spreadsheet apps parse product names and currency correctly.
 - All report exports are assembled client-side from the API's paginated or full-window responses.

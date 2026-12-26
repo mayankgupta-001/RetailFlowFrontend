@@ -21,6 +21,7 @@ import type { SaleResponse, StoreSettings } from "../types";
 import { getSalesBetween, getStoreSettings } from "../api";
 import { downloadCsv, toCsv } from "../utils/csv";
 import { formatTaxRate } from "../utils/tax";
+import { paymentBreakdownLabel } from "../utils/payments";
 import {
   netItemCgst,
   netItemQuantity,
@@ -187,7 +188,7 @@ interface InvoiceRow {
   sgst: number;
   tax: number;
   total: number;
-  paymentMethod: string;
+  paymentBreakdown: string;
 }
 
 interface GstSummary {
@@ -253,7 +254,7 @@ function summariseGst(sales: SaleResponse[]): GstSummary {
       sgst: netSaleSgst(sale),
       tax: netSaleTax(sale),
       total: netSaleTotal(sale),
-      paymentMethod: sale.paymentMethod,
+      paymentBreakdown: paymentBreakdownLabel(sale),
     });
 
     for (const item of sale.items) {
@@ -622,7 +623,7 @@ export default function GstReportPage() {
         "SGST Amount",
         "Total Tax",
         "Gross Value",
-        "Payment Method",
+        "Payment Breakdown",
       ],
       summary.invoices.map((row) => [
         row.invoiceNumber,
@@ -632,7 +633,7 @@ export default function GstReportPage() {
         row.sgst.toFixed(2),
         row.tax.toFixed(2),
         row.total.toFixed(2),
-        row.paymentMethod,
+        row.paymentBreakdown,
       ])
     );
 
@@ -1317,8 +1318,8 @@ export default function GstReportPage() {
                               {formatCurrency(row.total)}
                             </td>
 
-                            <td className="py-3 pl-3 pr-5 text-right text-xs font-medium uppercase tracking-wide text-ink/45">
-                              {row.paymentMethod}
+                            <td className="max-w-[220px] py-3 pl-3 pr-5 text-right text-xs font-medium leading-relaxed text-ink/55">
+                              {row.paymentBreakdown}
                             </td>
                           </tr>
                         ))}

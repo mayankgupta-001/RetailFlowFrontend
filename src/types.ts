@@ -42,6 +42,18 @@ export interface CartItem {
 
 export type PaymentMethod = "CASH" | "UPI" | "CARD";
 
+export interface CheckoutPaymentRequest {
+  method: PaymentMethod;
+  amount: number;
+}
+
+export interface SalePaymentResponse {
+  id: number;
+  method: PaymentMethod;
+  amount: number;
+  createdAt: string;
+}
+
 export interface SaleItemResponse {
   id: number;
   productId: number;
@@ -97,7 +109,12 @@ export interface SaleResponse {
   refundedTaxAmount: number;
   refundedCgstAmount: number;
   refundedSgstAmount: number;
-  paymentMethod: PaymentMethod;
+  // Legacy summary field: the method for a single-method sale, or null when
+  // the sale was split across multiple methods. Prefer `payments`.
+  paymentMethod: PaymentMethod | null;
+  // Every persisted tender entry in creation order. Empty for legacy
+  // zero-total sales that recorded no money movement.
+  payments: SalePaymentResponse[];
   // Username of the cashier who completed the sale. Null on sales
   // recorded before cashier attribution existed.
   soldBy: string | null;

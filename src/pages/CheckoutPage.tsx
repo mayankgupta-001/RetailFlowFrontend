@@ -7,6 +7,7 @@ import {
 import {
   Camera,
   Check,
+  Plus,
   ScanBarcode,
   ShoppingCart,
   Trash2,
@@ -20,6 +21,7 @@ import {
 
 import type {
   CartItem,
+  CheckoutPaymentRequest,
   Discount,
   PaymentMethod,
   Product,
@@ -55,6 +57,13 @@ import {
   formatTaxRate,
   groupTaxByRate,
 } from "../utils/tax";
+
+import {
+  getPaymentBreakdown,
+  parsePaymentAmount,
+  PAYMENT_METHOD_LABELS,
+  PAYMENT_METHODS,
+} from "../utils/payments";
 
 import {
   useToast,
@@ -94,6 +103,17 @@ function formatReceiptDate(value: string): string {
     minute: "2-digit",
   });
 }
+
+interface SplitPaymentRow {
+  id: number;
+  method: PaymentMethod;
+  amount: string;
+}
+
+const PAYMENT_METHOD_OPTIONS = PAYMENT_METHODS.map((value) => ({
+  value,
+  label: PAYMENT_METHOD_LABELS[value],
+}));
 
 export default function CheckoutPage({
   cart,
@@ -141,6 +161,19 @@ export default function CheckoutPage({
 
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>("CASH");
+
+  // Single keeps the existing one-tap method buttons (and legacy payload).
+  // Split edits explicit per-method amounts and submits the payments list.
+  const [paymentMode, setPaymentMode] =
+    useState<"single" | "split">("single");
+
+  const [splitRows, setSplitRows] =
+    useState<SplitPaymentRow[]>([]);
+
+  const [splitAttempted, setSplitAttempted] =
+    useState(false);
+
+  const nextSplitRowId = useRef(1);
 
   const [submitting, setSubmitting] =
     useState(false);
@@ -536,9 +569,172 @@ export default function CheckoutPage({
     0
   );
 
+  const totalCents = Math.max(0, Math.round(total * 100));
+
+  const parsedSplitRows =
+    paymentMode === "split"
+      ? splitRows.map((row) => {
+          const parsed = parsePaymentAmount(row.amount);
+          return {
+            row,
+            cents: parsed.cents,
+            error: parsed.error,
+          };
+        })
+      : [];
+
+  const splitEnteredCents = parsedSplitRows.reduce(
+    (sum, entry) => sum + (entry.cents ?? 0),
+    0
+  );
+  const splitDifferenceCents = totalCents - splitEnteredCents;
+  const hasInvalidSplitRow = parsedSplitRows.some(
+    (entry) => entry.cents === null
+  );
+
+  function createSplitRow(method: PaymentMethod): SplitPaymentRow {
+    const id = nextSplitRowId.current;
+    nextSplitRowId.current += 1;
+    return { id, method, amount: "" };
+  }
+
+  function resetPaymentFeedback() {
+    setSplitAttempted(false);
+    setCheckoutError(null);
+  }
+
+  function handleSelectSinglePayment(next: PaymentMethod) {
+    if (inFlight.current || submitting) return;
+    setPaymentMethod(next);
+    resetPaymentFeedback();
+  }
+
+  function handlePaymentModeChange(next: "single" | "split") {
+    if (inFlight.current || submitting || paymentMode === next) return;
+
+    if (next === "split" && splitRows.length === 0) {
+      const secondary =
+        PAYMENT_METHODS.find((method) => method !== paymentMethod) ?? "CASH";
+      setSplitRows([
+        createSplitRow(paymentMethod),
+        createSplitRow(secondary),
+      ]);
+    }
+
+    setPaymentMode(next);
+    resetPaymentFeedback();
+  }
+
+  function updateSplitRow(
+    id: number,
+    patch: Partial<Pick<SplitPaymentRow, "method" | "amount">>
+  ) {
+    if (inFlight.current) return;
+
+    setSplitRows((rows) =>
+      rows.map((row) => (row.id === id ? { ...row, ...patch } : row))
+    );
+
+    resetPaymentFeedback();
+  }
+
+  function addSplitRow() {
+    if (inFlight.current || submitting) return;
+
+    const used = new Set(splitRows.map((row) => row.method));
+    const nextMethod =
+      PAYMENT_METHODS.find((method) => !used.has(method)) ?? "CASH";
+    const row = createSplitRow(nextMethod);
+
+    setSplitRows((rows) => [...rows, row]);
+    resetPaymentFeedback();
+  }
+
+  function removeSplitRow(id: number) {
+    if (inFlight.current || submitting) return;
+
+    setSplitRows((rows) =>
+      rows.length <= 1 ? rows : rows.filter((row) => row.id !== id)
+    );
+
+    resetPaymentFeedback();
+  }
+
+  function validateSplitPayment(): {
+    payments: CheckoutPaymentRequest[] | null;
+    error: string | null;
+  } {
+    if (totalCents <= 0) {
+      return {
+        payments: null,
+        error:
+          "Split payment needs a total greater than ₹0.00. Switch to Single to complete this sale.",
+      };
+    }
+
+    if (parsedSplitRows.length === 0) {
+      return { payments: null, error: "Add at least one payment entry." };
+    }
+
+    for (let index = 0; index < parsedSplitRows.length; index += 1) {
+      const entry = parsedSplitRows[index];
+
+      if (entry.cents === null) {
+        return {
+          payments: null,
+          error: `Payment ${index + 1}: ${
+            entry.error ?? "Enter a valid amount."
+          }`,
+        };
+      }
+    }
+
+    if (splitEnteredCents < totalCents) {
+      return {
+        payments: null,
+        error: `Payments are ₹${(
+          (totalCents - splitEnteredCents) /
+          100
+        ).toFixed(2)} short of the total.`,
+      };
+    }
+
+    if (splitEnteredCents > totalCents) {
+      return {
+        payments: null,
+        error: `Payments exceed the total by ₹${(
+          (splitEnteredCents - totalCents) /
+          100
+        ).toFixed(2)}.`,
+      };
+    }
+
+    return {
+      payments: parsedSplitRows.map((entry) => ({
+        method: entry.row.method,
+        amount: (entry.cents ?? 0) / 100,
+      })),
+      error: null,
+    };
+  }
+
   async function handleCheckout() {
     if (inFlight.current || cart.length === 0) {
       return;
+    }
+
+    let splitPayments: CheckoutPaymentRequest[] | null = null;
+
+    if (paymentMode === "split") {
+      const validation = validateSplitPayment();
+
+      if (!validation.payments) {
+        setSplitAttempted(totalCents > 0);
+        setCheckoutError(validation.error);
+        return;
+      }
+
+      splitPayments = validation.payments;
     }
 
     inFlight.current = true;
@@ -546,17 +742,31 @@ export default function CheckoutPage({
     setCheckoutError(null);
 
     // Same cart + same money = same key. Editing the cart, discount or
-    // payment method changes the fingerprint and therefore the key.
+    // payment state changes the fingerprint and therefore the key. Split
+    // entries are sorted like the backend's idempotency canonicalization
+    // so reordering the same tenders still replays the original sale.
     const lines = cart
       .map((item) => [item.product.id, item.quantity] as const)
       .sort((a, b) => a[0] - b[0]);
+
+    const paymentState =
+      splitPayments !== null
+        ? {
+            payments: splitPayments
+              .map(
+                (payment) =>
+                  `${payment.method}:${payment.amount.toFixed(2)}`
+              )
+              .sort(),
+          }
+        : { paymentMethod };
 
     const fingerprint = JSON.stringify({
       lines,
       discount: discountMode === "scheduled" ? 0 : discount,
       discountId:
         discountMode === "scheduled" ? selectedDiscountId : null,
-      paymentMethod,
+      ...paymentState,
     });
 
     if (
@@ -581,7 +791,7 @@ export default function CheckoutPage({
               item.quantity,
           })),
           discountMode === "scheduled" ? 0 : discount,
-          paymentMethod,
+          splitPayments ?? paymentMethod,
           discountMode === "scheduled"
             ? selectedDiscountId ?? undefined
             : undefined,
@@ -595,6 +805,9 @@ export default function CheckoutPage({
       setCart([]);
       setDiscount(0);
       setSelectedDiscountId(null);
+      setPaymentMode("single");
+      setSplitRows([]);
+      setSplitAttempted(false);
       setScanError(null);
       setScanNotice(null);
       setScanFlash(null);
@@ -630,6 +843,7 @@ export default function CheckoutPage({
       receipt.taxAmount != null
         ? groupTaxByRate(receipt.items)
         : [];
+    const receiptPayments = getPaymentBreakdown(receipt);
 
     return (
       <div className="mx-auto max-w-2xl">
@@ -647,13 +861,31 @@ export default function CheckoutPage({
             Sale complete
           </h1>
 
-          <p className="mt-2 text-sm text-ink/55">
-            Payment received via{" "}
-            <span className="font-semibold text-ink/80">
-              {receipt.paymentMethod}
-            </span>
-            .
-          </p>
+          {receiptPayments.length === 0 ? (
+            <p className="mt-2 text-sm text-ink/55">
+              No payment recorded for this sale.
+            </p>
+          ) : receiptPayments.length === 1 ? (
+            <p className="mt-2 text-sm text-ink/55">
+              Payment received via{" "}
+              <span className="font-semibold text-ink/80">
+                {receiptPayments[0].label}
+              </span>
+              .
+            </p>
+          ) : (
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-sm text-ink/55">
+              <span>Payment received via split:</span>
+              {receiptPayments.map((line) => (
+                <span
+                  key={line.method}
+                  className="font-semibold text-ink/80"
+                >
+                  {line.label} ₹{line.amount.toFixed(2)}
+                </span>
+              ))}
+            </p>
+          )}
         </div>
 
         {/* Torn receipt paper */}
@@ -805,12 +1037,40 @@ export default function CheckoutPage({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-ink/20 pt-3 text-[9px] uppercase tracking-[0.1em]">
-              <span className="text-ink/50">Paid via</span>
-              <span className="rounded-full border border-ink px-2.5 py-0.5 font-semibold tracking-[0.1em]">
-                {receipt.paymentMethod}
-              </span>
-            </div>
+            {receiptPayments.length > 1 ? (
+              <div className="mt-4 border-t border-dashed border-ink/20 pt-3 text-[9px] uppercase tracking-[0.1em]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-ink/50">Paid via</span>
+                  <span className="font-semibold tracking-[0.1em]">
+                    Split
+                  </span>
+                </div>
+
+                <div className="mt-2 space-y-1.5">
+                  {receiptPayments.map((line) => (
+                    <div
+                      key={line.method}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <span className="rounded-full border border-ink px-2.5 py-0.5 font-semibold tracking-[0.1em]">
+                        {line.label}
+                      </span>
+
+                      <span className="text-[10px] font-semibold tabular-nums">
+                        ₹{line.amount.toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-ink/20 pt-3 text-[9px] uppercase tracking-[0.1em]">
+                <span className="text-ink/50">Paid via</span>
+                <span className="rounded-full border border-ink px-2.5 py-0.5 font-semibold tracking-[0.1em]">
+                  {receiptPayments[0]?.label ?? "No payment"}
+                </span>
+              </div>
+            )}
 
             <footer className="mt-6 text-center">
               <p className="font-display text-xl italic leading-none">
@@ -1407,49 +1667,221 @@ export default function CheckoutPage({
 
             {/* Payment */}
             <div>
-              <p className="mb-2 text-sm font-semibold text-ink/80">
-                Payment method
-              </p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-ink/80">
+                  Payment method
+                </p>
 
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    [
-                      "CASH",
-                      "Cash",
-                    ],
-                    ["UPI", "UPI"],
-                    [
-                      "CARD",
-                      "Card",
-                    ],
-                  ] as const
-                ).map(
-                  ([
-                    value,
-                    label,
-                  ]) => (
+                <div
+                  role="group"
+                  aria-label="Payment mode"
+                  className="flex overflow-hidden rounded-lg border border-ink/10 text-xs font-semibold"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handlePaymentModeChange("single")}
+                    disabled={submitting}
+                    aria-pressed={paymentMode === "single"}
+                    className={`px-2.5 py-1 transition disabled:opacity-50 ${
+                      paymentMode === "single"
+                        ? "bg-indigo-700 text-white"
+                        : "text-ink/55 hover:bg-paper"
+                    }`}
+                  >
+                    Single
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handlePaymentModeChange("split")}
+                    disabled={submitting}
+                    aria-pressed={paymentMode === "split"}
+                    className={`px-2.5 py-1 transition disabled:opacity-50 ${
+                      paymentMode === "split"
+                        ? "bg-indigo-700 text-white"
+                        : "text-ink/55 hover:bg-paper"
+                    }`}
+                  >
+                    Split
+                  </button>
+                </div>
+              </div>
+
+              {paymentMode === "single" ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_METHOD_OPTIONS.map(({ value, label }) => (
                     <button
                       key={value}
                       type="button"
-                      onClick={() =>
-                        setPaymentMethod(
-                          value
-                        )
-                      }
+                      onClick={() => handleSelectSinglePayment(value)}
                       disabled={submitting}
+                      aria-pressed={paymentMethod === value}
                       className={`rounded-xl border px-3 py-3 text-sm font-semibold transition disabled:opacity-50 ${
-                        paymentMethod ===
-                        value
+                        paymentMethod === value
                           ? "border-indigo-700 bg-indigo-700/10 text-indigo-800"
                           : "border-ink/10 bg-paper-light text-ink/70 hover:bg-paper"
                       }`}
                     >
                       {label}
                     </button>
-                  )
-                )}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <p className="text-xs leading-relaxed text-ink/45">
+                    Enter the amount collected with each method. Entries must
+                    add up to the sale total.
+                  </p>
+
+                  <div className="space-y-2">
+                    {splitRows.map((row, index) => {
+                      const parsed = parsePaymentAmount(row.amount);
+                      const showError =
+                        parsed.error !== null &&
+                        (splitAttempted || row.amount.trim() !== "");
+                      const errorId = `split-payment-error-${row.id}`;
+
+                      return (
+                        <div key={row.id}>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={row.method}
+                              onChange={(e) =>
+                                updateSplitRow(row.id, {
+                                  method: e.target.value as PaymentMethod,
+                                })
+                              }
+                              disabled={submitting}
+                              aria-label={`Payment ${index + 1} method`}
+                              className="rf-input w-[92px] shrink-0 px-2 py-2"
+                            >
+                              {PAYMENT_METHOD_OPTIONS.map((option) => (
+                                <option
+                                  key={option.value}
+                                  value={option.value}
+                                >
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+
+                            <div className="relative min-w-0 flex-1">
+                              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-ink/45">
+                                ₹
+                              </span>
+
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                autoComplete="off"
+                                value={row.amount}
+                                onChange={(e) =>
+                                  updateSplitRow(row.id, {
+                                    amount: e.target.value,
+                                  })
+                                }
+                                disabled={submitting}
+                                placeholder="0.00"
+                                aria-label={`Payment ${index + 1} amount`}
+                                aria-invalid={showError || undefined}
+                                aria-describedby={
+                                  showError ? errorId : undefined
+                                }
+                                className={`rf-input py-2 pl-6 pr-2 text-right tabular-nums ${
+                                  showError
+                                    ? "border-red-600/60"
+                                    : ""
+                                }`}
+                              />
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => removeSplitRow(row.id)}
+                              disabled={
+                                submitting || splitRows.length <= 1
+                              }
+                              title="Remove payment entry"
+                              aria-label={`Remove payment ${index + 1}`}
+                              className="inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border border-ink/10 text-ink/45 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:opacity-35"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+
+                          {showError && (
+                            <p
+                              id={errorId}
+                              className="mt-1 text-xs font-medium text-red-700"
+                            >
+                              {parsed.error}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addSplitRow}
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-ink/20 px-3 py-2 text-xs font-semibold text-ink/60 transition hover:border-indigo-700/40 hover:bg-indigo-700/5 hover:text-indigo-800 disabled:opacity-50"
+                  >
+                    <Plus size={14} />
+                    Add payment entry
+                  </button>
+
+                  {totalCents <= 0 ? (
+                    <p
+                      role="status"
+                      className="rounded-lg border border-amber-600/20 bg-amber-500/10 px-3 py-2 text-xs font-medium leading-relaxed text-amber-800"
+                    >
+                      Split payment needs a total greater than ₹0.00. Switch
+                      to Single to complete this sale.
+                    </p>
+                  ) : splitDifferenceCents === 0 &&
+                    !hasInvalidSplitRow ? (
+                    <p
+                      role="status"
+                      className="rounded-lg border border-emerald-700/20 bg-emerald-700/10 px-3 py-2 text-xs font-semibold text-emerald-800"
+                    >
+                      Payments balance the total of ₹{total.toFixed(2)}.
+                    </p>
+                  ) : splitDifferenceCents > 0 ? (
+                    <div
+                      role="status"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-amber-600/20 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800"
+                    >
+                      <span>Remaining</span>
+
+                      <span className="font-semibold tabular-nums">
+                        ₹{(splitDifferenceCents / 100).toFixed(2)}
+                      </span>
+                    </div>
+                  ) : splitDifferenceCents < 0 ? (
+                    <div
+                      role="status"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-red-600/25 bg-red-600/10 px-3 py-2 text-xs font-medium text-red-700"
+                    >
+                      <span>Overpaid by</span>
+
+                      <span className="font-semibold tabular-nums">
+                        ₹{
+                          (-splitDifferenceCents / 100).toFixed(2)
+                        }
+                      </span>
+                    </div>
+                  ) : (
+                    <p
+                      role="status"
+                      className="rounded-lg border border-amber-600/20 bg-amber-500/10 px-3 py-2 text-xs font-medium leading-relaxed text-amber-800"
+                    >
+                      Finish entering every payment amount.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Totals */}
