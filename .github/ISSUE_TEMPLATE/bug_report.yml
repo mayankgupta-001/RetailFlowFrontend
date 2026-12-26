@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a problem. Please search existing issues first, and remove JWTs, passwords, and customer data from logs or screenshots before submitting.
+        Thanks for reporting a problem. Please search existing issues first, read the [issue guidelines](https://github.com/mayankgupta-001/RetailFlowFrontend/blob/main/docs/ISSUES.md), and remove JWTs, passwords, and customer data from logs or screenshots before submitting.
 
         For security vulnerabilities, use the private reporting link instead: see [SECURITY.md](https://github.com/mayankgupta-001/RetailFlowFrontend/blob/main/SECURITY.md).
 
