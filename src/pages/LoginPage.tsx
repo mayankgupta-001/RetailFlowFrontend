@@ -316,10 +316,9 @@ export default function LoginPage() {
                     </p>
 
                     <p className="mt-0.5 text-xs leading-relaxed text-ink/55">
-                      Full admin access to an empty retail workspace. Explore
-                      checkout, returns, inventory, reports and settings. No
-                      sample data is loaded; the owner clears the workspace
-                      manually.
+                      Explore the complete admin experience in a dedicated demo workspace.
+                      Try checkout, returns, inventory, reports and settings without
+                      affecting any real store data.
                     </p>
                   </div>
                 </div>
