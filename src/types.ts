@@ -389,3 +389,27 @@ export interface UpdateStoreSettingsRequest {
   stateCode?: string;
   gstin?: string;
 }
+
+// Public demo workspace status. The credentials are intentionally sent
+// to anonymous visitors so the login page can advertise the demo. There
+// is no reset interval because the owner clears the workspace manually.
+export interface DemoStatus {
+  enabled: boolean;
+  username: string | null;
+  password: string | null;
+  writesEnabled: boolean;
+  // True only for the owner account (ADMIN_USERNAME), computed by the
+  // backend from the bearer token.
+  canManage: boolean;
+}
+
+export interface DemoResetResult {
+  message: string;
+  products: number;
+  sales: number;
+  returns: number;
+  discounts: number;
+  users: number;
+  durationMs: number;
+  resetAt: string;
+}
