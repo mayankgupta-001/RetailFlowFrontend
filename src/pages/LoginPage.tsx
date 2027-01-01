@@ -1,7 +1,18 @@
-import { useState } from "react";
-import { ArrowLeft, CircleAlert, LogIn } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CircleAlert,
+  FlaskConical,
+  LoaderCircle,
+  LogIn,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { getDemoStatus } from "../api";
+import type { DemoStatus } from "../types";
 
 const signInPoints = [
   "Barcode billing & printed receipts",
@@ -15,8 +26,27 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [demoStatus, setDemoStatus] = useState<DemoStatus | null>(null);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
+
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+
+    getDemoStatus()
+      .then((next) => {
+        if (active) setDemoStatus(next);
+      })
+      .catch(() => {
+        // The demo card is optional; the normal login form still works.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,6 +64,29 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   }
+
+  async function handleDemoLogin() {
+    if (!demoStatus?.username || !demoStatus.password) return;
+
+    setDemoSubmitting(true);
+    setError(null);
+
+    try {
+      await login(demoStatus.username, demoStatus.password);
+
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not open the demo"
+      );
+    } finally {
+      setDemoSubmitting(false);
+    }
+  }
+
+  const demoReady = Boolean(
+    demoStatus?.enabled && demoStatus.username && demoStatus.password
+  );
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink antialiased selection:bg-indigo-700 selection:text-paper-light lg:grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -241,6 +294,89 @@ export default function LoginPage() {
                 </button>
               </div>
             </form>
+
+            {demoReady && demoStatus && (
+              <div className="mt-4 rounded-2xl border border-indigo-700/20 bg-indigo-700/[0.06] p-5 shadow-[0_1px_0_rgba(22,23,19,0.03),0_24px_50px_-36px_rgba(22,23,19,0.45)] sm:p-6">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-paper-light">
+                    <FlaskConical size={19} />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-indigo-800/70">
+                      <span
+                        aria-hidden="true"
+                        className="h-1 w-1 bg-indigo-700"
+                      />
+                      Public sandbox
+                    </p>
+
+                    <p className="mt-1 text-sm font-semibold tracking-[-0.01em] text-ink">
+                      Try the live demo
+                    </p>
+
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink/55">
+                      Full admin access to an empty retail workspace. Explore
+                      checkout, returns, inventory, reports and settings. No
+                      sample data is loaded; the owner clears the workspace
+                      manually.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-ink/10 bg-paper-light px-3 py-2">
+                    <p className="font-label text-[9px] font-medium uppercase tracking-[0.14em] text-ink/40">
+                      Username
+                    </p>
+
+                    <p className="mt-0.5 truncate font-mono text-sm font-semibold text-ink">
+                      {demoStatus.username}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-ink/10 bg-paper-light px-3 py-2">
+                    <p className="font-label text-[9px] font-medium uppercase tracking-[0.14em] text-ink/40">
+                      Password
+                    </p>
+
+                    <p className="mt-0.5 truncate font-mono text-sm font-semibold text-ink">
+                      {demoStatus.password}
+                    </p>
+                  </div>
+                </div>
+
+                {!demoStatus.writesEnabled && (
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                    <ShieldAlert size={14} className="mt-0.5 shrink-0" />
+                    Editing is paused by the administrator, but you can still
+                    sign in and browse everything.
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleDemoLogin}
+                  disabled={demoSubmitting}
+                  className="rf-button-primary mt-4 w-full py-3"
+                >
+                  {demoSubmitting ? (
+                    <LoaderCircle size={16} className="animate-spin" />
+                  ) : (
+                    <ArrowRight size={16} />
+                  )}
+
+                  {demoSubmitting
+                    ? "Opening the demo..."
+                    : "Enter the demo workspace"}
+                </button>
+
+                <p className="mt-3 flex items-center justify-center gap-1.5 font-label text-[9px] uppercase tracking-[0.14em] text-ink/40">
+                  <RefreshCw size={12} />
+                  Manual reset only · No sign-up needed
+                </p>
+              </div>
+            )}
 
             <p className="mt-6 flex items-center justify-between gap-4 font-label text-[9px] uppercase tracking-[0.14em] text-ink/40">
               <span>RetailFlow · Retail management</span>

@@ -15,6 +15,7 @@ Web interface for **RetailFlow**, a retail point-of-sale, inventory, and reporti
 - **Invoices and returns** - invoice lookup, duplicate-marked reprints with payment breakdowns, WhatsApp sharing, approval-based return requests, credit notes, and damaged-goods handling.
 - **Reports** - dashboard, analytics, sales, returns, and GST reports with split-aware payment mix and UTF-8 CSV exports.
 - **Access control** - JWT login with `ADMIN` and `CASHIER` roles; the backend remains the authority for every permission and business rule.
+- **Opt-in demo workspace** - when the backend has `DEMO_MODE=true`, the login page shows a demo login card and the signed-in workspace shows a demo banner. Visitors start with an empty workspace (no sample data), the owner can pause/resume visitor writes, and only the owner can manually clear the workspace; nothing resets automatically.
 
 ## Tech stack
 

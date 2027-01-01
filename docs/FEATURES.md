@@ -54,6 +54,15 @@ User-facing feature guide for RetailFlow Frontend. For setup see [Setup](SETUP.m
 - **Users**: list existing accounts, create new `ADMIN` or `CASHIER` accounts, and edit an existing account's username, role, and optional password (leave the password blank to keep the current one). Editing your own username or role signs you out so you can sign in again with the updated details; changing only your own password keeps you signed in.
 - **Settings**: store shop name, address, phone, two-digit state code, and GSTIN. The GSTIN is validated in the form and by the backend. Store details appear on printed receipts and credit notes; settings also determine whether invoices are labelled as tax invoices.
 
+## Demo workspace (opt-in)
+
+- Demo UI appears only when the backend reports `enabled: true` from `GET /api/demo/status`. With demo mode off, the login page and workspace look and behave like a normal deployment.
+- **Login page**: a demo login card shows the advertised demo credentials and a one-tap sign-in button. It states that the workspace starts empty with no sample data and that only the owner clears it manually. A demo account that cannot sign in falls back to the normal form with an explanation.
+- **Demo banner**: shown at the top of every signed-in page. It explains that visitor changes are editable unless paused, that no data resets automatically, and that the owner clears the workspace manually. When writes are paused the banner turns amber and explains that creating, editing, and deleting are disabled server-side for non-owner accounts.
+- **Owner controls**: for the owner account (`canManage: true`), the banner offers **Pause editing / Resume editing** and **Reset data**. Reset asks for confirmation, warns that all products, sales, payments, returns, discounts, store settings, and visitor accounts are permanently deleted, and notes that no sample data is created afterwards. After a reset the page reloads to show the empty workspace, and the toast reports the removed product and sale counts.
+- **Visitors** see the banner but not the owner controls. They can browse when paused, while every mutating request is rejected by the backend. The demo account is an `ADMIN` for exploration but cannot pause or reset.
+- There is no reset countdown, interval, or automatic reset of any kind in the UI; all resets are manual and owner-triggered.
+
 ## Authentication and session
 
 - Username/password login returns a JWT. The token and user summary are stored in `localStorage` and sent as `Authorization: Bearer <token>`.
